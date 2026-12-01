@@ -37,7 +37,7 @@ jobs:
           mkdir -p artifacts
           python3 scripts/build_snap.py --arch '${{ matrix.arch }}' 2>&1 | tee artifacts/snap-build.log
           sha256sum pyao_*_${{ matrix.arch }}.snap > artifacts/SHA256SUMS
-      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: "0.13.1"
           enable-cache: false
