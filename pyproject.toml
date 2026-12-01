@@ -10,7 +10,7 @@ dependencies = [
     "pydantic>=2.13.3",
     "pydantic-settings>=2.14.2",
     "msgpack>=1.2.1",
-    "websockets==17.2",
+    "websockets==17.4",
 ]
 
 [project.optional-dependencies]
