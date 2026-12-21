@@ -55,6 +55,7 @@ class RuntimeProfile:
         self.samples = {}
         self.threshold_ms = threshold_ms
         self.event_count = 0
+        self.started_monotonic = time.monotonic()
 
     def record(self, stage, started, elapsed_ms=None, *, error=None):
         elapsed = (time.monotonic() - started) * 1000 if elapsed_ms is None else elapsed_ms
@@ -117,6 +118,8 @@ class RuntimeProfile:
             "event_limit": self.events.maxlen,
             "dropped_events": self.event_count - len(self.events),
             "threshold_ms": self.threshold_ms,
+            "started_monotonic": self.started_monotonic,
+            "completed_monotonic": time.monotonic(),
             "contains_payloads": False,
         }
 
@@ -240,10 +243,14 @@ def install(profile):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--event-limit", type=int, default=4096,
+                        help="Maximum slow/error events retained in the diagnostic")
     parser.add_argument("server_args", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    profile = RuntimeProfile()
+    if not 1 <= args.event_limit <= 262144:
+        parser.error("--event-limit must be between 1 and 262144")
+    profile = RuntimeProfile(limit=args.event_limit)
     atexit.register(lambda: args.output.write_text(json.dumps(profile.report(), indent=2) + "\n"))
     install(profile)
     from src.run_server import main as server_main
