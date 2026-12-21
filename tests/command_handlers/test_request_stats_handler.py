@@ -75,6 +75,7 @@ async def test_handle_request_stats_success(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert "stats" in result.data
     assert "attributes" in result.data
     assert "hunger_thirst" in result.data
@@ -98,6 +99,7 @@ async def test_handle_no_stats(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "estadísticas" in result.error_message.lower()
 
 
@@ -118,6 +120,7 @@ async def test_handle_no_attributes(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "atributos" in result.error_message.lower()
 
 
@@ -138,6 +141,7 @@ async def test_handle_no_hunger_thirst(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "hambre" in result.error_message.lower() or "sed" in result.error_message.lower()
 
 
@@ -175,4 +179,5 @@ async def test_handle_error_handling(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "error" in result.error_message.lower()

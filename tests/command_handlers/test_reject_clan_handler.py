@@ -25,6 +25,7 @@ async def test_handle_reject_success(mock_clan_service: MagicMock) -> None:
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["message"] == "Invitación rechazada"
     mock_clan_service.reject_invitation.assert_called_once_with(user_id=1)
 
@@ -50,4 +51,5 @@ async def test_handle_error_handling(mock_clan_service: MagicMock) -> None:
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "error" in result.error_message.lower()

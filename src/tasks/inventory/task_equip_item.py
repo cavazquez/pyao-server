@@ -15,6 +15,7 @@ from src.utils.packet_length_validator import PacketLengthValidator
 if TYPE_CHECKING:
     from src.command_handlers.equip_item_handler import EquipItemCommandHandler
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +31,7 @@ class TaskEquipItem(Task):
         data: bytes,
         message_sender: MessageSender,
         equip_item_handler: EquipItemCommandHandler | None = None,
-        session_data: dict[str, dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Inicializa la tarea de equipar item.
 
@@ -42,7 +43,7 @@ class TaskEquipItem(Task):
         """
         super().__init__(data, message_sender)
         self.equip_item_handler = equip_item_handler
-        self.session_data = session_data or {}
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     async def execute(self) -> None:
         """Ejecuta equipar/desequipar item (solo parsing y delegación).

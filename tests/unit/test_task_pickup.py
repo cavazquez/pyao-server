@@ -1,5 +1,6 @@
 """Tests para TaskPickup."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -7,6 +8,9 @@ import pytest
 from src.commands.base import CommandResult
 from src.commands.pickup_command import PickupCommand
 from src.tasks.interaction.task_pickup import TaskPickup
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 def create_mock_pickup_handler(
@@ -48,7 +52,7 @@ class TestTaskPickup:
         )
 
         data = bytes([0x11])  # PICKUP packet
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskPickup(
             data,
@@ -79,7 +83,7 @@ class TestTaskPickup:
         )
 
         data = bytes([0x11])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskPickup(
             data,
@@ -107,7 +111,7 @@ class TestTaskPickup:
         pickup_handler.handle.return_value = CommandResult.error("No hay nada aquí")
 
         data = bytes([0x11])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskPickup(
             data,
@@ -132,7 +136,7 @@ class TestTaskPickup:
         pickup_handler.handle.return_value = CommandResult.error("Inventario lleno")
 
         data = bytes([0x11])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskPickup(
             data,
@@ -154,7 +158,7 @@ class TestTaskPickup:
         pickup_handler = create_mock_pickup_handler(message_sender=message_sender)
 
         data = bytes([0x11])
-        session_data = {}  # Sin user_id
+        session_data: SessionState = {}  # Sin user_id
 
         task = TaskPickup(
             data, message_sender, pickup_handler=pickup_handler, session_data=session_data
@@ -172,7 +176,7 @@ class TestTaskPickup:
         message_sender = MagicMock()
 
         data = bytes([0x11])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskPickup(
             data,
@@ -197,7 +201,7 @@ class TestTaskPickup:
         )
 
         data = bytes([0x11])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskPickup(
             data,
@@ -223,7 +227,7 @@ class TestTaskPickup:
         )
 
         data = bytes([0x11])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskPickup(
             data,
@@ -249,7 +253,7 @@ class TestTaskPickup:
         )
 
         data = bytes([0x11])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskPickup(
             data,

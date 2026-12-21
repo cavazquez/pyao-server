@@ -15,6 +15,7 @@ from src.tasks.task import Task
 if TYPE_CHECKING:
     from src.command_handlers.yell_handler import YellCommandHandler
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +28,7 @@ class TaskYell(Task):
         data: bytes,
         message_sender: MessageSender,
         yell_handler: YellCommandHandler | None = None,
-        session_data: dict[str, dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Inicializa la tarea Yell.
 
@@ -39,7 +40,7 @@ class TaskYell(Task):
         """
         super().__init__(data, message_sender)
         self.yell_handler = yell_handler
-        self.session_data = session_data or {}
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     async def execute(self) -> None:
         """Procesa el grito (solo parsing y delegación)."""

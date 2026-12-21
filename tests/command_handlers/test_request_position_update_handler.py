@@ -42,6 +42,7 @@ async def test_handle_request_position_success(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["x"] == 100
     assert result.data["y"] == 200
     assert result.data["map"] == 1
@@ -65,6 +66,7 @@ async def test_handle_no_position_default(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["x"] == 50
     assert result.data["y"] == 50
     assert result.data["default"] is True
@@ -105,4 +107,5 @@ async def test_handle_error_handling(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "error" in result.error_message.lower()

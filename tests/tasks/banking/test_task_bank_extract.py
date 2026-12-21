@@ -1,5 +1,6 @@
 """Tests para TaskBankExtract."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -7,6 +8,9 @@ import pytest
 from src.commands.bank_extract_command import BankExtractCommand
 from src.commands.base import CommandResult
 from src.tasks.banking.task_bank_extract import TaskBankExtract
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 def create_mock_bank_extract_handler(
@@ -44,7 +48,7 @@ class TestTaskBankExtract:
 
         # Packet: BANK_EXTRACT_ITEM + slot=1 + quantity=5
         data = bytes([41, 1, 5, 0])  # quantity en little-endian
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskBankExtract(
             data,
@@ -71,7 +75,7 @@ class TestTaskBankExtract:
         bank_extract_handler = create_mock_bank_extract_handler(message_sender=message_sender)
 
         data = bytes([41, 1, 1, 0])
-        session_data = {}  # Sin user_id
+        session_data: SessionState = {}  # Sin user_id
 
         task = TaskBankExtract(
             data,
@@ -95,7 +99,7 @@ class TestTaskBankExtract:
 
         # Packet con cantidad 0
         data = bytes([41, 1, 0, 0])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskBankExtract(
             data,
@@ -125,7 +129,7 @@ class TestTaskBankExtract:
         )
 
         data = bytes([41, 1, 5, 0])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskBankExtract(
             data,
@@ -153,7 +157,7 @@ class TestTaskBankExtract:
 
         # Intentar extraer 5 items
         data = bytes([41, 1, 5, 0])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskBankExtract(
             data,
@@ -178,7 +182,7 @@ class TestTaskBankExtract:
         bank_extract_handler.handle.return_value = CommandResult.error("Error al extraer del banco")
 
         data = bytes([41, 1, 5, 0])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskBankExtract(
             data,
@@ -205,7 +209,7 @@ class TestTaskBankExtract:
         )
 
         data = bytes([41, 1, 5, 0])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskBankExtract(
             data,
@@ -229,7 +233,7 @@ class TestTaskBankExtract:
 
         # Packet muy corto
         data = bytes([41, 1])  # Falta quantity
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskBankExtract(
             data,
@@ -252,7 +256,7 @@ class TestTaskBankExtract:
         message_sender.send_console_msg = AsyncMock()
 
         data = bytes([41, 1, 5, 0])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskBankExtract(
             data,
@@ -286,7 +290,7 @@ class TestTaskBankExtract:
         )
 
         data = bytes([41, 1, 10, 0])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskBankExtract(
             data,

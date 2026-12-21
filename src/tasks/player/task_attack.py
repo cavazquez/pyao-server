@@ -11,6 +11,7 @@ from src.tasks.task import Task
 if TYPE_CHECKING:
     from src.command_handlers.attack_handler import AttackCommandHandler
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +27,7 @@ class TaskAttack(Task):
         data: bytes,
         message_sender: MessageSender,
         attack_handler: AttackCommandHandler | None = None,
-        session_data: dict[str, dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Inicializa el task.
 
@@ -38,7 +39,7 @@ class TaskAttack(Task):
         """
         super().__init__(data, message_sender)
         self.attack_handler = attack_handler
-        self.session_data = session_data or {}
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     async def execute(self) -> None:
         """Procesa el ataque del jugador (solo parsing y delegación).

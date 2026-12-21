@@ -4,27 +4,19 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
+from src.game.map_manager import MapManager
 from src.models.clan import MIN_LEVEL_TO_CREATE, Clan, ClanMember, ClanRank
 from src.repositories.clan_repository import ClanRepository
 from src.services.clan_service import ClanService
 
 
-class _DummyMapManager:
-    """Dummy MapManager for testing."""
-
-    def __init__(self, mock_senders: dict[int, MagicMock] | None = None) -> None:
-        """Initialize with optional mock message senders."""
-        self.mock_senders = mock_senders or {}
-
-    def get_player_message_sender(self, user_id: int):
-        """Return mock message sender for user_id if available."""
-        return self.mock_senders.get(user_id)
-
-    def find_player_by_username(self, username: str) -> int | None:
-        """Find player by username for testing."""
-        # Mock: return user_id based on username
-        username_map = {"Member": 2, "Target": 3, "Officer": 4, "ViceLeader": 5}
-        return username_map.get(username)
+def _map_manager(mock_senders: dict[int, MagicMock] | None = None) -> MagicMock:
+    """Simula sólo los jugadores del mapa utilizados en cada prueba."""
+    manager = MagicMock(spec=MapManager)
+    manager.get_player_message_sender.side_effect = (mock_senders or {}).get
+    usernames = {"Member": 2, "Target": 3, "Officer": 4, "ViceLeader": 5}
+    manager.find_player_by_username.side_effect = usernames.get
+    return manager
 
 
 @pytest.mark.asyncio
@@ -34,7 +26,7 @@ async def test_leave_clan_clears_redis_entries(redis_client):
     await clan_repo.initialize()
 
     clan = Clan(clan_id=1, name="TestClan", leader_id=1, leader_username="Leader")
-    clan.members[1].level = 20  # type: ignore[index]
+    clan.members[1].level = 20
     clan.add_member(ClanMember(user_id=2, username="Member", level=15, rank=ClanRank.MEMBER))
 
     await clan_repo.save_clan(clan)
@@ -44,7 +36,7 @@ async def test_leave_clan_clears_redis_entries(redis_client):
         player_repository=MagicMock(),
         message_sender=MagicMock(),
         broadcast_service=None,
-        map_manager=_DummyMapManager(),
+        map_manager=_map_manager(),
     )
 
     success, _ = await clan_service.leave_clan(user_id=2)
@@ -61,7 +53,7 @@ async def test_kick_member_clears_redis_entries(redis_client):
     await clan_repo.initialize()
 
     clan = Clan(clan_id=2, name="KickClan", leader_id=1, leader_username="Leader")
-    clan.members[1].level = 25  # type: ignore[index]
+    clan.members[1].level = 25
     clan.add_member(ClanMember(user_id=3, username="Target", level=18, rank=ClanRank.MEMBER))
 
     await clan_repo.save_clan(clan)
@@ -71,7 +63,7 @@ async def test_kick_member_clears_redis_entries(redis_client):
         player_repository=MagicMock(),
         message_sender=MagicMock(),
         broadcast_service=None,
-        map_manager=_DummyMapManager(),
+        map_manager=_map_manager(),
     )
 
     success, _ = await clan_service.kick_member(kicker_id=1, target_username="Target")
@@ -111,7 +103,7 @@ def clan_service(redis_client, mock_player_repo, mock_message_sender) -> ClanSer
         player_repository=mock_player_repo,
         message_sender=mock_message_sender,
         broadcast_service=None,
-        map_manager=_DummyMapManager(),
+        map_manager=_map_manager(),
     )
 
 
@@ -193,6 +185,7 @@ async def test_accept_invitation_success(clan_service: ClanService):
 
     # Create clan and invite
     clan, _ = await clan_service.create_clan(user_id=1, clan_name="TestClan", username="Leader")
+    assert clan is not None
     await clan_service.invite_to_clan(inviter_id=1, target_username="Member")
 
     # Accept invitation
@@ -234,6 +227,7 @@ async def test_promote_member_success(clan_service: ClanService):
 
     # Create clan with members
     clan, _ = await clan_service.create_clan(user_id=1, clan_name="TestClan", username="Leader")
+    assert clan is not None
     clan.add_member(ClanMember(user_id=2, username="Member", level=15, rank=ClanRank.MEMBER))
     clan.add_member(
         ClanMember(user_id=4, username="ViceLeader", level=20, rank=ClanRank.VICE_LEADER)
@@ -261,6 +255,7 @@ async def test_demote_member_success(clan_service: ClanService):
 
     # Create clan with officer
     clan, _ = await clan_service.create_clan(user_id=1, clan_name="TestClan", username="Leader")
+    assert clan is not None
     clan.add_member(ClanMember(user_id=2, username="Officer", level=15, rank=ClanRank.OFFICER))
     clan.add_member(
         ClanMember(user_id=4, username="ViceLeader", level=20, rank=ClanRank.VICE_LEADER)
@@ -288,6 +283,7 @@ async def test_transfer_leadership_success(clan_service: ClanService):
 
     # Create clan with member
     clan, _ = await clan_service.create_clan(user_id=1, clan_name="TestClan", username="Leader")
+    assert clan is not None
     clan.add_member(ClanMember(user_id=2, username="Member", level=15, rank=ClanRank.MEMBER))
     await clan_service.clan_repo.save_clan(clan)
 
@@ -303,8 +299,11 @@ async def test_transfer_leadership_success(clan_service: ClanService):
     updated_clan = await clan_service.clan_repo.get_clan(clan.clan_id)
     assert updated_clan is not None
     assert updated_clan.leader_id == 2
-    assert updated_clan.get_member(2).rank == ClanRank.LEADER
-    assert updated_clan.get_member(1).rank == ClanRank.VICE_LEADER
+    leader, deputy = updated_clan.get_member(2), updated_clan.get_member(1)
+    assert leader is not None
+    assert leader.rank == ClanRank.LEADER
+    assert deputy is not None
+    assert deputy.rank == ClanRank.VICE_LEADER
 
 
 # ========== Tests de Error y Validaciones ==========
@@ -370,6 +369,7 @@ async def test_kick_member_no_permission(clan_service: ClanService):
 
     # Create clan with members
     clan, _ = await clan_service.create_clan(user_id=1, clan_name="TestClan", username="Leader")
+    assert clan is not None
     clan.add_member(ClanMember(user_id=2, username="Member1", level=15, rank=ClanRank.MEMBER))
     clan.add_member(ClanMember(user_id=3, username="Member2", level=15, rank=ClanRank.MEMBER))
     await clan_service.clan_repo.save_clan(clan)
@@ -388,6 +388,7 @@ async def test_kick_leader(clan_service: ClanService):
 
     # Create clan with vice leader
     clan, _ = await clan_service.create_clan(user_id=1, clan_name="TestClan", username="Leader")
+    assert clan is not None
     clan.add_member(
         ClanMember(user_id=2, username="ViceLeader", level=20, rank=ClanRank.VICE_LEADER)
     )
@@ -407,6 +408,7 @@ async def test_promote_member_no_permission(clan_service: ClanService):
 
     # Create clan with members
     clan, _ = await clan_service.create_clan(user_id=1, clan_name="TestClan", username="Leader")
+    assert clan is not None
     clan.add_member(ClanMember(user_id=2, username="Member1", level=15, rank=ClanRank.MEMBER))
     clan.add_member(ClanMember(user_id=3, username="Member2", level=15, rank=ClanRank.MEMBER))
     await clan_service.clan_repo.save_clan(clan)
@@ -425,6 +427,7 @@ async def test_transfer_leadership_not_leader(clan_service: ClanService):
 
     # Create clan with members
     clan, _ = await clan_service.create_clan(user_id=1, clan_name="TestClan", username="Leader")
+    assert clan is not None
     clan.add_member(
         ClanMember(user_id=2, username="ViceLeader", level=20, rank=ClanRank.VICE_LEADER)
     )
@@ -451,7 +454,7 @@ async def test_accept_invitation_notifies_members(redis_client, mock_player_repo
     new_member_sender = MagicMock()
     new_member_sender.send_console_msg = AsyncMock()
 
-    mock_map_manager = _DummyMapManager(mock_senders={1: leader_sender, 2: new_member_sender})
+    mock_map_manager = _map_manager(mock_senders={1: leader_sender, 2: new_member_sender})
 
     clan_service = ClanService(
         clan_repository=ClanRepository(redis_client),
@@ -498,7 +501,7 @@ async def test_promote_member_notifies_all(redis_client, mock_player_repo):
     other_member_sender = MagicMock()
     other_member_sender.send_console_msg = AsyncMock()
 
-    mock_map_manager = _DummyMapManager(
+    mock_map_manager = _map_manager(
         mock_senders={1: promoter_sender, 2: promoted_sender, 3: other_member_sender}
     )
 
@@ -514,6 +517,7 @@ async def test_promote_member_notifies_all(redis_client, mock_player_repo):
 
     # Create clan with members
     clan, _ = await clan_service.create_clan(user_id=1, clan_name="TestClan", username="Leader")
+    assert clan is not None
     clan.add_member(ClanMember(user_id=2, username="Member", level=15, rank=ClanRank.MEMBER))
     clan.add_member(ClanMember(user_id=3, username="Other", level=15, rank=ClanRank.MEMBER))
     await clan_service.clan_repo.save_clan(clan)
@@ -553,7 +557,7 @@ async def test_transfer_leadership_notifies_all(redis_client, mock_player_repo):
     other_member_sender = MagicMock()
     other_member_sender.send_console_msg = AsyncMock()
 
-    mock_map_manager = _DummyMapManager(
+    mock_map_manager = _map_manager(
         mock_senders={1: old_leader_sender, 2: new_leader_sender, 3: other_member_sender}
     )
 
@@ -569,6 +573,7 @@ async def test_transfer_leadership_notifies_all(redis_client, mock_player_repo):
 
     # Create clan with members
     clan, _ = await clan_service.create_clan(user_id=1, clan_name="TestClan", username="Leader")
+    assert clan is not None
     clan.add_member(ClanMember(user_id=2, username="Member", level=15, rank=ClanRank.MEMBER))
     clan.add_member(ClanMember(user_id=3, username="Other", level=15, rank=ClanRank.MEMBER))
     await clan_service.clan_repo.save_clan(clan)
@@ -608,7 +613,7 @@ async def test_send_clan_message(redis_client, mock_player_repo):
     member2_sender = MagicMock()
     member2_sender.send_console_msg = AsyncMock()
 
-    mock_map_manager = _DummyMapManager(
+    mock_map_manager = _map_manager(
         mock_senders={1: sender_sender, 2: member1_sender, 3: member2_sender}
     )
 
@@ -624,6 +629,7 @@ async def test_send_clan_message(redis_client, mock_player_repo):
 
     # Create clan with members
     clan, _ = await clan_service.create_clan(user_id=1, clan_name="TestClan", username="Sender")
+    assert clan is not None
     clan.add_member(ClanMember(user_id=2, username="Member1", level=15, rank=ClanRank.MEMBER))
     clan.add_member(ClanMember(user_id=3, username="Member2", level=15, rank=ClanRank.MEMBER))
     await clan_service.clan_repo.save_clan(clan)

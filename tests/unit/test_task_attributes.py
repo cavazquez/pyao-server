@@ -1,5 +1,6 @@
 """Tests para TaskRequestAttributes."""
 
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -7,6 +8,9 @@ import pytest
 from src.commands.base import CommandResult
 from src.commands.request_attributes_command import RequestAttributesCommand
 from src.tasks.player.task_attributes import TaskRequestAttributes
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 @pytest.mark.asyncio
@@ -39,7 +43,7 @@ class TestTaskRequestAttributes:
 
         data = bytes([0x32])  # PacketID REQUEST_ATTRIBUTES
 
-        session_data = {
+        session_data: SessionState = {
             "dice_attributes": {
                 "strength": 18,
                 "agility": 15,
@@ -92,7 +96,7 @@ class TestTaskRequestAttributes:
 
         data = bytes([0x32])
 
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskRequestAttributes(
             data,
@@ -119,7 +123,7 @@ class TestTaskRequestAttributes:
         message_sender.connection.address = "127.0.0.1:1234"
 
         data = bytes([0x32])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskRequestAttributes(
             data, message_sender, request_attributes_handler=None, session_data=session_data
@@ -143,7 +147,7 @@ class TestTaskRequestAttributes:
         request_attributes_handler.handle = AsyncMock()
 
         data = bytes([0x32])
-        session_data = {}  # Sin user_id
+        session_data: SessionState = {}  # Sin user_id
 
         task = TaskRequestAttributes(
             data,
@@ -171,7 +175,7 @@ class TestTaskRequestAttributes:
         request_attributes_handler.handle = AsyncMock()
 
         data = bytes([0x32])
-        session_data = {"user_id": {"invalid": "data"}}  # user_id inválido
+        session_data = cast("SessionState", {"user_id": {"invalid": "data"}})  # user_id inválido
 
         task = TaskRequestAttributes(
             data,
@@ -201,7 +205,7 @@ class TestTaskRequestAttributes:
         )
 
         data = bytes([0x32])
-        session_data = {"user_id": 999}
+        session_data: SessionState = {"user_id": 999}
 
         task = TaskRequestAttributes(
             data,
@@ -245,7 +249,7 @@ class TestTaskRequestAttributes:
 
         data = bytes([0x32])
 
-        session_data = {
+        session_data: SessionState = {
             "user_id": 1,
             "dice_attributes": {  # Estos deben tener prioridad
                 "strength": 18,

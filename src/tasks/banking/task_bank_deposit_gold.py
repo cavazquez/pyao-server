@@ -10,6 +10,7 @@ from src.tasks.task import Task
 if TYPE_CHECKING:
     from src.command_handlers.bank_deposit_gold_handler import BankDepositGoldCommandHandler
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +27,7 @@ class TaskBankDepositGold(Task):
         message_sender: MessageSender,
         amount: int,
         bank_deposit_gold_handler: BankDepositGoldCommandHandler | None = None,
-        session_data: dict[str, dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Inicializa la tarea de depósito de oro bancario.
 
@@ -40,7 +41,7 @@ class TaskBankDepositGold(Task):
         super().__init__(data, message_sender)
         self.amount = amount
         self.bank_deposit_gold_handler = bank_deposit_gold_handler
-        self.session_data = session_data or {}
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     async def execute(self) -> None:
         """Ejecuta el depósito de oro en el banco (solo parsing y delegación).

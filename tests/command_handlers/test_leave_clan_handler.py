@@ -25,6 +25,7 @@ async def test_handle_leave_clan_success(mock_clan_service: MagicMock) -> None:
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["message"] == "Clan abandonado"
     mock_clan_service.leave_clan.assert_called_once_with(user_id=1)
 
@@ -39,6 +40,7 @@ async def test_handle_leave_clan_failure(mock_clan_service: MagicMock) -> None:
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "No estás en un clan" in result.error_message
 
 
@@ -63,4 +65,5 @@ async def test_handle_error_handling(mock_clan_service: MagicMock) -> None:
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "error" in result.error_message.lower()

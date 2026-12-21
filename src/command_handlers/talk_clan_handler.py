@@ -27,6 +27,7 @@ from src.commands.transfer_clan_leadership_command import TransferClanLeadership
 if TYPE_CHECKING:
     from src.commands.talk_command import TalkCommand
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
     from src.services.clan_service import ClanService
 
 logger = logging.getLogger(__name__)
@@ -39,7 +40,7 @@ class TalkClanHandler:
         self,
         clan_service: ClanService | None,
         message_sender: MessageSender,
-        session_data: dict[str, dict[str, int] | int | str] | None,
+        session_data: SessionState | None,
     ) -> None:
         """Inicializa el handler de comandos de clan.
 
@@ -50,7 +51,7 @@ class TalkClanHandler:
         """
         self.clan_service = clan_service
         self.message_sender = message_sender
-        self.session_data = session_data if session_data is not None else {}
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     async def handle_clan_command(self, user_id: int, command: TalkCommand) -> None:  # ruff: ignore[too-many-statements, too-many-locals]
         """Maneja comandos de clan desde el chat.

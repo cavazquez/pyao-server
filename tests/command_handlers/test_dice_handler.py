@@ -28,6 +28,7 @@ async def test_handle_valid_dice_roll(mock_message_sender: MagicMock) -> None:
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert "attributes" in result.data
     assert all(
         stat in result.data["attributes"]
@@ -45,6 +46,7 @@ async def test_handle_dice_roll_values_in_range(mock_message_sender: MagicMock) 
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     attributes = result.data["attributes"]
     for stat_value in attributes.values():
         assert 15 <= stat_value <= 18
@@ -72,4 +74,5 @@ async def test_handle_error_handling(mock_message_sender: MagicMock) -> None:
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "error" in result.error_message.lower()

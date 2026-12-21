@@ -1,5 +1,6 @@
 """Tests para TaskYell."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -10,6 +11,9 @@ from src.messaging.message_sender import MessageSender
 from src.network.client_connection import ClientConnection
 from src.network.packet_id import ClientPacketID
 from src.tasks.interaction.task_yell import TaskYell
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 @pytest.mark.asyncio
@@ -23,7 +27,7 @@ async def test_task_yell_success() -> None:
     connection = ClientConnection(reader, writer)
     message_sender = MessageSender(connection)
 
-    session_data: dict[str, dict[str, int]] = {"user_id": 123}
+    session_data: SessionState = {"user_id": 123}
 
     message = "Hola"
     message_bytes = message.encode("latin-1")
@@ -54,7 +58,7 @@ async def test_task_yell_long_message() -> None:
     connection = ClientConnection(reader, writer)
     message_sender = MessageSender(connection)
 
-    session_data: dict[str, dict[str, int]] = {"user_id": 123}
+    session_data: SessionState = {"user_id": 123}
 
     message = "Grito largo " * 10
     message_bytes = message.encode("latin-1")
@@ -81,7 +85,7 @@ async def test_task_yell_empty_message() -> None:
     connection = ClientConnection(reader, writer)
     message_sender = MessageSender(connection)
 
-    session_data: dict[str, dict[str, int]] = {"user_id": 123}
+    session_data: SessionState = {"user_id": 123}
 
     message = ""
     message_bytes = message.encode("latin-1")
@@ -108,7 +112,7 @@ async def test_task_yell_no_session() -> None:
     connection = ClientConnection(reader, writer)
     message_sender = MessageSender(connection)
 
-    session_data: dict[str, dict[str, int]] = {}
+    session_data: SessionState = {}
 
     message = "Hola"
     message_bytes = message.encode("latin-1")
@@ -135,7 +139,7 @@ async def test_task_yell_handler_not_available() -> None:
     connection = ClientConnection(reader, writer)
     message_sender = MessageSender(connection)
 
-    session_data: dict[str, dict[str, int]] = {"user_id": 123}
+    session_data: SessionState = {"user_id": 123}
 
     message = "Hola"
     message_bytes = message.encode("latin-1")
@@ -157,7 +161,7 @@ async def test_task_yell_unicode() -> None:
     connection = ClientConnection(reader, writer)
     message_sender = MessageSender(connection)
 
-    session_data: dict[str, dict[str, int]] = {"user_id": 123}
+    session_data: SessionState = {"user_id": 123}
 
     message = " ¡Gritó el pingüino!"
     message_bytes = message.encode("latin-1")

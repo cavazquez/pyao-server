@@ -1,7 +1,7 @@
 """Cambio y consulta de contraseña autenticados, sin logs ni eco de credenciales."""
 
 from time import monotonic
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from redis.exceptions import RedisError
 
@@ -17,6 +17,7 @@ from src.utils.gold_atomic import validate_operation_id
 
 if TYPE_CHECKING:
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
     from src.repositories.account_repository import AccountRepository
 
 MAX_ID_BYTES = 46
@@ -57,12 +58,12 @@ class TaskChangePassword(Task):
         data: bytes,
         message_sender: MessageSender,
         account_repo: AccountRepository,
-        session_data: dict[str, Any] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Recibe exclusivamente la sesión de la conexión actual."""
         super().__init__(data, message_sender)
         self.account_repo = account_repo
-        self.session_data = session_data if session_data is not None else {}
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     async def execute(self) -> None:
         """Negocia un ID, confirma un cambio o consulta el resultado del ID original."""

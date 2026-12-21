@@ -8,6 +8,7 @@ from src.tasks.task import Task
 
 if TYPE_CHECKING:
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
     from src.repositories.account_repository import AccountRepository
     from src.repositories.player_repository import PlayerRepository
 
@@ -21,7 +22,7 @@ class TaskMiniStats(Task):
         message_sender: MessageSender,
         player_repo: PlayerRepository,
         account_repo: AccountRepository,
-        session_data: dict[str, dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Conserva repositorios y contexto de la conexión."""
         super().__init__(data, message_sender)

@@ -10,6 +10,7 @@ from src.tasks.task import Task
 if TYPE_CHECKING:
     from src.command_handlers.bank_extract_gold_handler import BankExtractGoldCommandHandler
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +27,7 @@ class TaskBankExtractGold(Task):
         message_sender: MessageSender,
         amount: int,
         bank_extract_gold_handler: BankExtractGoldCommandHandler | None = None,
-        session_data: dict[str, dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Inicializa la tarea de retiro de oro bancario.
 
@@ -40,7 +41,7 @@ class TaskBankExtractGold(Task):
         super().__init__(data, message_sender)
         self.amount = amount
         self.bank_extract_gold_handler = bank_extract_gold_handler
-        self.session_data = session_data or {}
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     async def execute(self) -> None:
         """Ejecuta el retiro de oro del banco (solo parsing y delegación).

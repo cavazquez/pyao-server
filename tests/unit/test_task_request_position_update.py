@@ -1,5 +1,6 @@
 """Tests para TaskRequestPositionUpdate."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -10,6 +11,9 @@ from src.messaging.message_sender import MessageSender
 from src.network.client_connection import ClientConnection
 from src.network.packet_id import ClientPacketID
 from src.tasks.player.task_request_position_update import TaskRequestPositionUpdate
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 @pytest.mark.asyncio
@@ -33,7 +37,7 @@ async def test_request_position_update_success() -> None:
     message_sender.send_pos_update = AsyncMock()
 
     # Session data con user_id
-    session_data = {"user_id": 123, "username": "testuser"}
+    session_data: SessionState = {"user_id": 123, "username": "testuser"}
 
     # Construir paquete REQUEST_POSITION_UPDATE (solo PacketID)
     data = bytes([ClientPacketID.REQUEST_POSITION_UPDATE])
@@ -75,7 +79,7 @@ async def test_request_position_update_not_logged_in() -> None:
     message_sender = MessageSender(connection)
 
     # Session data vacía (no logueado)
-    session_data = {}
+    session_data: SessionState = {}
 
     # Construir paquete REQUEST_POSITION_UPDATE
     data = bytes([ClientPacketID.REQUEST_POSITION_UPDATE])
@@ -117,7 +121,7 @@ async def test_request_position_update_no_position_found() -> None:
     message_sender.send_pos_update = AsyncMock()
 
     # Session data con user_id
-    session_data = {"user_id": 123, "username": "testuser"}
+    session_data: SessionState = {"user_id": 123, "username": "testuser"}
 
     # Construir paquete REQUEST_POSITION_UPDATE
     data = bytes([ClientPacketID.REQUEST_POSITION_UPDATE])
@@ -155,7 +159,7 @@ async def test_request_position_update_no_handler() -> None:
     message_sender = MessageSender(connection)
 
     # Session data con user_id
-    session_data = {"user_id": 123, "username": "testuser"}
+    session_data: SessionState = {"user_id": 123, "username": "testuser"}
 
     # Construir paquete REQUEST_POSITION_UPDATE
     data = bytes([ClientPacketID.REQUEST_POSITION_UPDATE])

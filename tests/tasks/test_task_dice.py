@@ -1,5 +1,6 @@
 """Tests para TaskDice."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -9,6 +10,9 @@ from src.commands.dice_command import DiceCommand
 from src.messaging.message_sender import MessageSender
 from src.network.client_connection import ClientConnection
 from src.tasks.task_dice import TaskDice
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 @pytest.mark.asyncio
@@ -44,7 +48,7 @@ async def test_task_dice_generates_attributes() -> None:
     server_repo.get_dice_max_value = AsyncMock(return_value=18)
 
     data = bytes([1])  # PacketID ThrowDices
-    session_data: dict[str, dict[str, int]] = {}
+    session_data: SessionState = {}
 
     task = TaskDice(
         data,

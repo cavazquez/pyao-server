@@ -69,6 +69,7 @@ async def test_cast_spell_success_with_coords(
     result = await handler.handle(command)
 
     assert result.success
+    assert result.data is not None
     assert result.data["spell_id"] == 1
     assert result.data["target_x"] == 51
     mock_spell_service.cast_spell.assert_called_once()
@@ -101,6 +102,7 @@ async def test_cast_spell_success_no_coords(
 
     assert result.success
     # Heading 3 = Sur, target_y = 50 + 1 = 51
+    assert result.data is not None
     assert result.data["target_y"] == 51
 
 
@@ -126,6 +128,7 @@ async def test_cast_spell_invalid_command(
     result = await handler.handle(wrong_command)
 
     assert not result.success
+    assert result.error_message is not None
     assert "se esperaba CastSpellCommand" in result.error_message
 
 
@@ -177,6 +180,7 @@ async def test_cast_spell_invalid_coords(
     result = await handler.handle(command)
 
     assert not result.success
+    assert result.error_message is not None
     assert "Coordenadas inválidas" in result.error_message
 
 
@@ -203,6 +207,7 @@ async def test_cast_spell_no_spell_in_slot(
     result = await handler.handle(command)
 
     assert not result.success
+    assert result.error_message is not None
     assert "No tienes ese hechizo" in result.error_message
 
 
@@ -229,6 +234,7 @@ async def test_cast_spell_no_position(
     result = await handler.handle(command)
 
     assert not result.success
+    assert result.error_message is not None
     assert "Posición no encontrada" in result.error_message
 
 
@@ -254,6 +260,7 @@ async def test_cast_spell_out_of_range(
     result = await handler.handle(command)
 
     assert not result.success
+    assert result.error_message is not None
     assert "demasiado lejos" in result.error_message
 
 
@@ -280,6 +287,7 @@ async def test_cast_spell_service_failure(
     result = await handler.handle(command)
 
     assert not result.success
+    assert result.error_message is not None
     assert "Fallo al lanzar el hechizo" in result.error_message
 
 
@@ -300,6 +308,7 @@ async def test_cast_spell_no_dependencies(
     result = await handler.handle(command)
 
     assert not result.success
+    assert result.error_message is not None
     assert "dependencias no disponibles" in result.error_message
 
 
@@ -328,6 +337,7 @@ async def test_cast_spell_heading_north(
     result = await handler.handle(command)
 
     assert result.success
+    assert result.data is not None
     assert result.data["target_y"] == 49  # 50 - 1
 
 
@@ -356,6 +366,7 @@ async def test_cast_spell_heading_east(
     result = await handler.handle(command)
 
     assert result.success
+    assert result.data is not None
     assert result.data["target_x"] == 51  # 50 + 1
 
 
@@ -384,6 +395,7 @@ async def test_cast_spell_heading_west(
     result = await handler.handle(command)
 
     assert result.success
+    assert result.data is not None
     assert result.data["target_x"] == 49  # 50 - 1
 
 
@@ -433,4 +445,5 @@ async def test_cast_spell_exception(
     result = await handler.handle(command)
 
     assert not result.success
+    assert result.error_message is not None
     assert "Error al lanzar hechizo" in result.error_message

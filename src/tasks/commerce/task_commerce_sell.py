@@ -10,6 +10,7 @@ from src.tasks.task import Task
 if TYPE_CHECKING:
     from src.command_handlers.commerce_sell_handler import CommerceSellCommandHandler
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +28,7 @@ class TaskCommerceSell(Task):
         slot: int,
         quantity: int,
         commerce_sell_handler: CommerceSellCommandHandler | None = None,
-        session_data: dict[str, dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Inicializa la tarea de venta.
 
@@ -43,7 +44,7 @@ class TaskCommerceSell(Task):
         self.slot = slot
         self.quantity = quantity
         self.commerce_sell_handler = commerce_sell_handler
-        self.session_data = session_data or {}
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     async def execute(self) -> None:
         """Procesa la venta de un item al mercader (solo parsing y delegación).

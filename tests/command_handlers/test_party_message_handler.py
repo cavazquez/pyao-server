@@ -39,6 +39,7 @@ async def test_handle_send_message_success(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["message"] == "Hello party!"
     assert result.data["error"] is None
     mock_party_service.send_party_message.assert_called_once_with(1, "Hello party!")
@@ -62,6 +63,7 @@ async def test_handle_send_message_with_error(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["error"] == "No estás en una party"
     mock_message_sender.send_console_msg.assert_called_once()
 
@@ -99,5 +101,6 @@ async def test_handle_error_handling(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "error" in result.error_message.lower()
     mock_message_sender.send_console_msg.assert_called()

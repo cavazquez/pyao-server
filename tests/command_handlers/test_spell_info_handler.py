@@ -60,6 +60,7 @@ async def test_handle_valid_spell(
 
     assert result.success is True
     mock_message_sender.send_multiline_console_msg.assert_called_once()
+    assert result.data is not None
     assert result.data["spell_id"] == 42
 
 
@@ -82,6 +83,7 @@ async def test_handle_empty_slot(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "vacío" in result.error_message.lower()
 
 
@@ -104,6 +106,7 @@ async def test_handle_spell_not_found(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "no disponibles" in result.error_message.lower()
 
 
@@ -145,4 +148,5 @@ async def test_handle_error_handling(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "error" in result.error_message.lower()

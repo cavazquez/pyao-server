@@ -1,5 +1,6 @@
 """Tests para TaskBankEnd."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -7,6 +8,9 @@ import pytest
 from src.commands.bank_end_command import BankEndCommand
 from src.commands.base import CommandResult
 from src.tasks.banking.task_bank_end import TaskBankEnd
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 @pytest.mark.asyncio
@@ -26,7 +30,7 @@ class TestTaskBankEnd:
         # Packet: BANK_END (solo PacketID)
         data = bytes([0x15])
 
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskBankEnd(
             data, message_sender, bank_end_handler=bank_end_handler, session_data=session_data
@@ -51,7 +55,7 @@ class TestTaskBankEnd:
         bank_end_handler.handle = AsyncMock(return_value=CommandResult.ok(data={"pre_login": True}))
 
         data = bytes([0x15])
-        session_data = {}  # Sin user_id
+        session_data: SessionState = {}  # Sin user_id
 
         task = TaskBankEnd(
             data, message_sender, bank_end_handler=bank_end_handler, session_data=session_data
@@ -81,7 +85,7 @@ class TestTaskBankEnd:
         bank_end_handler.handle = AsyncMock(side_effect=handle_side_effect)
 
         data = bytes([0x15])
-        session_data = {"user_id": 42}
+        session_data: SessionState = {"user_id": 42}
 
         task = TaskBankEnd(
             data, message_sender, bank_end_handler=bank_end_handler, session_data=session_data

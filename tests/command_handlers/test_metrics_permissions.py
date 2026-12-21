@@ -1,29 +1,36 @@
 """Permisos, sesión mutable y presupuesto de METRICS."""
 
 import asyncio
-from types import SimpleNamespace
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
 from src.command_handlers.talk_metrics_handler import TalkMetricsHandler
+from src.messaging.message_sender import MessageSender
+from src.repositories.account_repository import AccountRepository
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("change", ["ordinary", "revoked", "session", "disconnected", "admin"])
 async def test_details_require_current_admin_before_collection_and_emission(change):
     """No alcanza ocultar el comando o autorizarlo una sola vez."""
-    session = {"user_id": 1}
-    sender = SimpleNamespace(
-        connection=SimpleNamespace(is_authenticated=True),
+    session: SessionState = {"user_id": 1}
+    sender = MagicMock(
+        spec=MessageSender,
+        connection=MagicMock(is_authenticated=True),
         send_console_msg=AsyncMock(),
         send_multiline_console_msg=AsyncMock(),
     )
-    account = SimpleNamespace(
+    account = MagicMock(
+        spec=AccountRepository,
         is_gm_by_user_id=AsyncMock(
             side_effect=[True, False] if change == "revoked" else None,
             return_value=change != "ordinary",
-        )
+        ),
     )
     tick = MagicMock(effects=[])
 
@@ -48,11 +55,13 @@ async def test_slow_authorization_does_not_collect_or_outlive_budget(monkeypatch
         await asyncio.Future()
 
     monkeypatch.setattr("src.command_handlers.talk_metrics_handler.METRICS_BUDGET_SECONDS", 0.001)
-    sender = SimpleNamespace(
-        connection=SimpleNamespace(is_authenticated=True), send_console_msg=AsyncMock()
+    sender = MagicMock(
+        spec=MessageSender,
+        connection=MagicMock(is_authenticated=True),
+        send_console_msg=AsyncMock(),
     )
     tick = MagicMock()
-    account = SimpleNamespace(is_gm_by_user_id=stalled)
+    account = MagicMock(spec=AccountRepository, is_gm_by_user_id=stalled)
     await asyncio.wait_for(
         TalkMetricsHandler(tick, sender, account, {"user_id": 1}).handle_metrics_command(1), 1
     )

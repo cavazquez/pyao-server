@@ -145,6 +145,7 @@ async def test_handle_work_tool_equipped(
         result = await handler.handle(command)
 
         assert result.success is True
+        assert result.data is not None
         assert result.data["handled"] is True
         assert result.data["skill_type"] == 9
         mock_message_sender.send_work_request_target.assert_called_once_with(9)
@@ -219,6 +220,7 @@ async def test_handle_boat_start_sailing(
         result = await handler.handle(command)
 
         assert result.success is True
+        assert result.data is not None
         assert result.data["is_sailing"] is True
         mock_player_repo.set_sailing.assert_called_once_with(1, True)
 
@@ -252,6 +254,7 @@ async def test_handle_boat_stop_sailing(
         result = await handler.handle(command)
 
         assert result.success is True
+        assert result.data is not None
         assert result.data["is_sailing"] is False
         mock_player_repo.set_sailing.assert_called_once_with(1, False)
 
@@ -296,6 +299,7 @@ async def test_handle_apple_consumption(
         result = await handler.handle(command)
 
         assert result.success is True
+        assert result.data is not None
         assert result.data["handled"] is True
         mock_inv_repo.remove_item.assert_called_once_with(1, 5, 1)
         mock_message_sender.send_console_msg.assert_any_call("¡Has comido una manzana!")
@@ -385,6 +389,7 @@ async def test_handle_hp_potion(
         result = await handler.handle(command)
 
         assert result.success is True
+        assert result.data is not None
         assert result.data["handled"] is True
         mock_player_repo.update_hp.assert_called_once_with(1, 80)  # 50 + 30 = 80
 
@@ -690,4 +695,5 @@ async def test_handle_item_no_behavior(
         result = await handler.handle(command)
 
         assert result.success is True
+        assert result.data is not None
         assert result.data["handled"] is False

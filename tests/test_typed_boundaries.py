@@ -6,15 +6,19 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from fakeredis.aioredis import FakeRedis
 
+from src.network.session_manager import SessionManager
 from src.repositories.equipment_repository import EquipmentRepository
 from src.repositories.spellbook_repository import SpellbookRepository
 from src.services.clan_service import ClanService
 from src.services.classic_chat.admin_operations import load_runtime_settings
 from src.services.party_service import PartyService
+from src.tasks.player.task_walk import TaskWalk
+from src.tasks.spells.task_cast_spell import TaskCastSpell
 from src.utils.equipment_slot import EquipmentSlot
 from src.utils.redis_config import RedisConfig
 
 if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
     from src.utils.redis_client import RedisClient
 
 
@@ -87,3 +91,21 @@ async def test_missing_party_cannot_be_saved() -> None:
     with patch.object(party, "can_accept_invitation", return_value=(True, "", None)):
         assert await party.accept_invitation(2, 1) == "La party ya no existe"
     groups.save_party.assert_not_awaited()
+
+
+def test_empty_session_tracks_login_and_logout_across_tasks() -> None:
+    """Caminar y lanzar hechizos comparten la sesión incluso antes de iniciar sesión."""
+    session: SessionState = {}
+    sender = MagicMock()
+    walk = TaskWalk(b"", sender, session_data=session)
+    spell = TaskCastSpell(b"", sender, session_data=session)
+    other = TaskWalk(b"", MagicMock(), session_data={})
+    assert walk.session_data is spell.session_data is session
+    assert other.session_data is not session
+    SessionManager.set_user_session(session, 42, "Luz")
+    assert SessionManager.get_user_id(walk.session_data) == 42
+    assert SessionManager.get_username(spell.session_data) == "Luz"
+    assert not SessionManager.is_logged_in(other.session_data)
+    SessionManager.clear_session(session)
+    assert not SessionManager.is_logged_in(walk.session_data)
+    assert spell.session_data == {}

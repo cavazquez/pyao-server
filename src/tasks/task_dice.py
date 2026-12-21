@@ -9,6 +9,7 @@ from src.tasks.task import Task
 if TYPE_CHECKING:
     from src.command_handlers.dice_handler import DiceCommandHandler
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
     from src.repositories.server_repository import ServerRepository
 
 logger = logging.getLogger(__name__)
@@ -25,7 +26,7 @@ class TaskDice(Task):
         data: bytes,
         message_sender: MessageSender,
         dice_handler: DiceCommandHandler | None = None,
-        session_data: dict[str, dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
         server_repo: ServerRepository | None = None,
     ) -> None:
         """Inicializa la tarea de tirada de dados.

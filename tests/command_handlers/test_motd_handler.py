@@ -42,6 +42,7 @@ async def test_handle_motd_success(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["motd"] == "Test MOTD message"
     mock_message_sender.send_multiline_console_msg.assert_called_once()
 
@@ -58,6 +59,7 @@ async def test_handle_motd_no_repo(mock_message_sender: MagicMock) -> None:
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert "Bienvenido" in result.data["motd"]
     mock_message_sender.send_multiline_console_msg.assert_called_once()
 
@@ -96,4 +98,5 @@ async def test_handle_error_handling(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "error" in result.error_message.lower()

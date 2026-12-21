@@ -90,6 +90,7 @@ async def test_handle_basic_click(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["type"] == "tile_info"
 
 
@@ -115,6 +116,7 @@ async def test_handle_no_map_manager(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "gestor de mapas" in result.error_message.lower()
 
 
@@ -162,6 +164,7 @@ async def test_handle_npc_click_hostile(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["type"] == "info"
     assert result.data["npc_name"] == "Orco"
     mock_message_sender.send_console_msg.assert_called_once()
@@ -222,6 +225,7 @@ async def test_handle_npc_click_merchant(
 
     assert result.success is True
     # Cuando no tiene items, retorna sin type pero con merchant_id
+    assert result.data is not None
     assert "merchant_id" in result.data
     assert result.data["items_count"] == 0
     mock_message_sender.send_commerce_init.assert_called_once()
@@ -280,6 +284,7 @@ async def test_handle_npc_click_banker(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["type"] == "bank"
     mock_message_sender.send_bank_init_empty.assert_called_once()
 
@@ -342,6 +347,7 @@ async def test_handle_tile_with_door(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["type"] == "door"
     mock_door_repo.set_door_state.assert_called()
 
@@ -426,6 +432,7 @@ async def test_handle_tile_with_resources(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["type"] == "tile_info"
     mock_message_sender.send_console_msg.assert_called_once()
     # Verificar que se mencionen los recursos
@@ -472,6 +479,7 @@ async def test_handle_tile_empty(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["type"] == "tile_info"
     mock_message_sender.send_console_msg.assert_called_once()
     call_args = mock_message_sender.send_console_msg.call_args[0][0]

@@ -125,6 +125,7 @@ async def test_handle_invalid_command(walk_handler: WalkCommandHandler) -> None:
     result = await walk_handler.handle(invalid_command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "inválido" in result.error_message.lower()
 
 
@@ -166,6 +167,7 @@ async def test_handle_immobilized_player(
     result = await walk_handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "inmovilizado" in result.error_message.lower()
 
 
@@ -197,6 +199,7 @@ async def test_handle_no_stamina(
     result = await walk_handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "stamina" in result.error_message.lower()
 
 
@@ -212,6 +215,7 @@ async def test_handle_no_position(
     result = await walk_handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "posición" in result.error_message.lower() or "position" in result.error_message.lower()
 
 
@@ -334,6 +338,7 @@ async def test_handle_blocked_by_water(
     result = await walk_handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "navegando" in result.error_message.lower() or "navegar" in result.error_message.lower()
 
 
@@ -484,6 +489,7 @@ async def test_handle_update_position(
 
 @pytest.mark.asyncio
 async def test_handle_sail_to_water_tile(
+    mock_map_manager: MagicMock,
     walk_handler: WalkCommandHandler,
     mock_map_resources: MagicMock,
     mock_player_repo: MagicMock,
@@ -498,7 +504,7 @@ async def test_handle_sail_to_water_tile(
     mock_inventory_repo.get_inventory_slots = AsyncMock(return_value={1: mock_slot})
 
     # Simular que can_move_to retorna False pero _can_sail_to retorna True
-    walk_handler.movement_handler.map_manager.can_move_to = MagicMock(return_value=False)
+    mock_map_manager.can_move_to.return_value = False
 
     command = WalkCommand(user_id=1, heading=1)
     result = await walk_handler.handle(command)

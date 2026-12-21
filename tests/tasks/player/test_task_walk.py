@@ -1,5 +1,6 @@
 """Tests para TaskWalk."""
 
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -7,6 +8,9 @@ import pytest
 from src.commands.base import CommandResult
 from src.commands.walk_command import WalkCommand
 from src.tasks.player.task_walk import TaskWalk
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 def create_mock_walk_handler(
@@ -50,7 +54,7 @@ class TestTaskWalk:
 
         # Packet: WALK + NORTH (1)
         data = bytes([0x06, 0x01])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskWalk(
             data,
@@ -82,7 +86,7 @@ class TestTaskWalk:
 
         # Packet: WALK + SOUTH (3)
         data = bytes([0x06, 0x03])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskWalk(
             data,
@@ -114,7 +118,7 @@ class TestTaskWalk:
 
         # Packet: WALK + EAST (2)
         data = bytes([0x06, 0x02])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskWalk(
             data,
@@ -146,7 +150,7 @@ class TestTaskWalk:
 
         # Packet: WALK + WEST (4)
         data = bytes([0x06, 0x04])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskWalk(
             data,
@@ -175,7 +179,7 @@ class TestTaskWalk:
         walk_handler.handle.return_value = CommandResult.ok(data={"moved": False, "blocked": True})
 
         data = bytes([0x06, 0x01])  # NORTH
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskWalk(
             data,
@@ -212,7 +216,7 @@ class TestTaskWalk:
 
         # Packet: WALK + SOUTH (3)
         data = bytes([0x06, 0x03])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskWalk(
             data,
@@ -242,7 +246,7 @@ class TestTaskWalk:
         )
 
         data = bytes([0x06, 0x01])  # NORTH
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskWalk(
             data,
@@ -274,7 +278,7 @@ class TestTaskWalk:
         )
 
         data = bytes([0x06, 0x01])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskWalk(
             data,
@@ -300,7 +304,7 @@ class TestTaskWalk:
         # Packet muy corto
         data = bytes([0x06])  # Falta dirección
 
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskWalk(
             data,
@@ -326,7 +330,7 @@ class TestTaskWalk:
         # Packet con dirección inválida (5)
         data = bytes([0x06, 0x05])
 
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskWalk(
             data,
@@ -348,7 +352,7 @@ class TestTaskWalk:
         message_sender.connection.address = "127.0.0.1:1234"
 
         data = bytes([0x06, 0x01])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskWalk(
             data,
@@ -371,7 +375,7 @@ class TestTaskWalk:
         walk_handler = create_mock_walk_handler(message_sender=message_sender)
 
         data = bytes([0x06, 0x01])
-        session_data = {}  # Sin user_id
+        session_data: SessionState = {}  # Sin user_id
 
         task = TaskWalk(
             data,
@@ -395,7 +399,7 @@ class TestTaskWalk:
         walk_handler = create_mock_walk_handler(message_sender=message_sender)
 
         data = bytes([0x06, 0x01])
-        session_data = {"user_id": {"invalid": "data"}}
+        session_data = cast("SessionState", {"user_id": {"invalid": "data"}})
 
         task = TaskWalk(
             data,
@@ -420,7 +424,7 @@ class TestTaskWalk:
         walk_handler.handle.return_value = CommandResult.error("Posición no encontrada")
 
         data = bytes([0x06, 0x01])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskWalk(
             data,
@@ -446,7 +450,7 @@ class TestTaskWalk:
         )
 
         data = bytes([0x06, 0x01])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskWalk(
             data,
@@ -471,7 +475,7 @@ class TestTaskWalk:
         )
 
         data = bytes([0x06, 0x01])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskWalk(
             data,
@@ -496,7 +500,7 @@ class TestTaskWalk:
         )
 
         data = bytes([0x06, 0x03])  # SOUTH
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskWalk(
             data,
@@ -522,7 +526,7 @@ class TestTaskWalk:
         walk_handler.handle.return_value = CommandResult.ok(data={"moved": False, "blocked": True})
 
         data = bytes([0x06, 0x01])  # NORTH
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskWalk(
             data,
@@ -548,7 +552,7 @@ class TestTaskWalk:
         walk_handler.handle.return_value = CommandResult.ok(data={"moved": False, "blocked": True})
 
         data = bytes([0x06, 0x02])  # EAST
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskWalk(
             data,

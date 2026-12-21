@@ -1,5 +1,6 @@
 """Tests para TaskAttack."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -8,6 +9,9 @@ from src.command_handlers.attack_handler import AttackCommandHandler
 from src.commands.base import CommandResult
 from src.models.npc import NPC
 from src.tasks.player.task_attack import TaskAttack
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 @pytest.fixture
@@ -82,7 +86,7 @@ class TestTaskAttackBasic:
     async def test_attack_without_session(self, mock_message_sender: MagicMock) -> None:
         """Test de ataque sin sesión activa."""
         data = bytes([0x08])  # ATTACK packet
-        session_data = {}  # Sin user_id
+        session_data: SessionState = {}  # Sin user_id
 
         task = TaskAttack(
             data,
@@ -98,7 +102,7 @@ class TestTaskAttackBasic:
     async def test_attack_without_dependencies(self, mock_message_sender: MagicMock) -> None:
         """Test sin dependencias necesarias."""
         data = bytes([0x08])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskAttack(
             data,
@@ -125,7 +129,7 @@ class TestTaskAttackBasic:
         )
 
         data = bytes([0x08])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskAttack(
             data,
@@ -150,7 +154,7 @@ class TestTaskAttackBasic:
         )
 
         data = bytes([0x08])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskAttack(
             data,
@@ -185,7 +189,7 @@ class TestTaskAttackBasic:
         )
 
         data = bytes([0x08])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskAttack(
             data,
@@ -226,7 +230,7 @@ class TestTaskAttackTargeting:
         )
 
         data = bytes([0x08])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskAttack(
             data,
@@ -259,7 +263,7 @@ class TestTaskAttackTargeting:
         )
 
         data = bytes([0x08])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskAttack(
             data,
@@ -333,7 +337,7 @@ class TestTaskAttackCombat:
         )
 
         data = bytes([0x08])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskAttack(
             data,
@@ -373,7 +377,7 @@ class TestTaskAttackCombat:
         )
 
         data = bytes([0x08])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskAttack(
             data,
@@ -404,7 +408,7 @@ class TestTaskAttackCombat:
         attack_handler.handle = AsyncMock(return_value=CommandResult.ok({"dodged": True}))
 
         data = bytes([0x08])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskAttack(
             data,
@@ -448,7 +452,7 @@ class TestTaskAttackCombat:
         )
 
         data = bytes([0x08])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskAttack(
             data,
@@ -516,7 +520,7 @@ class TestTaskAttackCombat:
         )
 
         data = bytes([0x08])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskAttack(
             data,
@@ -557,7 +561,7 @@ class TestTaskAttackCombat:
         )
 
         data = bytes([0x08])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskAttack(
             data,
@@ -590,7 +594,7 @@ class TestTaskAttackCombat:
         )
 
         data = bytes([0x08])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskAttack(
             data,

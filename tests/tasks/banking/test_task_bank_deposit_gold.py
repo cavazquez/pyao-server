@@ -1,5 +1,6 @@
 """Tests para TaskBankDepositGold."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -7,6 +8,9 @@ import pytest
 from src.commands.bank_deposit_gold_command import BankDepositGoldCommand
 from src.commands.base import CommandResult
 from src.tasks.banking.task_bank_deposit_gold import TaskBankDepositGold
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 def create_mock_bank_deposit_gold_handler(
@@ -45,7 +49,7 @@ class TestTaskBankDepositGold:
 
         # Packet: BANK_DEPOSIT_GOLD + amount=100
         data = bytes([0x70, 0x64, 0x00, 0x00, 0x00])  # 112 + 100 en int32
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskBankDepositGold(
             data,
@@ -80,7 +84,7 @@ class TestTaskBankDepositGold:
         )
 
         data = bytes([0x70, 0x00, 0x00, 0x00, 0x00])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskBankDepositGold(
             data,
@@ -111,7 +115,7 @@ class TestTaskBankDepositGold:
         )
 
         data = bytes([0x70, 0x64, 0x00, 0x00, 0x00])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskBankDepositGold(
             data,
@@ -136,7 +140,7 @@ class TestTaskBankDepositGold:
         )
 
         data = bytes([0x70, 0x64, 0x00, 0x00, 0x00])
-        session_data = {}  # Sin user_id
+        session_data: SessionState = {}  # Sin user_id
 
         task = TaskBankDepositGold(
             data,
@@ -160,7 +164,7 @@ class TestTaskBankDepositGold:
         message_sender.send_console_msg = AsyncMock()
 
         data = bytes([0x70, 0x64, 0x00, 0x00, 0x00])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskBankDepositGold(
             data,

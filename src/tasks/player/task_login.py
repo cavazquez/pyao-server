@@ -12,6 +12,7 @@ from src.tasks.task import Task
 if TYPE_CHECKING:
     from src.command_handlers.login_handler import LoginCommandHandler
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +28,7 @@ class TaskLogin(Task):
         data: bytes,
         message_sender: MessageSender,
         login_handler: LoginCommandHandler | None = None,
-        session_data: dict[str, dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Inicializa la tarea de login.
 
@@ -39,7 +40,7 @@ class TaskLogin(Task):
         """
         super().__init__(data, message_sender)
         self.login_handler = login_handler
-        self.session_data = {} if session_data is None else session_data
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     def _parse_packet(self) -> tuple[str, str] | None:
         """Lee las credenciales Latin-1 con los mismos límites del alta.

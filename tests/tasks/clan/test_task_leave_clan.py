@@ -1,11 +1,15 @@
 """Tests para TaskLeaveClan."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
 from src.commands.base import CommandResult
 from src.tasks.clan.task_leave_clan import TaskLeaveClan
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 @pytest.fixture
@@ -35,7 +39,7 @@ async def test_leave_clan_success(
     mock_handler: MagicMock,
 ) -> None:
     """Test salir del clan exitosamente."""
-    session = {"user_id": 1}
+    session: SessionState = {"user_id": 1}
 
     task = TaskLeaveClan(b"\x00", mock_message_sender, mock_handler, session)
     await task.execute()
@@ -58,7 +62,7 @@ async def test_leave_clan_no_user_id(
     mock_handler: MagicMock,
 ) -> None:
     """Test salir del clan sin user_id en sesión."""
-    session: dict[str, int] = {}
+    session: SessionState = {}
 
     task = TaskLeaveClan(b"\x00", mock_message_sender, mock_handler, session)
     await task.execute()
@@ -77,7 +81,7 @@ async def test_leave_clan_no_handler(
     mock_message_sender: MagicMock,
 ) -> None:
     """Test salir del clan sin handler disponible."""
-    session = {"user_id": 1}
+    session: SessionState = {"user_id": 1}
 
     task = TaskLeaveClan(b"\x00", mock_message_sender, None, session)
     await task.execute()
@@ -97,7 +101,7 @@ async def test_leave_clan_handler_error(
     mock_handler.handle = AsyncMock(
         return_value=CommandResult(success=False, error_message="No perteneces a ningún clan")
     )
-    session = {"user_id": 1}
+    session: SessionState = {"user_id": 1}
 
     task = TaskLeaveClan(b"\x00", mock_message_sender, mock_handler, session)
     await task.execute()
@@ -115,7 +119,7 @@ async def test_leave_clan_success_no_data(
 ) -> None:
     """Test salir del clan con resultado exitoso pero sin data."""
     mock_handler.handle = AsyncMock(return_value=CommandResult(success=True, data=None))
-    session = {"user_id": 1}
+    session: SessionState = {"user_id": 1}
 
     task = TaskLeaveClan(b"\x00", mock_message_sender, mock_handler, session)
     await task.execute()

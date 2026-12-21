@@ -1,5 +1,6 @@
 """Tests para TaskRequestStats."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -10,6 +11,9 @@ from src.messaging.message_sender import MessageSender
 from src.network.client_connection import ClientConnection
 from src.network.packet_id import ClientPacketID
 from src.tasks.player.task_request_stats import TaskRequestStats
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 @pytest.mark.asyncio
@@ -60,7 +64,7 @@ async def test_task_request_stats_success() -> None:
     )
 
     # Datos de sesión
-    session_data: dict[str, dict[str, int]] = {"user_id": 123}
+    session_data: SessionState = {"user_id": 123}
 
     # Construir paquete REQUEST_STATS (solo PacketID)
     data = bytes([ClientPacketID.REQUEST_STATS])
@@ -95,7 +99,7 @@ async def test_task_request_stats_no_stats() -> None:
         return_value=CommandResult.error("No se pudieron obtener las estadísticas")
     )
 
-    session_data: dict[str, dict[str, int]] = {"user_id": 123}
+    session_data: SessionState = {"user_id": 123}
 
     # Construir paquete REQUEST_STATS
     data = bytes([ClientPacketID.REQUEST_STATS])
@@ -126,7 +130,7 @@ async def test_task_request_stats_no_attributes() -> None:
         return_value=CommandResult.error("No se pudieron obtener los atributos")
     )
 
-    session_data: dict[str, dict[str, int]] = {"user_id": 123}
+    session_data: SessionState = {"user_id": 123}
 
     # Construir paquete REQUEST_STATS
     data = bytes([ClientPacketID.REQUEST_STATS])
@@ -157,7 +161,7 @@ async def test_task_request_stats_no_hunger_thirst() -> None:
         return_value=CommandResult.error("No se pudieron obtener hambre y sed")
     )
 
-    session_data: dict[str, dict[str, int]] = {"user_id": 123}
+    session_data: SessionState = {"user_id": 123}
 
     # Construir paquete REQUEST_STATS
     data = bytes([ClientPacketID.REQUEST_STATS])
@@ -183,7 +187,7 @@ async def test_task_request_stats_no_session() -> None:
     message_sender = MessageSender(connection)
 
     # Sin session_data
-    session_data: dict[str, dict[str, int]] = {}
+    session_data: SessionState = {}
 
     # Construir paquete REQUEST_STATS
     data = bytes([ClientPacketID.REQUEST_STATS])
@@ -208,7 +212,7 @@ async def test_task_request_stats_no_handler() -> None:
     message_sender = MessageSender(connection)
     message_sender.send_console_msg = AsyncMock()
 
-    session_data: dict[str, dict[str, int]] = {"user_id": 123}
+    session_data: SessionState = {"user_id": 123}
 
     # Construir paquete REQUEST_STATS
     data = bytes([ClientPacketID.REQUEST_STATS])

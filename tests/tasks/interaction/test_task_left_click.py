@@ -1,5 +1,6 @@
 """Tests para TaskLeftClick."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -10,6 +11,9 @@ from src.game.map_manager import MapManager
 from src.models.npc import NPC
 from src.repositories.player_repository import PlayerRepository
 from src.tasks.interaction.task_left_click import TaskLeftClick
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 def create_mock_left_click_handler(
@@ -68,7 +72,7 @@ class TestTaskLeftClick:
         # Packet: LEFT_CLICK (0x1A) + X=72 + Y=70
         data = bytes([0x1A, 72, 70])
 
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         left_click_handler = create_mock_left_click_handler(
             map_manager=map_manager, message_sender=message_sender
@@ -124,7 +128,7 @@ class TestTaskLeftClick:
         # Packet: LEFT_CLICK + X=50 + Y=50 (posición vacía)
         data = bytes([0x1A, 50, 50])
 
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskLeftClick(
             data,
@@ -148,7 +152,7 @@ class TestTaskLeftClick:
         MapManager()
 
         data = bytes([0x1A, 50, 50])
-        session_data = {}  # Sin user_id
+        session_data: SessionState = {}  # Sin user_id
 
         left_click_handler = create_mock_left_click_handler()
 
@@ -185,7 +189,7 @@ class TestTaskLeftClick:
         )
 
         data = bytes([0x1A, 69, 67])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskLeftClick(
             data,
@@ -211,7 +215,7 @@ class TestTaskLeftClick:
         # Packet muy corto
         data = bytes([0x1A, 50])  # Falta Y
 
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         left_click_handler = create_mock_left_click_handler()
 

@@ -39,6 +39,7 @@ async def test_handle_invite_to_party_success(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["target_username"] == "TargetUser"
     assert result.data["message"] == "Invitación enviada"
     mock_party_service.invite_to_party.assert_called_once_with(1, "TargetUser")
@@ -78,6 +79,7 @@ async def test_handle_error_handling(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "error" in result.error_message.lower()
     # Verificar que se envió mensaje de error al cliente
     mock_message_sender.send_console_msg.assert_called()

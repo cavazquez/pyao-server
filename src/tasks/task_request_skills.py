@@ -10,6 +10,7 @@ from src.tasks.task import Task
 if TYPE_CHECKING:
     from src.command_handlers.request_skills_handler import RequestSkillsCommandHandler
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
 
 logger = logging.getLogger(__name__)
 
@@ -25,7 +26,7 @@ class TaskRequestSkills(Task):
         data: bytes,
         message_sender: MessageSender,
         request_skills_handler: RequestSkillsCommandHandler | None = None,
-        session_data: dict[str, dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Inicializa la tarea de solicitud de habilidades.
 

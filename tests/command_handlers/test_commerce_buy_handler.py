@@ -79,6 +79,7 @@ async def test_handle_buy_success(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["npc_id"] == 123
     mock_commerce_service.buy_item.assert_called_once_with(
         1, 123, 1, 1, operation_id=command.operation_id
@@ -108,6 +109,7 @@ async def test_handle_buy_no_merchant(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "comercio" in result.error_message.lower()
     mock_commerce_service.buy_item.assert_not_called()
 
@@ -135,6 +137,7 @@ async def test_handle_buy_failure(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "insuficiente" in result.error_message
 
 

@@ -1,5 +1,6 @@
 """Tests para TaskBankDeposit."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -7,6 +8,9 @@ import pytest
 from src.commands.bank_deposit_command import BankDepositCommand
 from src.commands.base import CommandResult
 from src.tasks.banking.task_bank_deposit import TaskBankDeposit
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 def create_mock_bank_deposit_handler(
@@ -44,7 +48,7 @@ class TestTaskBankDeposit:
 
         # Packet: BANK_DEPOSIT + slot=3 + quantity=5
         data = bytes([43, 3, 5, 0])  # quantity en little-endian
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskBankDeposit(
             data,
@@ -71,7 +75,7 @@ class TestTaskBankDeposit:
         bank_deposit_handler = create_mock_bank_deposit_handler(message_sender=message_sender)
 
         data = bytes([43, 1, 1, 0])
-        session_data = {}  # Sin user_id
+        session_data: SessionState = {}  # Sin user_id
 
         task = TaskBankDeposit(
             data,
@@ -95,7 +99,7 @@ class TestTaskBankDeposit:
 
         # Packet con cantidad 0
         data = bytes([43, 1, 0, 0])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskBankDeposit(
             data,
@@ -125,7 +129,7 @@ class TestTaskBankDeposit:
         )
 
         data = bytes([43, 1, 5, 0])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskBankDeposit(
             data,
@@ -153,7 +157,7 @@ class TestTaskBankDeposit:
 
         # Intentar depositar 5 items
         data = bytes([43, 1, 5, 0])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskBankDeposit(
             data,
@@ -180,7 +184,7 @@ class TestTaskBankDeposit:
         )
 
         data = bytes([43, 1, 5, 0])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskBankDeposit(
             data,
@@ -208,7 +212,7 @@ class TestTaskBankDeposit:
         bank_deposit_handler.handle.return_value = CommandResult.error("Error al depositar")
 
         data = bytes([43, 1, 5, 0])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskBankDeposit(
             data,
@@ -232,7 +236,7 @@ class TestTaskBankDeposit:
 
         # Packet muy corto
         data = bytes([43, 1])  # Falta quantity
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskBankDeposit(
             data,
@@ -255,7 +259,7 @@ class TestTaskBankDeposit:
         message_sender.send_console_msg = AsyncMock()
 
         data = bytes([43, 1, 5, 0])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskBankDeposit(
             data,

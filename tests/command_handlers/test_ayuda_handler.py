@@ -28,6 +28,7 @@ async def test_handle_ayuda_success(mock_message_sender: MagicMock) -> None:
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert "help_message" in result.data
     assert "Comandos Disponibles" in result.data["help_message"]
     mock_message_sender.send_multiline_console_msg.assert_called_once()
@@ -55,4 +56,5 @@ async def test_handle_error_handling(mock_message_sender: MagicMock) -> None:
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "error" in result.error_message.lower()

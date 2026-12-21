@@ -3,12 +3,12 @@
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from src.network.session_manager import SessionManager
+from src.network.session_manager import SessionManager, SessionState
+
+__all__ = ["RequestContext", "SessionState"]
 
 if TYPE_CHECKING:
     from src.messaging.message_sender import MessageSender
-
-type SessionState = dict[str, dict[str, int] | int | str]
 
 
 @dataclass(frozen=True)

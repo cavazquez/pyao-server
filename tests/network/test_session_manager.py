@@ -1,6 +1,11 @@
 """Tests para SessionManager."""
 
+from typing import TYPE_CHECKING, cast
+
 from src.network.session_manager import SessionManager
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 def test_get_user_id_success():
@@ -55,7 +60,7 @@ def test_get_username_none_session():
 
 def test_get_username_missing():
     """Verifica que get_username devuelva None si username no existe."""
-    session_data = {"user_id": 123}
+    session_data: SessionState = {"user_id": 123}
 
     username = SessionManager.get_username(session_data)
 
@@ -73,7 +78,7 @@ def test_get_username_invalid_type():
 
 def test_set_user_session():
     """Verifica que set_user_session guarde los datos correctamente."""
-    session_data = {}
+    session_data: SessionState = {}
 
     SessionManager.set_user_session(session_data, 123, "testuser")
 
@@ -83,7 +88,11 @@ def test_set_user_session():
 
 def test_clear_session():
     """Verifica que clear_session limpie los datos."""
-    session_data = {"user_id": 123, "username": "testuser", "other": "data"}
+    session_data: SessionState = {
+        "user_id": 123,
+        "username": "testuser",
+        "dice_attributes": {"Fuerza": 15},
+    }
 
     SessionManager.clear_session(session_data)
 
@@ -113,3 +122,16 @@ def test_is_logged_in_false():
 def test_is_logged_in_none():
     """Verifica que is_logged_in devuelva False si session_data es None."""
     assert SessionManager.is_logged_in(None) is False
+
+
+def test_reject_non_player_ids() -> None:
+    """Un booleano, una cadena o un ID no positivo no identifican un jugador."""
+    for invalid in (True, False, -1, 0, "1", {}, None):
+        assert SessionManager.get_user_id({"user_id": invalid}) is None
+
+
+def test_logout_clears_unknown_keys_too() -> None:
+    """Las extensiones fuera del esquema tampoco sobreviven a la desconexión."""
+    previous = {"user_id": 1, "extra": "privado"}
+    SessionManager.clear_session(cast("SessionState", previous))
+    assert previous == {}

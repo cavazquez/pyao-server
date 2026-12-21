@@ -15,6 +15,7 @@ from src.tasks.task import Task
 if TYPE_CHECKING:  # pragma: no cover - hints only
     from src.command_handlers.spell_info_handler import SpellInfoCommandHandler
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
 
 
 logger = logging.getLogger(__name__)
@@ -31,14 +32,14 @@ class TaskSpellInfo(Task):
         data: bytes,
         message_sender: MessageSender,
         spell_info_handler: SpellInfoCommandHandler | None = None,
-        session_data: dict[str, dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
         *,
         slot: int | None = None,
     ) -> None:
         """Configura la task con dependencias opcionales y datos de sesión."""
         super().__init__(data, message_sender)
         self.spell_info_handler = spell_info_handler
-        self.session_data = session_data or {}
+        self.session_data: SessionState = {} if session_data is None else session_data
         self._validated_slot = slot
 
     async def execute(self) -> None:

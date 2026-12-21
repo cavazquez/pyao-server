@@ -9,6 +9,7 @@ from src.tasks.task import Task
 if TYPE_CHECKING:
     from src.command_handlers.work_left_click_handler import WorkLeftClickCommandHandler
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
     from src.repositories.player_repository import PlayerRepository
 
 logger = logging.getLogger(__name__)
@@ -29,7 +30,7 @@ class TaskWorkLeftClick(Task):
         message_sender: MessageSender,
         work_left_click_handler: WorkLeftClickCommandHandler | None = None,
         player_repo: PlayerRepository | None = None,
-        session_data: dict[str, dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Inicializa la tarea de trabajo con click.
 

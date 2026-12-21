@@ -1,5 +1,6 @@
 """Tests para TaskDrop."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -7,6 +8,9 @@ import pytest
 from src.commands.base import CommandResult
 from src.commands.drop_command import DropCommand
 from src.tasks.inventory.task_drop import TaskDrop
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 def create_mock_drop_handler(
@@ -45,7 +49,7 @@ class TestTaskDrop:
 
         # Packet: DROP + slot=1 + quantity=100
         data = bytes([0x10, 0x01, 0x64, 0x00])  # 100 en little-endian
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskDrop(
             data,
@@ -79,7 +83,7 @@ class TestTaskDrop:
 
         # Packet: DROP + slot=1 + quantity=100 (pero solo tiene 50)
         data = bytes([0x10, 0x01, 0x64, 0x00])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskDrop(
             data,
@@ -104,7 +108,7 @@ class TestTaskDrop:
 
         # Packet: DROP + slot=1 + quantity=0
         data = bytes([0x10, 0x01, 0x00, 0x00])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskDrop(
             data,
@@ -133,7 +137,7 @@ class TestTaskDrop:
 
         # Packet: DROP + slot=1 + quantity=100
         data = bytes([0x10, 0x01, 0x64, 0x00])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskDrop(
             data,
@@ -155,7 +159,7 @@ class TestTaskDrop:
         drop_handler = create_mock_drop_handler(message_sender=message_sender)
 
         data = bytes([0x10, 0x01, 0x64, 0x00])
-        session_data = {}  # Sin user_id
+        session_data: SessionState = {}  # Sin user_id
 
         task = TaskDrop(data, message_sender, drop_handler=drop_handler, session_data=session_data)
 
@@ -174,7 +178,7 @@ class TestTaskDrop:
 
         # Packet muy corto
         data = bytes([0x10, 0x01])  # Falta quantity
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskDrop(data, message_sender, drop_handler=drop_handler, session_data=session_data)
 
@@ -192,7 +196,7 @@ class TestTaskDrop:
         message_sender.send_console_msg = AsyncMock()
 
         data = bytes([0x10, 0x01, 0x64, 0x00])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskDrop(
             data,
@@ -217,7 +221,7 @@ class TestTaskDrop:
         )
 
         data = bytes([0x10, 0x01, 0x64, 0x00])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskDrop(
             data,
@@ -243,7 +247,7 @@ class TestTaskDrop:
         )
 
         data = bytes([0x10, 0x01, 0x64, 0x00])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskDrop(
             data,

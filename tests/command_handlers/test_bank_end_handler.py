@@ -26,6 +26,7 @@ async def test_handle_bank_end_with_user_id(mock_message_sender: MagicMock) -> N
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["user_id"] == 1
     mock_message_sender.send_bank_end.assert_called_once()
 
@@ -39,6 +40,7 @@ async def test_handle_bank_end_pre_login(mock_message_sender: MagicMock) -> None
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["pre_login"] is True
     # No debe enviar mensaje al cliente si es pre-login
     mock_message_sender.send_bank_end.assert_not_called()
@@ -66,4 +68,5 @@ async def test_handle_error_handling(mock_message_sender: MagicMock) -> None:
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "error" in result.error_message.lower()

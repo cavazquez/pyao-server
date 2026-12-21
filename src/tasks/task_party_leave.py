@@ -7,11 +7,13 @@ import logging
 from typing import TYPE_CHECKING
 
 from src.commands.party_leave_command import PartyLeaveCommand
+from src.network.session_manager import SessionManager
 from src.tasks.task import Task
 
 if TYPE_CHECKING:
     from src.command_handlers.party_leave_handler import PartyLeaveCommandHandler
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +29,7 @@ class TaskPartyLeave(Task):
         data: bytes,
         message_sender: MessageSender,
         party_leave_handler: PartyLeaveCommandHandler | None = None,
-        session_data: dict[str, int] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Initialize task with dependencies.
 
@@ -39,7 +41,7 @@ class TaskPartyLeave(Task):
         """
         super().__init__(data, message_sender)
         self.party_leave_handler = party_leave_handler
-        self.session_data = session_data or {}
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     async def execute(self) -> None:
         """Execute party leave task (solo parsing y delegación).
@@ -47,7 +49,7 @@ class TaskPartyLeave(Task):
         Usa Command Pattern: parsea el packet, crea el comando y delega al handler.
         """
         # Get user_id from session
-        user_id = self.session_data.get("user_id")
+        user_id = SessionManager.get_user_id(self.session_data)
         if not user_id:
             await self.message_sender.send_console_msg("Error: No estás autenticado.", font_color=1)
             return

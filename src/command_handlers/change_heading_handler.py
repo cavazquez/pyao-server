@@ -9,6 +9,7 @@ from src.commands.change_heading_command import ChangeHeadingCommand
 if TYPE_CHECKING:
     from src.game.map_manager import MapManager
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
     from src.repositories.account_repository import AccountRepository
     from src.repositories.player_repository import PlayerRepository
 
@@ -27,7 +28,7 @@ class ChangeHeadingCommandHandler(CommandHandler):
         account_repo: AccountRepository | None,
         map_manager: MapManager | None,
         message_sender: MessageSender,
-        session_data: dict[str, dict[str, int] | int | str] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Inicializa el handler.
 
@@ -42,7 +43,7 @@ class ChangeHeadingCommandHandler(CommandHandler):
         self.account_repo = account_repo
         self.map_manager = map_manager
         self.message_sender = message_sender
-        self.session_data = session_data or {}
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     async def handle(self, command: Command) -> CommandResult:
         """Ejecuta el comando de cambio de dirección (solo lógica de negocio).

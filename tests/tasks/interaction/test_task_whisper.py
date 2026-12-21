@@ -1,5 +1,6 @@
 """Tests para TaskWhisper."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -10,6 +11,9 @@ from src.messaging.message_sender import MessageSender
 from src.network.client_connection import ClientConnection
 from src.network.packet_id import ClientPacketID
 from src.tasks.interaction.task_whisper import TaskWhisper
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 @pytest.mark.asyncio
@@ -23,7 +27,7 @@ async def test_task_whisper_success() -> None:
     connection = ClientConnection(reader, writer)
     message_sender = MessageSender(connection)
 
-    session_data: dict[str, dict[str, int]] = {"user_id": 123}
+    session_data: SessionState = {"user_id": 123}
 
     receiver = "destino"
     message = "Hola"
@@ -66,7 +70,7 @@ async def test_task_whisper_empty_receiver() -> None:
     connection = ClientConnection(reader, writer)
     message_sender = MessageSender(connection)
 
-    session_data: dict[str, dict[str, int]] = {"user_id": 123}
+    session_data: SessionState = {"user_id": 123}
 
     receiver = ""
     message = "Hola"
@@ -104,7 +108,7 @@ async def test_task_whisper_empty_message() -> None:
     connection = ClientConnection(reader, writer)
     message_sender = MessageSender(connection)
 
-    session_data: dict[str, dict[str, int]] = {"user_id": 123}
+    session_data: SessionState = {"user_id": 123}
 
     receiver = "destino"
     message = ""
@@ -142,7 +146,7 @@ async def test_task_whisper_no_session() -> None:
     connection = ClientConnection(reader, writer)
     message_sender = MessageSender(connection)
 
-    session_data: dict[str, dict[str, int]] = {}
+    session_data: SessionState = {}
 
     receiver = "destino"
     message = "Hola"
@@ -180,7 +184,7 @@ async def test_task_whisper_handler_not_available() -> None:
     connection = ClientConnection(reader, writer)
     message_sender = MessageSender(connection)
 
-    session_data: dict[str, dict[str, int]] = {"user_id": 123}
+    session_data: SessionState = {"user_id": 123}
 
     receiver = "destino"
     message = "Hola"
@@ -211,7 +215,7 @@ async def test_task_whisper_unicode() -> None:
     connection = ClientConnection(reader, writer)
     message_sender = MessageSender(connection)
 
-    session_data: dict[str, dict[str, int]] = {"user_id": 123}
+    session_data: SessionState = {"user_id": 123}
 
     receiver = "José"
     message = "¡Buena pesca, caña!"
@@ -252,7 +256,7 @@ async def test_task_whisper_long_receiver() -> None:
     connection = ClientConnection(reader, writer)
     message_sender = MessageSender(connection)
 
-    session_data: dict[str, dict[str, int]] = {"user_id": 123}
+    session_data: SessionState = {"user_id": 123}
 
     receiver = "a" * 20
     message = "Hola"

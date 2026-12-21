@@ -159,6 +159,10 @@
         },
         {
           "repository": "server",
+          "path": "src/command_handlers/talk_handler.py"
+        },
+        {
+          "repository": "server",
           "path": "src/economy/tax_migration.py"
         },
         {
@@ -283,6 +287,46 @@
         },
         {
           "repository": "server",
+          "path": "src/tasks/admin/task_gm_commands.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/banking/task_bank_deposit.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/banking/task_bank_deposit_gold.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/banking/task_bank_end.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/banking/task_bank_extract.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/banking/task_bank_extract_gold.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/clan/task_leave_clan.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/clan/task_request_clan_details.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/commerce/task_commerce_buy.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/commerce/task_commerce_sell.py"
+        },
+        {
+          "repository": "server",
           "path": "src/tasks/commerce/task_user_commerce_confirm.py"
         },
         {
@@ -303,11 +347,171 @@
         },
         {
           "repository": "server",
+          "path": "src/tasks/interaction/task_left_click.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/interaction/task_pickup.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/interaction/task_talk.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/interaction/task_whisper.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/interaction/task_yell.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/inventory/task_drop.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/inventory/task_equip_item.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/inventory/task_move_item.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/inventory/task_use_item.py"
+        },
+        {
+          "repository": "server",
           "path": "src/tasks/player/task_account.py"
         },
         {
           "repository": "server",
+          "path": "src/tasks/player/task_attack.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/player/task_attributes.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/player/task_change_heading.py"
+        },
+        {
+          "repository": "server",
           "path": "src/tasks/player/task_login.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/player/task_meditate.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/player/task_mini_stats.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/player/task_request_position_update.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/player/task_request_stats.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/player/task_walk.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/spells/task_cast_spell.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/spells/task_move_spell.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/spells/task_spell_info.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/task_capabilities.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/task_change_password.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/task_dice.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/task_modify_skills.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/task_online.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/task_party_accept_member.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/task_party_create.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/task_party_join.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/task_party_kick.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/task_party_leave.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/task_party_message.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/task_party_set_leader.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/task_quit.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/task_request_skills.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/task_safe_toggle.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/task_skill_action.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/task_trade_action.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/task_world_state.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/work/task_work.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/work/task_work_left_click.py"
         },
         {
           "repository": "server",
@@ -417,6 +621,10 @@
       {
         "repository": "server",
         "path": "src/command_handlers/login_handler.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/command_handlers/talk_handler.py"
       },
       {
         "repository": "server",
@@ -544,6 +752,46 @@
       },
       {
         "repository": "server",
+        "path": "src/tasks/admin/task_gm_commands.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/banking/task_bank_deposit.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/banking/task_bank_deposit_gold.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/banking/task_bank_end.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/banking/task_bank_extract.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/banking/task_bank_extract_gold.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/clan/task_leave_clan.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/clan/task_request_clan_details.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/commerce/task_commerce_buy.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/commerce/task_commerce_sell.py"
+      },
+      {
+        "repository": "server",
         "path": "src/tasks/commerce/task_user_commerce_confirm.py"
       },
       {
@@ -564,11 +812,171 @@
       },
       {
         "repository": "server",
+        "path": "src/tasks/interaction/task_left_click.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/interaction/task_pickup.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/interaction/task_talk.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/interaction/task_whisper.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/interaction/task_yell.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/inventory/task_drop.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/inventory/task_equip_item.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/inventory/task_move_item.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/inventory/task_use_item.py"
+      },
+      {
+        "repository": "server",
         "path": "src/tasks/player/task_account.py"
       },
       {
         "repository": "server",
+        "path": "src/tasks/player/task_attack.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/player/task_attributes.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/player/task_change_heading.py"
+      },
+      {
+        "repository": "server",
         "path": "src/tasks/player/task_login.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/player/task_meditate.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/player/task_mini_stats.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/player/task_request_position_update.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/player/task_request_stats.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/player/task_walk.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/spells/task_cast_spell.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/spells/task_move_spell.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/spells/task_spell_info.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/task_capabilities.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/task_change_password.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/task_dice.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/task_modify_skills.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/task_online.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/task_party_accept_member.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/task_party_create.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/task_party_join.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/task_party_kick.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/task_party_leave.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/task_party_message.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/task_party_set_leader.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/task_quit.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/task_request_skills.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/task_safe_toggle.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/task_skill_action.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/task_trade_action.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/task_world_state.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/work/task_work.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/work/task_work_left_click.py"
       },
       {
         "repository": "server",
@@ -1049,7 +1457,7 @@
     {
       "repository": "server",
       "path": "src/command_handlers/login_handler.py",
-      "sha256": "fb7d2da480e556790eae4d5003ee8b33d7d26fffc0ba815a8866a02dfacfb21a"
+      "sha256": "411c6bbc2daa0408efe38db94506a12dfb7defd8a728746ba6139c65b7e896c4"
     },
     {
       "repository": "server",
@@ -1064,7 +1472,7 @@
     {
       "repository": "server",
       "path": "src/command_handlers/talk_handler.py",
-      "sha256": "0afabf3582b5b790de45d5bea0adfb57ed1a0fc1c3d56aa26b5bf5befb111eb8"
+      "sha256": "0d3822ebf41a0766bd14aed098f37953b44c4efb59e1a2bab2157cf9d52d8d18"
     },
     {
       "repository": "server",
@@ -1474,47 +1882,47 @@
     {
       "repository": "server",
       "path": "src/tasks/admin/task_gm_commands.py",
-      "sha256": "db163f4e48d344574bddf70aa687bba57e072d22954c044f1dd8ad79b4d67aea"
+      "sha256": "9f096286838961f8a2a810754bb13d663fae8c18ad317af8353b5d1c7924f03d"
     },
     {
       "repository": "server",
       "path": "src/tasks/banking/task_bank_deposit.py",
-      "sha256": "62733c1a9f9947f5212f22a6ad80b8d1e780e39cd51fd72ec9dc0b00768f3461"
+      "sha256": "5fdb2b089f817dfc8d64629e466e0dfa6d94a4f703d8856954e647f1ee5252e5"
     },
     {
       "repository": "server",
       "path": "src/tasks/banking/task_bank_deposit_gold.py",
-      "sha256": "90f4a444482a009d22d00f93ba16556fc6f0e60a8f0cfd5a252e788de4d07463"
+      "sha256": "53343914002f35063e6a83773c69a2477cc332ffb05997da8b80a2cd6faf578a"
     },
     {
       "repository": "server",
       "path": "src/tasks/banking/task_bank_end.py",
-      "sha256": "8bbc8e5c4f6f6de28129c4c9140b7c8b0328b66faf141aebc2ec750157951171"
+      "sha256": "c053d5998eec28262244b6af608956e527d8d870676a29bbb8530064135bd746"
     },
     {
       "repository": "server",
       "path": "src/tasks/banking/task_bank_extract.py",
-      "sha256": "c61aea431c64f692a9ee6730326609667a936ab7a6f86f1d930c598ec5af0fa6"
+      "sha256": "73827d9031ccf5cfdc49fc91358d614ba44c4e7019eb31505a14086c94f668ee"
     },
     {
       "repository": "server",
       "path": "src/tasks/banking/task_bank_extract_gold.py",
-      "sha256": "3d81c789a0f70b2bd98ba2dd4a721c9496e0f63ba8eb0d4515e00294db9558b1"
+      "sha256": "9bde6ea58fe378c80cce2c2481b147d42a88980cc4b3cbb1f21229eec8b9a056"
     },
     {
       "repository": "server",
       "path": "src/tasks/clan/task_leave_clan.py",
-      "sha256": "e7dfa1dcdc90d0a133a27ba18dbbb84e025f4596eb7930cd1076977e500e0514"
+      "sha256": "12d05e2937cd4104d33d53f49b43eb3ac724c07f8ec25b5ae9ecc602e3e9afb5"
     },
     {
       "repository": "server",
       "path": "src/tasks/clan/task_request_clan_details.py",
-      "sha256": "bc69fe74e9df6a2303e9a88104aa7abe8697c3fd2d68195b5485bc0fba392342"
+      "sha256": "325d13710151c4e46b237877a4dfdc9e592fed1e062a6b7d6f2e661263ae2654"
     },
     {
       "repository": "server",
       "path": "src/tasks/commerce/task_commerce_buy.py",
-      "sha256": "60cd0741caa445412cf8986af2bfbd3e501a3324744b4951323c022abc4547c2"
+      "sha256": "3dac52abd2511a7bd078095e3e007cbead2961539b705815e0a93fd40e17af18"
     },
     {
       "repository": "server",
@@ -1524,7 +1932,7 @@
     {
       "repository": "server",
       "path": "src/tasks/commerce/task_commerce_sell.py",
-      "sha256": "bca8c137c8bb036ce6fb54c12c4fca72a7ea97e2e14f03870917a1ce9cd3a7b5"
+      "sha256": "a5b3ee1335435c7ad40b114ae66a955768be996cd86b32f1c1293b79e5f9ce13"
     },
     {
       "repository": "server",
@@ -1539,27 +1947,27 @@
     {
       "repository": "server",
       "path": "src/tasks/interaction/task_left_click.py",
-      "sha256": "585f34c99557498af60e56dff6d6c30316fab834ed05f50a51596b3ebda9d665"
+      "sha256": "263a6f7ca1fdcf69463f769852715a0dc96c3de63e1ca6a5eb1b35bfc9329168"
     },
     {
       "repository": "server",
       "path": "src/tasks/interaction/task_pickup.py",
-      "sha256": "87236170f6ea3470392c48246978cc6430642990dfe9f3ab88c86b635081b577"
+      "sha256": "408c0080737e1854c3b5cf42a3fe19aa2db966fda8b0e4dbf281a83be439921d"
     },
     {
       "repository": "server",
       "path": "src/tasks/interaction/task_talk.py",
-      "sha256": "b6e2946a7ae07001d00f0c274279153cb3ddb8ea39218fa7b2a8175a24ddd471"
+      "sha256": "99584f0a05fb0df6007098ff4b16c41cf1f1973238cbd81920ea87b30a4156c9"
     },
     {
       "repository": "server",
       "path": "src/tasks/interaction/task_whisper.py",
-      "sha256": "022339334b7ff2cf45a2b1546bf0ddd5e2ac6602e26ebf16023b376d232ba311"
+      "sha256": "c1cc7f683737be48fbd4f6e2257e1aaacd2a681c816cb08d030112f5181c34df"
     },
     {
       "repository": "server",
       "path": "src/tasks/interaction/task_yell.py",
-      "sha256": "d52f181b64a3a8bdd93e759b87c62b281ca762ef528a08259d706dd5e7564f6c"
+      "sha256": "97e1d2be05a55da7eb203f5d4ad8c580e25add77570490e7102a871b0fe9528c"
     },
     {
       "repository": "server",
@@ -1569,87 +1977,87 @@
     {
       "repository": "server",
       "path": "src/tasks/inventory/task_drop.py",
-      "sha256": "5f330ed2e46483f371fa7b64bdd5be53ebcd5f62e6f0e375abd21857767e2c8c"
+      "sha256": "501d2baec8eebc8cb67c609d0084a93bb2cc544ad456d68735f6792b98a71722"
     },
     {
       "repository": "server",
       "path": "src/tasks/inventory/task_equip_item.py",
-      "sha256": "5d316e78a5ab36a44c0e1df78c45710397acb2a7db810562472862a31604a0d0"
+      "sha256": "7aa4ac164d2172183bb71f63f47c1fb89d345a59e22b6e4c812612e1040da2c9"
     },
     {
       "repository": "server",
       "path": "src/tasks/inventory/task_move_item.py",
-      "sha256": "74dd2cc0f2017c433fb74c6abd1dcd12ffaa0702d6a4403d1fca3eea934d0e28"
+      "sha256": "59199e4246e9733af7840fcb1934419ac630d349c71a2753ad3e42d343026366"
     },
     {
       "repository": "server",
       "path": "src/tasks/inventory/task_use_item.py",
-      "sha256": "28ed38c73cd814af134661ea1c95d8db02ed4e28df48b06337d418f5a4271c42"
+      "sha256": "2c8ab0aaf0ce5bff441bf8bd9074b0ccf9cf09eceb54636ec5bccf1840d1310a"
     },
     {
       "repository": "server",
       "path": "src/tasks/player/task_account.py",
-      "sha256": "05afbf882d61e4cb13151a3c462681746e99c4b39cc0cce6c574573553c9d4a3"
+      "sha256": "521ea498a5baa1ae8648bdcd8158ae36c8cdc51f069ce1029988e5ea9e84492c"
     },
     {
       "repository": "server",
       "path": "src/tasks/player/task_attack.py",
-      "sha256": "bbc4a681aaf8cf9dd4ef02d5783488a92db7bf614b4f1e77412f9e6cc9716100"
+      "sha256": "ee2c0c230357948e1d2b10aa8be44f65de291d32dffda66d9623abd1ef067f57"
     },
     {
       "repository": "server",
       "path": "src/tasks/player/task_attributes.py",
-      "sha256": "c9d830abff38395049156b1c1dde740e56ce077a92092a7abcd8412da77081e7"
+      "sha256": "c84200b1c064633b243d741f2af5d5d452382ecc7c9ce2a36439857e193dfb00"
     },
     {
       "repository": "server",
       "path": "src/tasks/player/task_change_heading.py",
-      "sha256": "f5b8aabf4fe3a3e2b28567a83c4aefc7b5a0e43aa395cbaf4188d6b8156b2334"
+      "sha256": "384c9c1cc4f472990f6db4d38d90aa3ba0ea16b9d01037da263156e36762e486"
     },
     {
       "repository": "server",
       "path": "src/tasks/player/task_login.py",
-      "sha256": "9b208d41a82badcff4d20d3ddbf53b78f94fdca42448081c20349448254f8a02"
+      "sha256": "12a004a1a6ea61ef0cd76b3c2a699dfa57eaee2f50ed1a80fe368e26f0ace5f3"
     },
     {
       "repository": "server",
       "path": "src/tasks/player/task_meditate.py",
-      "sha256": "3a692068cb95a53545a466eef3f6357e4cd1cda5b9788cfcf73df8603ee1f947"
+      "sha256": "945bde421635a969a45916d3de1aa12a94676e2b0c8c8472fe14930d809cdf84"
     },
     {
       "repository": "server",
       "path": "src/tasks/player/task_mini_stats.py",
-      "sha256": "1893521ed504a327709bbff7e826bbb5c5dd23da1ed18cec750c86a4f9402baa"
+      "sha256": "1f1afaff69478af33d78afc7ea4921fe107067e20b302128bb3f83fdfbebdd46"
     },
     {
       "repository": "server",
       "path": "src/tasks/player/task_request_position_update.py",
-      "sha256": "de127dba1310f125c11f24ce7bf11aab55a048697c7322229766bbc099d2e766"
+      "sha256": "0f9ebacd44f5e2025ee942e0802c21f12a319aa0fbf175de27db727cbd4cd903"
     },
     {
       "repository": "server",
       "path": "src/tasks/player/task_request_stats.py",
-      "sha256": "7c793a45e8fb9ba3edaf6faf44749cc4d775c061bbee93e0fa7fc7e5ec3261b3"
+      "sha256": "16d53181c22ec12b19233b2f1ce12bddd911808457c84dbb863effe72b9d6603"
     },
     {
       "repository": "server",
       "path": "src/tasks/player/task_walk.py",
-      "sha256": "52d10a06f77b5a8538723c057b991ee5e31d4821887e0b4500eae1093673630b"
+      "sha256": "d22371bc29de6b2535f7dcb5b2e5cb286643c5426a4e3e65e7dbe4f58103deb4"
     },
     {
       "repository": "server",
       "path": "src/tasks/spells/task_cast_spell.py",
-      "sha256": "c2bb3a670cd61086ac71da1fa6dd0ef90f734e945513e907dc3b39babac309a2"
+      "sha256": "ae9d9e5cee91429edf69194d525715aeeedf198ad036265dc76e93fad7bd0a89"
     },
     {
       "repository": "server",
       "path": "src/tasks/spells/task_move_spell.py",
-      "sha256": "5a0534a4792c3e19e61da80aeb1ccf43179250c2776b4e5fc896f878c65eb342"
+      "sha256": "6d91cd63362f9d5ee74a31dc387cf5aeee888d82cfa66db83ff9527c18d32a27"
     },
     {
       "repository": "server",
       "path": "src/tasks/spells/task_spell_info.py",
-      "sha256": "e35689c551572b4c607e551a688b57097cb7247b1b47090ae0da909f30e9c623"
+      "sha256": "7e7f234ce60d57655e7b1acf09a17bd4ed229158f110cb3dadd45ff7884a1b08"
     },
     {
       "repository": "server",
@@ -1659,22 +2067,22 @@
     {
       "repository": "server",
       "path": "src/tasks/task_capabilities.py",
-      "sha256": "1ab00b74ae407d5288c3578b53280086aecd7f36f7b3950e0343c11a327e9520"
+      "sha256": "9520c992df3bb116d468edf7a8038f7efbfd2eefda372c03a0c826dd65ec7734"
     },
     {
       "repository": "server",
       "path": "src/tasks/task_change_password.py",
-      "sha256": "1eae0ea83512fef7020b7b5c27934db5ddeda6e6933a6ae9b273203dd4ad259e"
+      "sha256": "1d2eab85e14995915206c59c69d6e6d24ae781c7d0df0bdeb2d1ca1a1e0c0bb2"
     },
     {
       "repository": "server",
       "path": "src/tasks/task_dice.py",
-      "sha256": "ef0b078b3cd48f25e8baade212be07157c7df7a4c30a1526dc4f409cee8ca89e"
+      "sha256": "eae56bc8978fe70cd0afa1903e21b1623e5c8fa7bb28c8e588074a1d289ee23f"
     },
     {
       "repository": "server",
       "path": "src/tasks/task_modify_skills.py",
-      "sha256": "094a4dacf6a873c6533ebc131684db823739c13e1a2c65022a3881236f012c44"
+      "sha256": "184b67192e686476fa5bd25ee8cfa69ae322235be5337fc4d176c2131f5eed85"
     },
     {
       "repository": "server",
@@ -1684,42 +2092,42 @@
     {
       "repository": "server",
       "path": "src/tasks/task_online.py",
-      "sha256": "0a9040965681c0aa6a3f44de5bc7a34a77faaa8ed3900629ba737be1d5c27a4b"
+      "sha256": "4a8ac063b2de419f0a662f83ae87ad2a2723802b33fdc96bf94d9c638e41ec2c"
     },
     {
       "repository": "server",
       "path": "src/tasks/task_party_accept_member.py",
-      "sha256": "43b8dda5aca490fdd551af12dc73384be684ede49dea246208d72ed14226695a"
+      "sha256": "144e455547ebcaeffc8a1501d60c50fbf876f99aef8b19960fa735b713b8db4b"
     },
     {
       "repository": "server",
       "path": "src/tasks/task_party_create.py",
-      "sha256": "07bbd7d874406752ab302cabf2b2cf67d03c9b365639f57f688717351a6166aa"
+      "sha256": "6daa29b139c99b482b456930d6f581571276549c80b39daa93b33b0dd2ba7b62"
     },
     {
       "repository": "server",
       "path": "src/tasks/task_party_join.py",
-      "sha256": "767a0ea67d3f74e524df925f209ca877304b831806e1ebe7ee25f185587cd734"
+      "sha256": "6bbaf8a690fb68ee3b2256f1f5f471ad7f906cbe7ccc5642a95550f3efafdb7c"
     },
     {
       "repository": "server",
       "path": "src/tasks/task_party_kick.py",
-      "sha256": "87251c7b7b48c53fbe87e189e64a89d05d0b732949289fa05c6495289e6818c3"
+      "sha256": "653f01a1d2d35e941b4d6ad45533d6126e223a422a30a5a354651bb0bf6aebcb"
     },
     {
       "repository": "server",
       "path": "src/tasks/task_party_leave.py",
-      "sha256": "b7f2732022b1f23c8b4e2a80fd7e01632b18a15472275ea688ae078c5bc2399e"
+      "sha256": "516013dfa4a8091c2352fb52482eb6bb2fcaff96281bc895c3703f449dfdc1ab"
     },
     {
       "repository": "server",
       "path": "src/tasks/task_party_message.py",
-      "sha256": "7ae3a51a35180286f22e6b5f323a953f6bb3b75c0bfa94d87334285e1c8b9331"
+      "sha256": "3bb96315bc92326a9ca67a0363b8aafe6417c9a130fe06cda64bf2e26c7df40a"
     },
     {
       "repository": "server",
       "path": "src/tasks/task_party_set_leader.py",
-      "sha256": "8af803d7d3654ba0d81c79539a4e70035fd99f3a96f1a992ea340d1ec121d6c4"
+      "sha256": "2255b1bebecebc7d0e6b98472650e0764e1c00bbcc6829f7fe7d36c61cd56ef1"
     },
     {
       "repository": "server",
@@ -1729,27 +2137,27 @@
     {
       "repository": "server",
       "path": "src/tasks/task_quit.py",
-      "sha256": "965c81af2eda321781ef32cc6953efd0c54fdd205bfc4387fa49da48791d704a"
+      "sha256": "65e8773c0280c9eaba7b78d4621eea2923bb6f3b4e1e8dc228efc2c7a53ae2c2"
     },
     {
       "repository": "server",
       "path": "src/tasks/task_request_skills.py",
-      "sha256": "19659448303abc7b7849ffb466ca9e52d17886ce703e6d830f006807c686374c"
+      "sha256": "779e9be29bedebd9a0030ea9bf98e0368de34d825ef6f95cf8f185e189721503"
     },
     {
       "repository": "server",
       "path": "src/tasks/task_safe_toggle.py",
-      "sha256": "3b6439f580cf3f449ab4831b86424f19fb08d2710638c13d95fd407e94764d49"
+      "sha256": "086ab6c127880171c1f5d3a92e1f97cbee51f0c1179cb2781c035702ea88a90e"
     },
     {
       "repository": "server",
       "path": "src/tasks/task_skill_action.py",
-      "sha256": "0f58eb3515c203b598039d1c6e4917fbd6e2700fef18afec408b2e7ecc1cb12a"
+      "sha256": "821e0eb95b7337389e7d6f491770c076ba5128d25081235675923b0c0315e729"
     },
     {
       "repository": "server",
       "path": "src/tasks/task_trade_action.py",
-      "sha256": "9f23f8a84c8f94e3404e55415f758cf90a239315fc83d84bf983fe9d1c9e6695"
+      "sha256": "1ad5b1abbf55b829f75413fc168811749288fba209cc7921be232f30c5ad3732"
     },
     {
       "repository": "server",
@@ -1759,17 +2167,17 @@
     {
       "repository": "server",
       "path": "src/tasks/task_world_state.py",
-      "sha256": "d38ed33dbad2024aaf4a31aaef8a730c2f6c402274d98ae9a72adf925cb87540"
+      "sha256": "3b0298f5fec878a076a83d49208ef834c99cf6c0e6d72230f03f0bf0328733c4"
     },
     {
       "repository": "server",
       "path": "src/tasks/work/task_work.py",
-      "sha256": "0dd089efa2655ce12d42602a0276834c396ba2b6dcb93cc16068ae098482b5d5"
+      "sha256": "6d0a93f61bcf07a8680c19b454b7e2aba76477efa5adc376220ce458918afff0"
     },
     {
       "repository": "server",
       "path": "src/tasks/work/task_work_left_click.py",
-      "sha256": "d0dc8feb7f0efcb36758e887a8149e1c38e8729783f54de50e15fceb06f4efd0"
+      "sha256": "d0c0651a2f10e110dcd50989983b97690ba5a538c51668c9981919d7547765d5"
     },
     {
       "repository": "server",
@@ -1915,8 +2323,8 @@
         {
           "repository": "server",
           "path": "src/tasks/player/task_login.py",
-          "line": 61,
-          "end_line": 91,
+          "line": 62,
+          "end_line": 92,
           "symbol": "execute"
         }
       ],
@@ -1925,8 +2333,8 @@
         {
           "repository": "server",
           "path": "src/tasks/player/task_login.py",
-          "line": 61,
-          "end_line": 91,
+          "line": 62,
+          "end_line": 92,
           "symbol": "execute"
         }
       ],
@@ -2002,7 +2410,7 @@
         {
           "repository": "server",
           "path": "tests/unit/test_task_factory.py",
-          "line": 84,
+          "line": 88,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -2110,8 +2518,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_dice.py",
-          "line": 45,
-          "end_line": 80,
+          "line": 46,
+          "end_line": 81,
           "symbol": "execute"
         }
       ],
@@ -2120,8 +2528,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_dice.py",
-          "line": 45,
-          "end_line": 80,
+          "line": 46,
+          "end_line": 81,
           "symbol": "execute"
         }
       ],
@@ -2358,8 +2766,8 @@
         {
           "repository": "server",
           "path": "src/tasks/player/task_account.py",
-          "line": 70,
-          "end_line": 116,
+          "line": 71,
+          "end_line": 117,
           "symbol": "execute"
         }
       ],
@@ -2368,8 +2776,8 @@
         {
           "repository": "server",
           "path": "src/tasks/player/task_account.py",
-          "line": 70,
-          "end_line": 116,
+          "line": 71,
+          "end_line": 117,
           "symbol": "execute"
         }
       ],
@@ -2587,8 +2995,8 @@
         {
           "repository": "server",
           "path": "src/tasks/interaction/task_talk.py",
-          "line": 71,
-          "end_line": 114,
+          "line": 72,
+          "end_line": 115,
           "symbol": "execute"
         }
       ],
@@ -2597,8 +3005,8 @@
         {
           "repository": "server",
           "path": "src/tasks/interaction/task_talk.py",
-          "line": 71,
-          "end_line": 114,
+          "line": 72,
+          "end_line": 115,
           "symbol": "execute"
         }
       ],
@@ -2644,7 +3052,7 @@
         {
           "repository": "server",
           "path": "tests/tasks/interaction/test_task_talk.py",
-          "line": 31,
+          "line": 35,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -2754,8 +3162,8 @@
         {
           "repository": "server",
           "path": "src/tasks/interaction/task_yell.py",
-          "line": 44,
-          "end_line": 65,
+          "line": 45,
+          "end_line": 66,
           "symbol": "execute"
         }
       ],
@@ -2764,8 +3172,8 @@
         {
           "repository": "server",
           "path": "src/tasks/interaction/task_yell.py",
-          "line": 44,
-          "end_line": 65,
+          "line": 45,
+          "end_line": 66,
           "symbol": "execute"
         }
       ],
@@ -2805,7 +3213,7 @@
         {
           "repository": "server",
           "path": "tests/tasks/interaction/test_task_yell.py",
-          "line": 31,
+          "line": 35,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -2915,8 +3323,8 @@
         {
           "repository": "server",
           "path": "src/tasks/interaction/task_whisper.py",
-          "line": 46,
-          "end_line": 67,
+          "line": 47,
+          "end_line": 68,
           "symbol": "execute"
         }
       ],
@@ -2925,8 +3333,8 @@
         {
           "repository": "server",
           "path": "src/tasks/interaction/task_whisper.py",
-          "line": 46,
-          "end_line": 67,
+          "line": 47,
+          "end_line": 68,
           "symbol": "execute"
         }
       ],
@@ -2969,7 +3377,7 @@
         {
           "repository": "server",
           "path": "tests/tasks/interaction/test_task_whisper.py",
-          "line": 35,
+          "line": 39,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -3066,8 +3474,8 @@
         {
           "repository": "server",
           "path": "src/tasks/player/task_walk.py",
-          "line": 66,
-          "end_line": 108,
+          "line": 67,
+          "end_line": 109,
           "symbol": "execute"
         }
       ],
@@ -3076,8 +3484,8 @@
         {
           "repository": "server",
           "path": "src/tasks/player/task_walk.py",
-          "line": 66,
-          "end_line": 108,
+          "line": 67,
+          "end_line": 109,
           "symbol": "execute"
         }
       ],
@@ -3141,7 +3549,7 @@
         {
           "repository": "server",
           "path": "tests/tasks/player/test_task_walk.py",
-          "line": 51,
+          "line": 55,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -3153,7 +3561,7 @@
         {
           "repository": "server",
           "path": "tests/unit/test_task_factory.py",
-          "line": 98,
+          "line": 102,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -3249,8 +3657,8 @@
         {
           "repository": "server",
           "path": "src/tasks/player/task_request_position_update.py",
-          "line": 45,
-          "end_line": 79,
+          "line": 46,
+          "end_line": 80,
           "symbol": "execute"
         }
       ],
@@ -3259,8 +3667,8 @@
         {
           "repository": "server",
           "path": "src/tasks/player/task_request_position_update.py",
-          "line": 45,
-          "end_line": 79,
+          "line": 46,
+          "end_line": 80,
           "symbol": "execute"
         }
       ],
@@ -3297,7 +3705,7 @@
         {
           "repository": "server",
           "path": "tests/unit/test_task_request_position_update.py",
-          "line": 38,
+          "line": 42,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -3381,8 +3789,8 @@
         {
           "repository": "server",
           "path": "src/tasks/player/task_attack.py",
-          "line": 43,
-          "end_line": 95,
+          "line": 44,
+          "end_line": 96,
           "symbol": "execute"
         }
       ],
@@ -3391,8 +3799,8 @@
         {
           "repository": "server",
           "path": "src/tasks/player/task_attack.py",
-          "line": 43,
-          "end_line": 95,
+          "line": 44,
+          "end_line": 96,
           "symbol": "execute"
         }
       ],
@@ -3441,7 +3849,7 @@
         {
           "repository": "server",
           "path": "tests/tasks/player/test_task_attack.py",
-          "line": 84,
+          "line": 88,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -3531,8 +3939,8 @@
         {
           "repository": "server",
           "path": "src/tasks/interaction/task_pickup.py",
-          "line": 43,
-          "end_line": 70,
+          "line": 44,
+          "end_line": 71,
           "symbol": "execute"
         }
       ],
@@ -3541,8 +3949,8 @@
         {
           "repository": "server",
           "path": "src/tasks/interaction/task_pickup.py",
-          "line": 43,
-          "end_line": 70,
+          "line": 44,
+          "end_line": 71,
           "symbol": "execute"
         }
       ],
@@ -3657,8 +4065,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_safe_toggle.py",
-          "line": 40,
-          "end_line": 66,
+          "line": 41,
+          "end_line": 67,
           "symbol": "execute"
         }
       ],
@@ -3667,8 +4075,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_safe_toggle.py",
-          "line": 40,
-          "end_line": 66,
+          "line": 41,
+          "end_line": 67,
           "symbol": "execute"
         }
       ],
@@ -3935,8 +4343,8 @@
         {
           "repository": "server",
           "path": "src/tasks/player/task_attributes.py",
-          "line": 42,
-          "end_line": 92,
+          "line": 43,
+          "end_line": 85,
           "symbol": "execute"
         }
       ],
@@ -3945,8 +4353,8 @@
         {
           "repository": "server",
           "path": "src/tasks/player/task_attributes.py",
-          "line": 42,
-          "end_line": 92,
+          "line": 43,
+          "end_line": 85,
           "symbol": "execute"
         }
       ],
@@ -3983,7 +4391,7 @@
         {
           "repository": "server",
           "path": "tests/unit/test_task_attributes.py",
-          "line": 40,
+          "line": 44,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -4185,8 +4593,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_request_skills.py",
-          "line": 42,
-          "end_line": 76,
+          "line": 43,
+          "end_line": 77,
           "symbol": "execute"
         }
       ],
@@ -4195,8 +4603,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_request_skills.py",
-          "line": 42,
-          "end_line": 76,
+          "line": 43,
+          "end_line": 77,
           "symbol": "execute"
         }
       ],
@@ -4304,8 +4712,8 @@
         {
           "repository": "server",
           "path": "src/tasks/player/task_mini_stats.py",
-          "line": 32,
-          "end_line": 38,
+          "line": 33,
+          "end_line": 39,
           "symbol": "execute"
         }
       ],
@@ -4314,8 +4722,8 @@
         {
           "repository": "server",
           "path": "src/tasks/player/task_mini_stats.py",
-          "line": 32,
-          "end_line": 38,
+          "line": 33,
+          "end_line": 39,
           "symbol": "execute"
         }
       ],
@@ -5231,8 +5639,8 @@
         {
           "repository": "server",
           "path": "src/tasks/banking/task_bank_end.py",
-          "line": 42,
-          "end_line": 66,
+          "line": 43,
+          "end_line": 67,
           "symbol": "execute"
         }
       ],
@@ -5241,8 +5649,8 @@
         {
           "repository": "server",
           "path": "src/tasks/banking/task_bank_end.py",
-          "line": 42,
-          "end_line": 66,
+          "line": 43,
+          "end_line": 67,
           "symbol": "execute"
         }
       ],
@@ -5285,7 +5693,7 @@
         {
           "repository": "server",
           "path": "tests/tasks/banking/test_task_bank_end.py",
-          "line": 26,
+          "line": 30,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -5522,8 +5930,8 @@
         {
           "repository": "server",
           "path": "src/tasks/inventory/task_drop.py",
-          "line": 48,
-          "end_line": 98,
+          "line": 49,
+          "end_line": 99,
           "symbol": "execute"
         }
       ],
@@ -5532,8 +5940,8 @@
         {
           "repository": "server",
           "path": "src/tasks/inventory/task_drop.py",
-          "line": 48,
-          "end_line": 98,
+          "line": 49,
+          "end_line": 99,
           "symbol": "execute"
         }
       ],
@@ -5576,7 +5984,7 @@
         {
           "repository": "server",
           "path": "tests/tasks/inventory/test_task_drop.py",
-          "line": 46,
+          "line": 50,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -5671,8 +6079,8 @@
         {
           "repository": "server",
           "path": "src/tasks/spells/task_cast_spell.py",
-          "line": 86,
-          "end_line": 130,
+          "line": 87,
+          "end_line": 131,
           "symbol": "execute"
         }
       ],
@@ -5681,8 +6089,8 @@
         {
           "repository": "server",
           "path": "src/tasks/spells/task_cast_spell.py",
-          "line": 86,
-          "end_line": 130,
+          "line": 87,
+          "end_line": 131,
           "symbol": "execute"
         }
       ],
@@ -5837,8 +6245,8 @@
         {
           "repository": "server",
           "path": "src/tasks/interaction/task_left_click.py",
-          "line": 51,
-          "end_line": 122,
+          "line": 52,
+          "end_line": 123,
           "symbol": "execute"
         }
       ],
@@ -5847,8 +6255,8 @@
         {
           "repository": "server",
           "path": "src/tasks/interaction/task_left_click.py",
-          "line": 51,
-          "end_line": 122,
+          "line": 52,
+          "end_line": 123,
           "symbol": "execute"
         }
       ],
@@ -5891,7 +6299,7 @@
         {
           "repository": "server",
           "path": "tests/tasks/interaction/test_task_left_click.py",
-          "line": 68,
+          "line": 72,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -6183,8 +6591,8 @@
         {
           "repository": "server",
           "path": "src/tasks/work/task_work.py",
-          "line": 51,
-          "end_line": 118,
+          "line": 52,
+          "end_line": 119,
           "symbol": "execute"
         }
       ],
@@ -6193,8 +6601,8 @@
         {
           "repository": "server",
           "path": "src/tasks/work/task_work.py",
-          "line": 51,
-          "end_line": 118,
+          "line": 52,
+          "end_line": 119,
           "symbol": "execute"
         }
       ],
@@ -6391,8 +6799,8 @@
         {
           "repository": "server",
           "path": "src/tasks/inventory/task_use_item.py",
-          "line": 45,
-          "end_line": 80,
+          "line": 46,
+          "end_line": 81,
           "symbol": "execute"
         }
       ],
@@ -6401,8 +6809,8 @@
         {
           "repository": "server",
           "path": "src/tasks/inventory/task_use_item.py",
-          "line": 45,
-          "end_line": 80,
+          "line": 46,
+          "end_line": 81,
           "symbol": "execute"
         }
       ],
@@ -6705,8 +7113,8 @@
         {
           "repository": "server",
           "path": "src/tasks/work/task_work_left_click.py",
-          "line": 66,
-          "end_line": 134,
+          "line": 67,
+          "end_line": 135,
           "symbol": "execute"
         }
       ],
@@ -6715,8 +7123,8 @@
         {
           "repository": "server",
           "path": "src/tasks/work/task_work_left_click.py",
-          "line": 66,
-          "end_line": 134,
+          "line": 67,
+          "end_line": 135,
           "symbol": "execute"
         }
       ],
@@ -6939,8 +7347,8 @@
         {
           "repository": "server",
           "path": "src/tasks/spells/task_spell_info.py",
-          "line": 44,
-          "end_line": 90,
+          "line": 45,
+          "end_line": 91,
           "symbol": "execute"
         }
       ],
@@ -6949,8 +7357,8 @@
         {
           "repository": "server",
           "path": "src/tasks/spells/task_spell_info.py",
-          "line": 44,
-          "end_line": 90,
+          "line": 45,
+          "end_line": 91,
           "symbol": "execute"
         }
       ],
@@ -7081,8 +7489,8 @@
         {
           "repository": "server",
           "path": "src/tasks/inventory/task_equip_item.py",
-          "line": 47,
-          "end_line": 90,
+          "line": 48,
+          "end_line": 91,
           "symbol": "execute"
         }
       ],
@@ -7091,8 +7499,8 @@
         {
           "repository": "server",
           "path": "src/tasks/inventory/task_equip_item.py",
-          "line": 47,
-          "end_line": 90,
+          "line": 48,
+          "end_line": 91,
           "symbol": "execute"
         }
       ],
@@ -7132,7 +7540,7 @@
         {
           "repository": "server",
           "path": "tests/tasks/inventory/test_task_equip_item.py",
-          "line": 38,
+          "line": 42,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -7241,8 +7649,8 @@
         {
           "repository": "server",
           "path": "src/tasks/player/task_change_heading.py",
-          "line": 65,
-          "end_line": 109,
+          "line": 66,
+          "end_line": 110,
           "symbol": "execute"
         }
       ],
@@ -7251,8 +7659,8 @@
         {
           "repository": "server",
           "path": "src/tasks/player/task_change_heading.py",
-          "line": 65,
-          "end_line": 109,
+          "line": 66,
+          "end_line": 110,
           "symbol": "execute"
         }
       ],
@@ -7292,7 +7700,7 @@
         {
           "repository": "server",
           "path": "tests/tasks/player/test_task_change_heading.py",
-          "line": 31,
+          "line": 35,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -7665,8 +8073,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_modify_skills.py",
-          "line": 40,
-          "end_line": 86,
+          "line": 41,
+          "end_line": 87,
           "symbol": "execute"
         }
       ],
@@ -7675,8 +8083,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_modify_skills.py",
-          "line": 40,
-          "end_line": 86,
+          "line": 41,
+          "end_line": 87,
           "symbol": "execute"
         }
       ],
@@ -7882,8 +8290,8 @@
         {
           "repository": "server",
           "path": "src/tasks/commerce/task_commerce_buy.py",
-          "line": 48,
-          "end_line": 80,
+          "line": 49,
+          "end_line": 81,
           "symbol": "execute"
         }
       ],
@@ -7892,8 +8300,8 @@
         {
           "repository": "server",
           "path": "src/tasks/commerce/task_commerce_buy.py",
-          "line": 48,
-          "end_line": 80,
+          "line": 49,
+          "end_line": 81,
           "symbol": "execute"
         }
       ],
@@ -7936,7 +8344,7 @@
         {
           "repository": "server",
           "path": "tests/tasks/commerce/test_task_commerce_buy.py",
-          "line": 47,
+          "line": 51,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -8045,8 +8453,8 @@
         {
           "repository": "server",
           "path": "src/tasks/banking/task_bank_extract.py",
-          "line": 45,
-          "end_line": 86,
+          "line": 46,
+          "end_line": 87,
           "symbol": "execute"
         }
       ],
@@ -8055,8 +8463,8 @@
         {
           "repository": "server",
           "path": "src/tasks/banking/task_bank_extract.py",
-          "line": 45,
-          "end_line": 86,
+          "line": 46,
+          "end_line": 87,
           "symbol": "execute"
         }
       ],
@@ -8099,7 +8507,7 @@
         {
           "repository": "server",
           "path": "tests/tasks/banking/test_task_bank_extract.py",
-          "line": 45,
+          "line": 49,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -8208,8 +8616,8 @@
         {
           "repository": "server",
           "path": "src/tasks/commerce/task_commerce_sell.py",
-          "line": 48,
-          "end_line": 80,
+          "line": 49,
+          "end_line": 81,
           "symbol": "execute"
         }
       ],
@@ -8218,8 +8626,8 @@
         {
           "repository": "server",
           "path": "src/tasks/commerce/task_commerce_sell.py",
-          "line": 48,
-          "end_line": 80,
+          "line": 49,
+          "end_line": 81,
           "symbol": "execute"
         }
       ],
@@ -8262,7 +8670,7 @@
         {
           "repository": "server",
           "path": "tests/tasks/commerce/test_task_commerce_sell.py",
-          "line": 47,
+          "line": 51,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -8371,8 +8779,8 @@
         {
           "repository": "server",
           "path": "src/tasks/banking/task_bank_deposit.py",
-          "line": 45,
-          "end_line": 86,
+          "line": 46,
+          "end_line": 87,
           "symbol": "execute"
         }
       ],
@@ -8381,8 +8789,8 @@
         {
           "repository": "server",
           "path": "src/tasks/banking/task_bank_deposit.py",
-          "line": 45,
-          "end_line": 86,
+          "line": 46,
+          "end_line": 87,
           "symbol": "execute"
         }
       ],
@@ -8425,7 +8833,7 @@
         {
           "repository": "server",
           "path": "tests/tasks/banking/test_task_bank_deposit.py",
-          "line": 45,
+          "line": 49,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -8612,8 +9020,8 @@
         {
           "repository": "server",
           "path": "src/tasks/spells/task_move_spell.py",
-          "line": 46,
-          "end_line": 81,
+          "line": 47,
+          "end_line": 82,
           "symbol": "execute"
         }
       ],
@@ -8622,8 +9030,8 @@
         {
           "repository": "server",
           "path": "src/tasks/spells/task_move_spell.py",
-          "line": 46,
-          "end_line": 81,
+          "line": 47,
+          "end_line": 82,
           "symbol": "execute"
         }
       ],
@@ -10488,8 +10896,8 @@
         {
           "repository": "server",
           "path": "src/tasks/clan/task_request_clan_details.py",
-          "line": 47,
-          "end_line": 85,
+          "line": 48,
+          "end_line": 86,
           "symbol": "execute"
         }
       ],
@@ -10498,8 +10906,8 @@
         {
           "repository": "server",
           "path": "src/tasks/clan/task_request_clan_details.py",
-          "line": 47,
-          "end_line": 85,
+          "line": 48,
+          "end_line": 86,
           "symbol": "execute"
         }
       ],
@@ -10607,8 +11015,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_online.py",
-          "line": 42,
-          "end_line": 74,
+          "line": 43,
+          "end_line": 75,
           "symbol": "execute"
         }
       ],
@@ -10617,8 +11025,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_online.py",
-          "line": 42,
-          "end_line": 74,
+          "line": 43,
+          "end_line": 75,
           "symbol": "execute"
         }
       ],
@@ -10667,7 +11075,7 @@
         {
           "repository": "server",
           "path": "tests/tasks/test_task_online.py",
-          "line": 38,
+          "line": 42,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -10758,8 +11166,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_quit.py",
-          "line": 43,
-          "end_line": 92,
+          "line": 44,
+          "end_line": 80,
           "symbol": "execute"
         }
       ],
@@ -10768,8 +11176,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_quit.py",
-          "line": 43,
-          "end_line": 92,
+          "line": 44,
+          "end_line": 80,
           "symbol": "execute"
         }
       ],
@@ -10812,7 +11220,7 @@
         {
           "repository": "server",
           "path": "tests/tasks/test_task_quit.py",
-          "line": 40,
+          "line": 44,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -10903,8 +11311,8 @@
         {
           "repository": "server",
           "path": "src/tasks/clan/task_leave_clan.py",
-          "line": 46,
-          "end_line": 90,
+          "line": 47,
+          "end_line": 91,
           "symbol": "execute"
         }
       ],
@@ -10913,8 +11321,8 @@
         {
           "repository": "server",
           "path": "src/tasks/clan/task_leave_clan.py",
-          "line": 46,
-          "end_line": 90,
+          "line": 47,
+          "end_line": 91,
           "symbol": "execute"
         }
       ],
@@ -11644,8 +12052,8 @@
         {
           "repository": "server",
           "path": "src/tasks/player/task_meditate.py",
-          "line": 43,
-          "end_line": 70,
+          "line": 44,
+          "end_line": 71,
           "symbol": "execute"
         }
       ],
@@ -11654,8 +12062,8 @@
         {
           "repository": "server",
           "path": "src/tasks/player/task_meditate.py",
-          "line": 43,
-          "end_line": 70,
+          "line": 44,
+          "end_line": 71,
           "symbol": "execute"
         }
       ],
@@ -11692,7 +12100,7 @@
         {
           "repository": "server",
           "path": "tests/tasks/player/test_task_meditate.py",
-          "line": 30,
+          "line": 34,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -12127,8 +12535,8 @@
         {
           "repository": "server",
           "path": "src/tasks/player/task_request_stats.py",
-          "line": 42,
-          "end_line": 79,
+          "line": 43,
+          "end_line": 80,
           "symbol": "execute"
         }
       ],
@@ -12137,8 +12545,8 @@
         {
           "repository": "server",
           "path": "src/tasks/player/task_request_stats.py",
-          "line": 42,
-          "end_line": 79,
+          "line": 43,
+          "end_line": 80,
           "symbol": "execute"
         }
       ],
@@ -12175,7 +12583,7 @@
         {
           "repository": "server",
           "path": "tests/tasks/player/test_task_request_stats.py",
-          "line": 65,
+          "line": 69,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -13079,8 +13487,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_party_leave.py",
-          "line": 44,
-          "end_line": 71,
+          "line": 46,
+          "end_line": 73,
           "symbol": "execute"
         }
       ],
@@ -13089,8 +13497,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_party_leave.py",
-          "line": 44,
-          "end_line": 71,
+          "line": 46,
+          "end_line": 73,
           "symbol": "execute"
         }
       ],
@@ -13121,7 +13529,7 @@
         {
           "repository": "server",
           "path": "tests/test_party_tasks.py",
-          "line": 312,
+          "line": 316,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -13205,8 +13613,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_party_create.py",
-          "line": 44,
-          "end_line": 71,
+          "line": 46,
+          "end_line": 73,
           "symbol": "execute"
         }
       ],
@@ -13215,8 +13623,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_party_create.py",
-          "line": 44,
-          "end_line": 71,
+          "line": 46,
+          "end_line": 73,
           "symbol": "execute"
         }
       ],
@@ -13247,7 +13655,7 @@
         {
           "repository": "server",
           "path": "tests/test_party_tasks.py",
-          "line": 123,
+          "line": 127,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -13338,8 +13746,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_party_join.py",
-          "line": 46,
-          "end_line": 92,
+          "line": 48,
+          "end_line": 94,
           "symbol": "execute"
         }
       ],
@@ -13348,8 +13756,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_party_join.py",
-          "line": 46,
-          "end_line": 92,
+          "line": 48,
+          "end_line": 94,
           "symbol": "execute"
         }
       ],
@@ -13389,7 +13797,7 @@
         {
           "repository": "server",
           "path": "tests/test_party_tasks.py",
-          "line": 195,
+          "line": 199,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -13706,8 +14114,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_party_message.py",
-          "line": 46,
-          "end_line": 96,
+          "line": 48,
+          "end_line": 98,
           "symbol": "execute"
         }
       ],
@@ -13716,8 +14124,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_party_message.py",
-          "line": 46,
-          "end_line": 96,
+          "line": 48,
+          "end_line": 98,
           "symbol": "execute"
         }
       ],
@@ -13763,7 +14171,7 @@
         {
           "repository": "server",
           "path": "tests/test_party_tasks.py",
-          "line": 363,
+          "line": 367,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -14909,8 +15317,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_change_password.py",
-          "line": 67,
-          "end_line": 109,
+          "line": 68,
+          "end_line": 110,
           "symbol": "execute"
         }
       ],
@@ -14919,8 +15327,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_change_password.py",
-          "line": 67,
-          "end_line": 109,
+          "line": 68,
+          "end_line": 110,
           "symbol": "execute"
         }
       ],
@@ -15373,8 +15781,8 @@
         {
           "repository": "server",
           "path": "src/tasks/banking/task_bank_extract_gold.py",
-          "line": 45,
-          "end_line": 71,
+          "line": 46,
+          "end_line": 72,
           "symbol": "execute"
         }
       ],
@@ -15383,8 +15791,8 @@
         {
           "repository": "server",
           "path": "src/tasks/banking/task_bank_extract_gold.py",
-          "line": 45,
-          "end_line": 71,
+          "line": 46,
+          "end_line": 72,
           "symbol": "execute"
         }
       ],
@@ -15418,7 +15826,7 @@
         {
           "repository": "server",
           "path": "tests/tasks/banking/test_task_bank_extract_gold.py",
-          "line": 46,
+          "line": 50,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -15522,8 +15930,8 @@
         {
           "repository": "server",
           "path": "src/tasks/banking/task_bank_deposit_gold.py",
-          "line": 45,
-          "end_line": 71,
+          "line": 46,
+          "end_line": 72,
           "symbol": "execute"
         }
       ],
@@ -15532,8 +15940,8 @@
         {
           "repository": "server",
           "path": "src/tasks/banking/task_bank_deposit_gold.py",
-          "line": 45,
-          "end_line": 71,
+          "line": 46,
+          "end_line": 72,
           "symbol": "execute"
         }
       ],
@@ -15567,7 +15975,7 @@
         {
           "repository": "server",
           "path": "tests/tasks/banking/test_task_bank_deposit_gold.py",
-          "line": 46,
+          "line": 50,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -15984,8 +16392,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_party_kick.py",
-          "line": 46,
-          "end_line": 96,
+          "line": 48,
+          "end_line": 98,
           "symbol": "execute"
         }
       ],
@@ -15994,8 +16402,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_party_kick.py",
-          "line": 46,
-          "end_line": 96,
+          "line": 48,
+          "end_line": 98,
           "symbol": "execute"
         }
       ],
@@ -16029,7 +16437,7 @@
         {
           "repository": "server",
           "path": "tests/test_party_tasks.py",
-          "line": 450,
+          "line": 454,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -16126,8 +16534,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_party_set_leader.py",
-          "line": 46,
-          "end_line": 96,
+          "line": 48,
+          "end_line": 98,
           "symbol": "execute"
         }
       ],
@@ -16136,8 +16544,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_party_set_leader.py",
-          "line": 46,
-          "end_line": 96,
+          "line": 48,
+          "end_line": 98,
           "symbol": "execute"
         }
       ],
@@ -16171,7 +16579,7 @@
         {
           "repository": "server",
           "path": "tests/test_party_tasks.py",
-          "line": 507,
+          "line": 511,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -16268,8 +16676,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_party_accept_member.py",
-          "line": 46,
-          "end_line": 95,
+          "line": 48,
+          "end_line": 97,
           "symbol": "execute"
         }
       ],
@@ -16278,8 +16686,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_party_accept_member.py",
-          "line": 46,
-          "end_line": 95,
+          "line": 48,
+          "end_line": 97,
           "symbol": "execute"
         }
       ],
@@ -16313,7 +16721,7 @@
         {
           "repository": "server",
           "path": "tests/test_party_tasks.py",
-          "line": 252,
+          "line": 256,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -21419,8 +21827,8 @@
         {
           "repository": "server",
           "path": "src/tasks/admin/task_gm_commands.py",
-          "line": 69,
-          "end_line": 128,
+          "line": 70,
+          "end_line": 129,
           "symbol": "execute"
         }
       ],
@@ -21429,8 +21837,8 @@
         {
           "repository": "server",
           "path": "src/tasks/admin/task_gm_commands.py",
-          "line": 69,
-          "end_line": 128,
+          "line": 70,
+          "end_line": 129,
           "symbol": "execute"
         }
       ],
@@ -21491,7 +21899,7 @@
         {
           "repository": "server",
           "path": "tests/tasks/admin/test_gm_commands.py",
-          "line": 47,
+          "line": 51,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -22239,8 +22647,8 @@
         {
           "repository": "server",
           "path": "src/tasks/inventory/task_move_item.py",
-          "line": 46,
-          "end_line": 73,
+          "line": 47,
+          "end_line": 74,
           "symbol": "execute"
         }
       ],
@@ -22249,8 +22657,8 @@
         {
           "repository": "server",
           "path": "src/tasks/inventory/task_move_item.py",
-          "line": 46,
-          "end_line": 73,
+          "line": 47,
+          "end_line": 74,
           "symbol": "execute"
         }
       ],
@@ -22455,8 +22863,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_world_state.py",
-          "line": 44,
-          "end_line": 114,
+          "line": 45,
+          "end_line": 115,
           "symbol": "execute"
         }
       ],
@@ -22465,8 +22873,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_world_state.py",
-          "line": 44,
-          "end_line": 114,
+          "line": 45,
+          "end_line": 115,
           "symbol": "execute"
         }
       ],
@@ -22581,8 +22989,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_capabilities.py",
-          "line": 33,
-          "end_line": 47,
+          "line": 34,
+          "end_line": 48,
           "symbol": "execute"
         }
       ],
@@ -22591,8 +22999,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_capabilities.py",
-          "line": 33,
-          "end_line": 47,
+          "line": 34,
+          "end_line": 48,
           "symbol": "execute"
         }
       ],
@@ -22708,8 +23116,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_skill_action.py",
-          "line": 47,
-          "end_line": 87,
+          "line": 49,
+          "end_line": 89,
           "symbol": "execute"
         }
       ],
@@ -22718,8 +23126,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_skill_action.py",
-          "line": 47,
-          "end_line": 87,
+          "line": 49,
+          "end_line": 89,
           "symbol": "execute"
         }
       ],
@@ -22866,8 +23274,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_trade_action.py",
-          "line": 35,
-          "end_line": 58,
+          "line": 36,
+          "end_line": 59,
           "symbol": "execute"
         }
       ],
@@ -22876,8 +23284,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_trade_action.py",
-          "line": 35,
-          "end_line": 58,
+          "line": 36,
+          "end_line": 59,
           "symbol": "execute"
         }
       ],
@@ -23011,8 +23419,8 @@
         {
           "repository": "server",
           "path": "src/tasks/spells/task_cast_spell.py",
-          "line": 86,
-          "end_line": 130,
+          "line": 87,
+          "end_line": 131,
           "symbol": "execute"
         }
       ],
@@ -23021,8 +23429,8 @@
         {
           "repository": "server",
           "path": "src/tasks/spells/task_cast_spell.py",
-          "line": 86,
-          "end_line": 130,
+          "line": 87,
+          "end_line": 131,
           "symbol": "execute"
         }
       ],
@@ -23489,8 +23897,8 @@
         {
           "repository": "server",
           "path": "src/command_handlers/login_handler.py",
-          "line": 191,
-          "end_line": 243,
+          "line": 186,
+          "end_line": 238,
           "symbol": "_finish_reserved_login"
         },
         {
@@ -23573,7 +23981,7 @@
         {
           "repository": "server",
           "path": "tests/command_handlers/test_use_item_handler.py",
-          "line": 207,
+          "line": 208,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -24247,7 +24655,7 @@
         {
           "repository": "server",
           "path": "tests/tasks/banking/test_task_bank_end.py",
-          "line": 20,
+          "line": 24,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -24504,7 +24912,7 @@
         {
           "repository": "server",
           "path": "tests/command_handlers/test_left_click_handler.py",
-          "line": 263,
+          "line": 267,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -32781,8 +33189,8 @@
         {
           "repository": "server",
           "path": "src/tasks/player/task_mini_stats.py",
-          "line": 32,
-          "end_line": 38,
+          "line": 33,
+          "end_line": 39,
           "symbol": "execute"
         }
       ],
@@ -33684,13 +34092,13 @@
         {
           "repository": "server",
           "path": "tests/tasks/player/test_task_meditate.py",
-          "line": 21,
+          "line": 25,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/tasks/player/test_task_walk.py",
-          "line": 268,
+          "line": 272,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -38217,7 +38625,7 @@
         {
           "repository": "server",
           "path": "tests/tasks/player/test_task_attack.py",
-          "line": 327,
+          "line": 331,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -38506,8 +38914,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_world_state.py",
-          "line": 44,
-          "end_line": 114,
+          "line": 45,
+          "end_line": 115,
           "symbol": "execute"
         }
       ],
@@ -38609,8 +39017,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_capabilities.py",
-          "line": 33,
-          "end_line": 47,
+          "line": 34,
+          "end_line": 48,
           "symbol": "execute"
         }
       ],
@@ -38625,8 +39033,8 @@
         {
           "repository": "server",
           "path": "src/command_handlers/talk_handler.py",
-          "line": 115,
-          "end_line": 182,
+          "line": 116,
+          "end_line": 183,
           "symbol": "handle"
         },
         {
@@ -38933,15 +39341,15 @@
         {
           "repository": "server",
           "path": "src/tasks/task_skill_action.py",
-          "line": 47,
-          "end_line": 87,
+          "line": 49,
+          "end_line": 89,
           "symbol": "execute"
         },
         {
           "repository": "server",
           "path": "src/tasks/task_world_state.py",
-          "line": 44,
-          "end_line": 114,
+          "line": 45,
+          "end_line": 115,
           "symbol": "execute"
         },
         {
@@ -39759,8 +40167,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_change_password.py",
-          "line": 67,
-          "end_line": 109,
+          "line": 68,
+          "end_line": 110,
           "symbol": "execute"
         }
       ],
@@ -40402,8 +40810,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_skill_action.py",
-          "line": 89,
-          "end_line": 101,
+          "line": 91,
+          "end_line": 103,
           "symbol": "_reply"
         }
       ],
@@ -40411,8 +40819,8 @@
         {
           "repository": "server",
           "path": "src/tasks/task_skill_action.py",
-          "line": 47,
-          "end_line": 87,
+          "line": 49,
+          "end_line": 89,
           "symbol": "execute"
         }
       ],
@@ -44194,7 +44602,7 @@
       "schema": {
         "repository": "server",
         "path": "src/tasks/task_skill_action.py",
-        "line": 24,
+        "line": 25,
         "symbol": "ACTION_FIELDS"
       },
       "dynamic_verification": "not_credited_by_static_analysis"
@@ -44211,7 +44619,7 @@
       "schema": {
         "repository": "server",
         "path": "src/tasks/task_skill_action.py",
-        "line": 25,
+        "line": 26,
         "symbol": "ACTION_FIELDS"
       },
       "dynamic_verification": "not_credited_by_static_analysis"
@@ -44229,7 +44637,7 @@
       "schema": {
         "repository": "server",
         "path": "src/tasks/task_skill_action.py",
-        "line": 26,
+        "line": 27,
         "symbol": "ACTION_FIELDS"
       },
       "dynamic_verification": "not_credited_by_static_analysis"
@@ -44248,7 +44656,7 @@
       "schema": {
         "repository": "server",
         "path": "src/tasks/task_skill_action.py",
-        "line": 27,
+        "line": 28,
         "symbol": "ACTION_FIELDS"
       },
       "dynamic_verification": "not_credited_by_static_analysis"
@@ -44266,7 +44674,7 @@
       "schema": {
         "repository": "server",
         "path": "src/tasks/task_skill_action.py",
-        "line": 28,
+        "line": 29,
         "symbol": "ACTION_FIELDS"
       },
       "dynamic_verification": "not_credited_by_static_analysis"
@@ -44284,7 +44692,7 @@
       "schema": {
         "repository": "server",
         "path": "src/tasks/task_skill_action.py",
-        "line": 29,
+        "line": 30,
         "symbol": "ACTION_FIELDS"
       },
       "dynamic_verification": "not_credited_by_static_analysis"

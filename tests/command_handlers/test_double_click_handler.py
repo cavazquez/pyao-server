@@ -50,6 +50,7 @@ async def test_handle_invalid_command(
     result = await handler.handle(invalid_command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "inválido" in result.error_message.lower()
 
 
@@ -135,6 +136,7 @@ async def test_handle_npc_not_found(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "nadie ahí" in result.error_message.lower()
 
 
@@ -155,6 +157,7 @@ async def test_handle_npc_no_map_id(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "mapa no disponible" in result.error_message.lower()
 
 
@@ -196,6 +199,7 @@ async def test_handle_npc_hostile(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["is_hostile"] is True
     mock_message_sender.send_console_msg.assert_called()
 
@@ -238,5 +242,6 @@ async def test_handle_npc_friendly(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["is_hostile"] is False
     mock_message_sender.send_console_msg.assert_called()

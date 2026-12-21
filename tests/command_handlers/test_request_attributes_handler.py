@@ -62,6 +62,7 @@ async def test_handle_with_dice_attributes(
         charisma=13,
         constitution=17,
     )
+    assert result.data is not None
     assert result.data["attributes"] == dice_attrs
     assert result.data["from_session"] is True
 
@@ -89,6 +90,7 @@ async def test_handle_with_user_id(
         charisma=12,
         constitution=16,
     )
+    assert result.data is not None
     assert result.data["user_id"] == 1
     assert "attributes" in result.data
 
@@ -109,6 +111,7 @@ async def test_handle_invalid_command(
     result = await handler.handle(invalid_command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "inválido" in result.error_message.lower()
 
 
@@ -143,6 +146,7 @@ async def test_handle_without_player_repo(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "no disponible" in result.error_message.lower()
     mock_message_sender.send_attributes.assert_called_once_with(0, 0, 0, 0, 0)
 
@@ -164,6 +168,7 @@ async def test_handle_attributes_not_found(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "no se encontraron" in result.error_message.lower()
     mock_message_sender.send_attributes.assert_called_once_with(0, 0, 0, 0, 0)
 
@@ -185,5 +190,6 @@ async def test_handle_error_handling(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "error" in result.error_message.lower()
     mock_message_sender.send_attributes.assert_called_once_with(0, 0, 0, 0, 0)

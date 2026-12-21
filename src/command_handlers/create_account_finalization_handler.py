@@ -1,7 +1,7 @@
 """Handler especializado para finalización de creación de cuenta (login automático y logging)."""
 
 import logging
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from src.command_handlers.login_handler import LoginCommandHandler
 from src.game.character_constants import (
@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from src.game.map_manager import MapManager
     from src.messaging.message_sender import MessageSender
     from src.models.spell_catalog import SpellCatalog
+    from src.network.session_manager import SessionState
     from src.repositories.account_repository import AccountRepository
     from src.repositories.equipment_repository import EquipmentRepository
     from src.repositories.player_repository import PlayerRepository
@@ -39,7 +40,7 @@ class CreateAccountFinalizationHandler:
         equipment_repo: EquipmentRepository | None,
         player_map_service: PlayerMapService | None,
         message_sender: MessageSender,
-        session_data: dict[str, dict[str, int] | int | str] | None,
+        session_data: SessionState | None,
     ) -> None:
         """Inicializa el handler de finalización.
 
@@ -73,9 +74,6 @@ class CreateAccountFinalizationHandler:
             username: Nombre de usuario.
             password: Contraseña.
         """
-        # Cast session_data para compatibilidad con LoginCommandHandler
-        session_data_cast = cast("dict[str, dict[str, int]] | None", self.session_data)
-
         login_handler = LoginCommandHandler(
             player_repo=self.player_repo,
             account_repo=self.account_repo,
@@ -86,14 +84,14 @@ class CreateAccountFinalizationHandler:
             equipment_repo=self.equipment_repo,
             player_map_service=self.player_map_service,
             message_sender=self.message_sender,
-            session_data=session_data_cast,
+            session_data=self.session_data,
         )
 
         login_task = TaskLogin(
             data=b"\x03",  # Dummy data para TaskLogin
             message_sender=self.message_sender,
             login_handler=login_handler,
-            session_data=session_data_cast,
+            session_data=self.session_data,
         )
         await login_task.execute_with_credentials(username, password)
 

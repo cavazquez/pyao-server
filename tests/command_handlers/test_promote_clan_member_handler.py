@@ -25,6 +25,7 @@ async def test_handle_promote_success(mock_clan_service: MagicMock) -> None:
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["message"] == "Miembro promovido"
     mock_clan_service.promote_member.assert_called_once_with(
         promoter_id=1,
@@ -42,6 +43,7 @@ async def test_handle_promote_failure(mock_clan_service: MagicMock) -> None:
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "permiso" in result.error_message
 
 
@@ -66,4 +68,5 @@ async def test_handle_error_handling(mock_clan_service: MagicMock) -> None:
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "error" in result.error_message.lower()

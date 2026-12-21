@@ -10,6 +10,7 @@ from src.tasks.task import Task
 if TYPE_CHECKING:
     from src.command_handlers.use_item_handler import UseItemCommandHandler
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +27,7 @@ class TaskUseItem(Task):
         message_sender: MessageSender,
         slot: int,
         use_item_handler: UseItemCommandHandler | None = None,
-        session_data: dict[str, dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Initialize a TaskUseItem instance with dependencies and context.
 
@@ -40,7 +41,7 @@ class TaskUseItem(Task):
         super().__init__(data, message_sender)
         self.slot = slot
         self.use_item_handler = use_item_handler
-        self.session_data = session_data or {}
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     async def execute(self) -> None:
         """Procesa el uso de un ítem del inventario (solo parsing y delegación).

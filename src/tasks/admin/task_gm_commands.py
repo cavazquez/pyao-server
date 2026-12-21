@@ -12,6 +12,7 @@ from src.tasks.task import Task
 if TYPE_CHECKING:
     from src.command_handlers.gm_command_handler import GMCommandHandler
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +28,7 @@ class TaskGMCommands(Task):
         data: bytes,
         message_sender: MessageSender,
         gm_command_handler: GMCommandHandler | None = None,
-        session_data: dict[str, dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Inicializa la tarea de comandos GM.
 

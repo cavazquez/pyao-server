@@ -54,6 +54,7 @@ async def test_handle_quit_success(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["user_id"] == 1
     assert result.data["username"] == "TestUser"
     mock_map_manager.remove_player_from_all_maps.assert_called_once_with(1)
@@ -147,4 +148,5 @@ async def test_handle_error_handling(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "error" in result.error_message.lower()

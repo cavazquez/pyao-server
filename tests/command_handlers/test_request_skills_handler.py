@@ -53,6 +53,7 @@ async def test_handle_request_skills_success(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert "skills" in result.data
     mock_message_sender.send_update_skills.assert_called_once()
 
@@ -74,6 +75,7 @@ async def test_handle_no_skills_defaults(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert "skills" in result.data
     # Verificar que todas las habilidades están en 0 por defecto
     skills = result.data["skills"]
@@ -116,6 +118,7 @@ async def test_handle_error_handling(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "error" in result.error_message.lower()
 
 

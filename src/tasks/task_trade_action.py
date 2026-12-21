@@ -10,6 +10,7 @@ from src.tasks.task import Task
 
 if TYPE_CHECKING:
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
     from src.services.trade_service import TradeService
 
 
@@ -25,12 +26,12 @@ class TaskTradeAction(Task):
         data: bytes,
         message_sender: MessageSender,
         trade_service: TradeService,
-        session_data: dict[str, dict[str, int] | int] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Recibe la sesión autenticada mediante la factory habitual."""
         super().__init__(data, message_sender)
         self.trade_service = trade_service
-        self.session_data = session_data if session_data is not None else {}
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     async def execute(self) -> None:
         """Descarta extensiones no autorizadas y valida la estructura antes del servicio."""

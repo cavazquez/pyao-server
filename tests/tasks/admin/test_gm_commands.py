@@ -1,6 +1,7 @@
 """Tests para TaskGMCommands con validación completa."""
 
 import struct
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -9,6 +10,9 @@ from src.commands.base import CommandResult
 from src.commands.gm_command import GMCommand
 from src.network.packet_id import ClientPacketID
 from src.tasks.admin.task_gm_commands import TaskGMCommands
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 @pytest.fixture
@@ -337,7 +341,7 @@ class TestTaskGMCommands:
             packet,
             mock_message_sender,
             gm_command_handler=gm_command_handler,
-            session_data={"user_id": {"invalid": "dict"}},  # user_id es dict en vez de int
+            session_data=cast("SessionState", {"user_id": {"invalid": "dict"}}),
         )
 
         await task.execute()

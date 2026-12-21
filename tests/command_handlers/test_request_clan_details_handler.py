@@ -84,6 +84,7 @@ async def test_handle_no_clan(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "clan" in result.error_message.lower()
 
 
@@ -124,4 +125,5 @@ async def test_handle_error_handling(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "error" in result.error_message.lower()

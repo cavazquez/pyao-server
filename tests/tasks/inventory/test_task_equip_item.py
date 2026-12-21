@@ -1,5 +1,6 @@
 """Tests para TaskEquipItem."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -7,6 +8,9 @@ import pytest
 from src.commands.base import CommandResult
 from src.commands.equip_item_command import EquipItemCommand
 from src.tasks.inventory.task_equip_item import TaskEquipItem
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 def create_mock_equip_item_handler(
@@ -37,7 +41,7 @@ class TestTaskEquipItem:
 
         # Packet: EQUIP_ITEM (19) + slot=1 + padding
         data = bytes([0x13, 0x01, 0x00])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskEquipItem(
             data,
@@ -67,7 +71,7 @@ class TestTaskEquipItem:
         )
 
         data = bytes([0x13, 0x01, 0x00])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskEquipItem(
             data,
@@ -89,7 +93,7 @@ class TestTaskEquipItem:
         equip_item_handler = create_mock_equip_item_handler(message_sender=message_sender)
 
         data = bytes([0x13, 0x01, 0x00])
-        session_data = {}  # Sin user_id
+        session_data: SessionState = {}  # Sin user_id
 
         task = TaskEquipItem(
             data,
@@ -113,7 +117,7 @@ class TestTaskEquipItem:
 
         # Packet muy corto
         data = bytes([0x13])  # Falta slot
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskEquipItem(
             data,
@@ -134,7 +138,7 @@ class TestTaskEquipItem:
         message_sender = AsyncMock()
 
         data = bytes([0x13, 0x01, 0x00])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskEquipItem(
             data,
