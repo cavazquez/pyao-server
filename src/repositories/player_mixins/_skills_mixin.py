@@ -1,7 +1,5 @@
 """Persistencia de niveles y XP separados, con incremento transaccional de progreso."""
 
-from typing import TYPE_CHECKING
-
 from redis.exceptions import WatchError
 
 from src.config.config_manager import ConfigManager, config_manager
@@ -12,17 +10,12 @@ from src.models.skills import (
     skill_progress,
     skill_threshold,
 )
+from src.repositories.player_mixins._base import PlayerRepositoryBase
 from src.utils.redis_config import RedisKeys
 
-if TYPE_CHECKING:
-    from src.utils.redis_client import RedisClient
 
-
-class PlayerSkillsMixin:
+class PlayerSkillsMixin(PlayerRepositoryBase):
     """Expone niveles para lógica de juego y progreso completo para la UI."""
-
-    if TYPE_CHECKING:
-        redis: RedisClient
 
     async def get_skill_progress(self, user_id: int) -> list[SkillProgress]:
         """Lee progreso completo sin reescribir datos al enviar.
@@ -107,7 +100,7 @@ class PlayerSkillsMixin:
             async with self.redis.redis.pipeline() as pipe:
                 try:
                     await pipe.watch(key)
-                    values = await pipe.hgetall(key)
+                    values = self.redis.text_hash(await pipe.hgetall(key))
                     progress = next(
                         p for p in skill_progress(values, default) if p.definition.key == skill_name
                     )

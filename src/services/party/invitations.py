@@ -240,13 +240,16 @@ class InvitationsComponent:
         if not can_accept:
             return error_msg
 
+        if party is None:
+            return "La party ya no existe"
+
         # Get player attributes for username
         player_attrs = await self.owner.player_repo.get_attributes(user_id)
         if not player_attrs:
             return "Usuario no encontrado"
 
         # Get username and level
-        username = player_attrs.get("username", f"Player{user_id}")
+        username = str(player_attrs.get("username", f"Player{user_id}"))
         if self.owner.map_manager:
             connected_name = self.owner.map_manager.get_player_username(user_id)
             if isinstance(connected_name, str) and connected_name:
@@ -254,19 +257,19 @@ class InvitationsComponent:
         level = await self.owner.player_repo.get_level(user_id)
 
         # Add member to party
-        success = party.add_member(user_id, username, level)  # type: ignore[union-attr,arg-type]
+        success = party.add_member(user_id, username, level)
         if not success:
             return "No puedes unirte a la party"
 
         # Save updated party
-        await self.owner.party_repo.save_party(party)  # type: ignore[arg-type]
+        await self.owner.party_repo.save_party(party)
 
         # Remove invitation
         await self.owner.party_repo.remove_invitation(user_id, party_id)
 
         # Send messages to all party members
         if self.owner.map_manager:
-            for member_id in party.member_ids:  # type: ignore[union-attr]
+            for member_id in party.member_ids:
                 # Get member's MessageSender from MapManager
                 member_sender = self.owner.get_player_message_sender(member_id)
                 if member_sender:
@@ -277,7 +280,7 @@ class InvitationsComponent:
 
         logger.info("User %s (%s) joined party %s", user_id, username, party_id)
 
-        return f"¡Te has unido a la party de {party.leader_username}!"  # type: ignore[union-attr]
+        return f"¡Te has unido a la party de {party.leader_username}!"
 
     async def get_user_invitations(self, user_id: int) -> list[PartyInvitation]:
         """Get all pending invitations for user.

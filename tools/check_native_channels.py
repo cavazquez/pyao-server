@@ -12,17 +12,19 @@ import shutil
 import subprocess
 import sys
 import threading
-from collections.abc import Iterator
+from collections.abc import Generator
 from typing import Any
 
 from tools.channel_repository import native_recipes, read_winget_manifest, write_winget_manifest
 from tools.package_channels import sha
 
 
-def call(arguments: list[str], **kwargs: Any) -> str:
+def call(
+    arguments: list[str], *, env: dict[str, str] | None = None, timeout: float | None = None
+) -> str:
     try:
-        result: str = subprocess.check_output(
-            arguments, text=True, stderr=subprocess.STDOUT, **kwargs
+        result = subprocess.check_output(
+            arguments, text=True, stderr=subprocess.STDOUT, env=env, timeout=timeout
         )
     except subprocess.CalledProcessError as error:
         print(error.output, file=sys.stderr)
@@ -36,7 +38,7 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 
 @contextmanager
-def archive_server(directory: Path) -> Iterator[str]:
+def archive_server(directory: Path) -> Generator[str]:
     with ThreadingHTTPServer(
         ("127.0.0.1", 0), partial(QuietHandler, directory=str(directory))
     ) as server:

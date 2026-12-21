@@ -15,7 +15,7 @@ from src.runtime_paths import state_dir
 logger = logging.getLogger(__name__)
 
 try:
-    import msgpack  # type: ignore[import-untyped]
+    import msgpack
 
     MSGPACK_AVAILABLE = True
 except ImportError:

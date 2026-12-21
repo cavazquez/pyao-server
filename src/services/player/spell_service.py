@@ -165,14 +165,15 @@ class SpellService:
                 )
             )
             if isinstance(plan, SummonPlan):
+                summon = plan
                 session_guard: Callable[[], bool] | None = plan.world_guard
                 plan.world_guard = lambda: (
                     (session_guard is None or session_guard())
                     and all(
                         self.map_manager.can_move_to(
-                            plan.map_id, x, y, reservation=plan.reservation_id
+                            summon.map_id, x, y, reservation=summon.reservation_id
                         )
-                        for x, y in plan.positions
+                        for x, y in summon.positions
                     )
                 )
             plan.event_id = identity

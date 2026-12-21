@@ -159,6 +159,10 @@
         },
         {
           "repository": "server",
+          "path": "src/economy/tax_migration.py"
+        },
+        {
+          "repository": "server",
           "path": "src/game/ground_item_index.py"
         },
         {
@@ -207,11 +211,43 @@
         },
         {
           "repository": "server",
+          "path": "src/repositories/account_creation.py"
+        },
+        {
+          "repository": "server",
           "path": "src/repositories/clan_repository.py"
         },
         {
           "repository": "server",
+          "path": "src/repositories/ground_items_repository.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/repositories/party_repository.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/repositories/player_mixins/_position_mixin.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/repositories/player_mixins/_skills_mixin.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/security/session_lease.py"
+        },
+        {
+          "repository": "server",
           "path": "src/server.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/services/classic_chat/world_rules.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/services/combat/combat_service.py"
         },
         {
           "repository": "server",
@@ -224,6 +260,10 @@
         {
           "repository": "server",
           "path": "src/services/map/player_map_service.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/services/player/spell_service.py"
         },
         {
           "repository": "server",
@@ -260,6 +300,18 @@
         {
           "repository": "server",
           "path": "src/tasks/commerce/task_user_commerce_reject.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/player/task_account.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/tasks/player/task_login.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/utils/gold_atomic.py"
         },
         {
           "repository": "server",
@@ -368,6 +420,10 @@
       },
       {
         "repository": "server",
+        "path": "src/economy/tax_migration.py"
+      },
+      {
+        "repository": "server",
         "path": "src/game/ground_item_index.py"
       },
       {
@@ -416,11 +472,43 @@
       },
       {
         "repository": "server",
+        "path": "src/repositories/account_creation.py"
+      },
+      {
+        "repository": "server",
         "path": "src/repositories/clan_repository.py"
       },
       {
         "repository": "server",
+        "path": "src/repositories/ground_items_repository.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/repositories/party_repository.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/repositories/player_mixins/_position_mixin.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/repositories/player_mixins/_skills_mixin.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/security/session_lease.py"
+      },
+      {
+        "repository": "server",
         "path": "src/server.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/services/classic_chat/world_rules.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/services/combat/combat_service.py"
       },
       {
         "repository": "server",
@@ -433,6 +521,10 @@
       {
         "repository": "server",
         "path": "src/services/map/player_map_service.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/services/player/spell_service.py"
       },
       {
         "repository": "server",
@@ -469,6 +561,18 @@
       {
         "repository": "server",
         "path": "src/tasks/commerce/task_user_commerce_reject.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/player/task_account.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/tasks/player/task_login.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/utils/gold_atomic.py"
       },
       {
         "repository": "server",
@@ -990,7 +1094,7 @@
     {
       "repository": "server",
       "path": "src/economy/tax_migration.py",
-      "sha256": "6666cdf34354b1d4f3d9b2538cb064f97da574db40b079a3698a03cca74eb1b7"
+      "sha256": "e2f2d544e02b883b0167714fa1ccbc495424cecb2ae3a1a8219e5e729598bc61"
     },
     {
       "repository": "server",
@@ -1010,17 +1114,17 @@
     {
       "repository": "server",
       "path": "src/items/migration.py",
-      "sha256": "bcf84ec2235fc3cc57f28d1dd2863d8ee01675b008eacc20f780f548ddffcb52"
+      "sha256": "8c1d3c342807458d1fa62bb5fea3aea484bc9e3f170de42b7db4cf703a52bf17"
     },
     {
       "repository": "server",
       "path": "src/items/view.py",
-      "sha256": "0a8cbf5672b1fae4836b42476bd822a537b0a0d83c2b385dd0802c82a42dd19a"
+      "sha256": "70123f732bf4498ec758180f2a33867be84e3adbfb7c15dd1fc836eb83d75626"
     },
     {
       "repository": "server",
       "path": "src/messaging/message_sender.py",
-      "sha256": "ed0a86e4ede56e0b1e53bd568115b43f324bc4225ff68c6675b2f08f4e4b0397"
+      "sha256": "2074f1229001208d8de8fffd9f1b4bdebf6383952c013f7a4a869d6431744a06"
     },
     {
       "repository": "server",
@@ -1155,7 +1259,7 @@
     {
       "repository": "server",
       "path": "src/network/packet_framer.py",
-      "sha256": "ea05d7bb2b8c4491559c212a674b4d9e5ddcaa6dd5d5245f0e3a993f6a42cafe"
+      "sha256": "7d048e1b6269923072518ec36cb25198fb9eee426e9ef0b5a8a87e07eea7f8d9"
     },
     {
       "repository": "server",
@@ -1180,7 +1284,7 @@
     {
       "repository": "server",
       "path": "src/repositories/account_creation.py",
-      "sha256": "4dcf971bf9dee160363db28d6f4b40fb9b7d188c9efe9889201a4ffbb4d9367f"
+      "sha256": "cfd4b1b868ec48ba3888d9bc13f642022b07998e7332648ba8a61f7ee7861344"
     },
     {
       "repository": "server",
@@ -1190,37 +1294,37 @@
     {
       "repository": "server",
       "path": "src/repositories/campfire_repository.py",
-      "sha256": "2e1708b117024027e55c84a4f27eeea9f1c9ca1a072b111bb19fcbcbeb4913a8"
+      "sha256": "d47b45b82c82506308e8ea0b5d7b5cb32158abb8ac51740f51fdc898f7c36f12"
     },
     {
       "repository": "server",
       "path": "src/repositories/clan_repository.py",
-      "sha256": "1906eeecfffd286f5fd02124e61eb3e39036f6f696a830f83fedc36ec75c2c9c"
+      "sha256": "6d354962fe20860af02d19fae4bb9c4bd0fb2d72f536e63547fca321c1895432"
     },
     {
       "repository": "server",
       "path": "src/repositories/ground_items_repository.py",
-      "sha256": "e64a3acce674f11b53de24b5cc9665b6206e771afda133e6685c30ecdf99bdf2"
+      "sha256": "12b4173749684b3db53c48b68438732e8cc4f6c6faeda709ea006c58cf3ad5d7"
     },
     {
       "repository": "server",
       "path": "src/repositories/npc_repository.py",
-      "sha256": "b96d94e5fc2e1ad61003237db57c3d53429a3e82f2972c7e8f599fdb17dbbfbf"
+      "sha256": "cbb4ac5bc6f777f61f7b36d88de065710883f32ef89254e3d05b631f917ebc0a"
     },
     {
       "repository": "server",
       "path": "src/repositories/party_repository.py",
-      "sha256": "4df12d0902532646156e6f1246697f0639e8b5a21d61e2a46a4da11a87581414"
+      "sha256": "dc72d9ad2b97732dd7d3fadddc73beb724039c1e2cb65d3b0a0fbea6391e822b"
     },
     {
       "repository": "server",
       "path": "src/repositories/player_mixins/_position_mixin.py",
-      "sha256": "f96f5fa447cf87fd2f66113188a05073cedc442fcb4e2e5c886eed464821bb60"
+      "sha256": "1993dedb24eb49f88d4b600de1c610da3650c6bc41d82802c4d7a5a32a6ba034"
     },
     {
       "repository": "server",
       "path": "src/repositories/player_mixins/_skills_mixin.py",
-      "sha256": "b4ef1f8d39e42acf9690c141084a6a047ec9f5942a1dd250a9aa052c3c18d39b"
+      "sha256": "6b73ef5b355bfc4a44adf7c365801e0de9476078f007145e39e3523f6c7d9adc"
     },
     {
       "repository": "server",
@@ -1230,12 +1334,12 @@
     {
       "repository": "server",
       "path": "src/security/session_lease.py",
-      "sha256": "20eb740398d90c0c6c5b2a218779b7cfcd64f530d3acc8ddc2166423d25ab198"
+      "sha256": "11056d3285610172ab964d59c3eb996ed0e89ac2e037055e2ed2771e346fff82"
     },
     {
       "repository": "server",
       "path": "src/server.py",
-      "sha256": "c72bcaba4f71942cc81c611a426eca4327edd41799f27a80f1965ac900b5a0ab"
+      "sha256": "6ed95503083fa05b8d59575d70a5d47f20a469fd49d273738e1d6c3a1224d605"
     },
     {
       "repository": "server",
@@ -1270,17 +1374,17 @@
     {
       "repository": "server",
       "path": "src/services/classic_chat/world_rules.py",
-      "sha256": "6c8bb2418afaeb297cdca924b43ee29f6683e9aba846767efb9067c3c384cdaa"
+      "sha256": "68cbaf5e1c352e9da2e8e7bf12f39f1452ce226cc0484a59be322c01a146a85f"
     },
     {
       "repository": "server",
       "path": "src/services/combat/combat_service.py",
-      "sha256": "cbe5ff46543350bf0249f940a5e8afb41ae6d9f43c251c786a793ea56f7bdaf5"
+      "sha256": "556e64e80129096c546a49f5e2100c426a537ec9b1170cdf9ffc4e2f24dc989a"
     },
     {
       "repository": "server",
       "path": "src/services/expansion/party_finder.py",
-      "sha256": "371b2ec27622da70673ea566e8f656e77adce120bbfe4821a8b73afd6d32fe43"
+      "sha256": "ab1975777002d3dc60f0855fb3502f66ab2b7c3fb72d075ce921955b5770a4aa"
     },
     {
       "repository": "server",
@@ -1295,7 +1399,7 @@
     {
       "repository": "server",
       "path": "src/services/map/map_transition_steps.py",
-      "sha256": "66bc665a16742a39eb6b9625e1ed83c538482a4674475d5c674c7f7cec794b7d"
+      "sha256": "78d032879988bb8337d5c46975095396da3c13cc45cdc80e21ba452ea4668182"
     },
     {
       "repository": "server",
@@ -1330,7 +1434,7 @@
     {
       "repository": "server",
       "path": "src/services/player/spell_service.py",
-      "sha256": "8e396b38e7eb62ecf712a78b15662f5213d7d618f67d3997bd717b66af03fff1"
+      "sha256": "d5f11077f4abfd64da4d3285d49483e41ace1ac1f1bc01c06e6c2fbd44a3c6e8"
     },
     {
       "repository": "server",
@@ -1485,7 +1589,7 @@
     {
       "repository": "server",
       "path": "src/tasks/player/task_account.py",
-      "sha256": "7cda38fe851b704176f2609e2b463e938e01a9a38003686645b148f669470cff"
+      "sha256": "05afbf882d61e4cb13151a3c462681746e99c4b39cc0cce6c574573553c9d4a3"
     },
     {
       "repository": "server",
@@ -1505,7 +1609,7 @@
     {
       "repository": "server",
       "path": "src/tasks/player/task_login.py",
-      "sha256": "dbcf4b8c92ceb4729a58c023d139c79d32583d62df353865a46db6b76743aca0"
+      "sha256": "9b208d41a82badcff4d20d3ddbf53b78f94fdca42448081c20349448254f8a02"
     },
     {
       "repository": "server",
@@ -1670,7 +1774,7 @@
     {
       "repository": "server",
       "path": "src/utils/gold_atomic.py",
-      "sha256": "0822623a1bb516621fef9dda471fd6cbb34a80c045a9259f5ea44dfcb4f504e1"
+      "sha256": "35a0ceffd42375cf8f61e16060e9a3c81bbad91def3d36e8f8873df77f77a994"
     },
     {
       "repository": "server",
@@ -1680,7 +1784,7 @@
     {
       "repository": "server",
       "path": "src/utils/resource_transaction.py",
-      "sha256": "f3552ba94702340df6759a3aaf5eb721400cdf9b00a46ed222d4329fae8f15b5"
+      "sha256": "178a45db254d74cd1a93941877aa4d061abd11877251dfd7681fc62c7db08c8a"
     }
   ],
   "packets": [
@@ -1811,8 +1915,8 @@
         {
           "repository": "server",
           "path": "src/tasks/player/task_login.py",
-          "line": 58,
-          "end_line": 88,
+          "line": 61,
+          "end_line": 91,
           "symbol": "execute"
         }
       ],
@@ -1821,8 +1925,8 @@
         {
           "repository": "server",
           "path": "src/tasks/player/task_login.py",
-          "line": 58,
-          "end_line": 88,
+          "line": 61,
+          "end_line": 91,
           "symbol": "execute"
         }
       ],
@@ -2254,8 +2358,8 @@
         {
           "repository": "server",
           "path": "src/tasks/player/task_account.py",
-          "line": 63,
-          "end_line": 109,
+          "line": 70,
+          "end_line": 116,
           "symbol": "execute"
         }
       ],
@@ -2264,8 +2368,8 @@
         {
           "repository": "server",
           "path": "src/tasks/player/task_account.py",
-          "line": 63,
-          "end_line": 109,
+          "line": 70,
+          "end_line": 116,
           "symbol": "execute"
         }
       ],
@@ -23413,8 +23517,8 @@
         {
           "repository": "server",
           "path": "src/services/map/map_transition_steps.py",
-          "line": 109,
-          "end_line": 113,
+          "line": 110,
+          "end_line": 114,
           "symbol": "execute"
         },
         {
@@ -33484,8 +33588,8 @@
         {
           "repository": "server",
           "path": "src/services/player/spell_service.py",
-          "line": 326,
-          "end_line": 511,
+          "line": 327,
+          "end_line": 512,
           "symbol": "_publish_committed"
         },
         {
@@ -37606,8 +37710,8 @@
         {
           "repository": "server",
           "path": "src/services/combat/combat_service.py",
-          "line": 80,
-          "end_line": 219,
+          "line": 99,
+          "end_line": 238,
           "symbol": "player_attack_npc"
         },
         {
@@ -37957,8 +38061,8 @@
         {
           "repository": "server",
           "path": "src/services/player/spell_service.py",
-          "line": 326,
-          "end_line": 511,
+          "line": 327,
+          "end_line": 512,
           "symbol": "_publish_committed"
         },
         {
@@ -38210,8 +38314,8 @@
         {
           "repository": "server",
           "path": "src/services/player/spell_service.py",
-          "line": 326,
-          "end_line": 511,
+          "line": 327,
+          "end_line": 512,
           "symbol": "_publish_committed"
         },
         {
@@ -38626,15 +38730,15 @@
         {
           "repository": "server",
           "path": "src/repositories/clan_repository.py",
-          "line": 65,
-          "end_line": 117,
+          "line": 62,
+          "end_line": 114,
           "symbol": "save_clan"
         },
         {
           "repository": "server",
           "path": "src/repositories/clan_repository.py",
-          "line": 180,
-          "end_line": 206,
+          "line": 177,
+          "end_line": 203,
           "symbol": "delete_clan"
         },
         {
@@ -38682,57 +38786,57 @@
         {
           "repository": "server",
           "path": "src/repositories/party_repository.py",
-          "line": 62,
-          "end_line": 103,
+          "line": 59,
+          "end_line": 100,
           "symbol": "save_party"
         },
         {
           "repository": "server",
           "path": "src/repositories/party_repository.py",
-          "line": 159,
-          "end_line": 176,
+          "line": 156,
+          "end_line": 173,
           "symbol": "delete_party"
         },
         {
           "repository": "server",
           "path": "src/repositories/party_repository.py",
-          "line": 195,
-          "end_line": 205,
+          "line": 192,
+          "end_line": 202,
           "symbol": "remove_member_from_party"
         },
         {
           "repository": "server",
           "path": "src/repositories/party_repository.py",
-          "line": 207,
-          "end_line": 241,
+          "line": 204,
+          "end_line": 238,
           "symbol": "add_member_to_party"
         },
         {
           "repository": "server",
           "path": "src/repositories/party_repository.py",
-          "line": 357,
-          "end_line": 373,
+          "line": 354,
+          "end_line": 370,
           "symbol": "update_party_metadata"
         },
         {
           "repository": "server",
           "path": "src/repositories/player_mixins/_position_mixin.py",
-          "line": 53,
-          "end_line": 93,
+          "line": 47,
+          "end_line": 87,
           "symbol": "get_positions"
         },
         {
           "repository": "server",
           "path": "src/repositories/player_mixins/_skills_mixin.py",
-          "line": 62,
-          "end_line": 85,
+          "line": 55,
+          "end_line": 78,
           "symbol": "set_skills"
         },
         {
           "repository": "server",
           "path": "src/repositories/player_mixins/_skills_mixin.py",
-          "line": 87,
-          "end_line": 149,
+          "line": 80,
+          "end_line": 142,
           "symbol": "add_skill_experience"
         },
         {
@@ -38752,8 +38856,8 @@
         {
           "repository": "server",
           "path": "src/server.py",
-          "line": 240,
-          "end_line": 268,
+          "line": 241,
+          "end_line": 269,
           "symbol": "_dispatch_frames"
         },
         {
@@ -38788,7 +38892,7 @@
           "repository": "server",
           "path": "src/services/classic_chat/world_rules.py",
           "line": 49,
-          "end_line": 76,
+          "end_line": 81,
           "symbol": "prepare"
         },
         {
@@ -38808,8 +38912,8 @@
         {
           "repository": "server",
           "path": "src/services/map/map_transition_steps.py",
-          "line": 297,
-          "end_line": 323,
+          "line": 298,
+          "end_line": 324,
           "symbol": "execute_transition"
         },
         {

@@ -128,7 +128,7 @@ def validate_packet(data: bytes, direction: str = "client") -> None:
 class PacketFramer:
     """Acumula un remanente acotado y extrae mensajes completos en orden."""
 
-    MAX_BUFFER_BYTES: ClassVar[int] = CONTRACT["max_packet_bytes"]
+    MAX_BUFFER_BYTES: ClassVar[int] = int(CONTRACT["max_packet_bytes"])
 
     def __init__(self, direction: Literal["client", "server"] = "client") -> None:
         """Crea un buffer exclusivo de la conexión."""

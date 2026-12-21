@@ -132,13 +132,13 @@ async def pages(
                         }
                         for offset in range(0, len(rows), PAGE_SIZE)
                     )
-                pipe.multi()  # type: ignore[no-untyped-call]
+                pipe.multi()
                 await pipe.execute()
             except WatchError:
                 continue
             except ValueError:
                 try:
-                    pipe.multi()  # type: ignore[no-untyped-call]
+                    pipe.multi()
                     await pipe.execute()
                 except WatchError:
                     continue

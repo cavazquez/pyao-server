@@ -39,7 +39,7 @@ async def require_durable(redis: Redis) -> None:
     async with aclosing(redis.client()) as connection:
         await connection.initialize()
         await connection.set(f"durability:barrier:{uuid4().hex}", "1", ex=BARRIER_TTL_SECONDS)
-        response = await connection.execute_command("WAITAOF", 1, 0, AOF_TIMEOUT_MS)  # type: ignore[no-untyped-call]
+        response = await connection.execute_command("WAITAOF", 1, 0, AOF_TIMEOUT_MS)
         if not response or response[0] != 1:
             msg = "Commit registrado pero persistencia AOF todavía no confirmada"
             raise RuntimeError(msg)

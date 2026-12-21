@@ -4,16 +4,12 @@ Verifica que las recetas de crafting se carguen correctamente
 y que el sistema de crafting funcione como esperan.
 """
 
-import random
 import shutil
-import sys
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
-# Agregar src al path para poder importar servicios
-sys.path.append(str(Path(__file__).parent.parent / "src"))
-
-from services.game.crafting_service import CraftingService
+from src.services.game.crafting_service import CraftingService
 
 
 class TestCraftingService:
@@ -169,6 +165,7 @@ skill_requirement = 1
     def test_can_craft_success(self):
         """Test verificación de crafting exitoso."""
         daga_recipe = self.service.get_recipe_by_index(15)
+        assert daga_recipe is not None
         inventory = {"hierro": 5}
 
         can_craft, reason = self.service.can_craft(daga_recipe, inventory, 15)
@@ -178,6 +175,7 @@ skill_requirement = 1
     def test_can_craft_insufficient_skill(self):
         """Test verificación de crafting con skill insuficiente."""
         espada_recipe = self.service.get_recipe_by_index(2)
+        assert espada_recipe is not None
         inventory = {"hierro": 5, "madera": 2}
 
         can_craft, reason = self.service.can_craft(espada_recipe, inventory, 15)
@@ -189,6 +187,7 @@ skill_requirement = 1
     def test_can_craft_insufficient_materials(self):
         """Test verificación de crafting con materiales insuficientes."""
         daga_recipe = self.service.get_recipe_by_index(15)
+        assert daga_recipe is not None
         inventory = {"hierro": 1}  # Necesita 2
 
         can_craft, reason = self.service.can_craft(daga_recipe, inventory, 15)
@@ -198,14 +197,10 @@ skill_requirement = 1
     def test_craft_item_success(self):
         """Test creación de item exitoso."""
         daga_recipe = self.service.get_recipe_by_index(15)
+        assert daga_recipe is not None
         inventory = {"hierro": 5}
 
-        # Forzar éxito mockeando random
-
-        original_random = random.randint
-        random.randint = lambda _a, _b: 50  # Siempre exito
-
-        try:
+        with patch("src.services.game.crafting_service.random.randint", return_value=50):
             success, item, msg = self.service.craft_item(daga_recipe, inventory, 15)
             assert success is True
             assert item is not None
@@ -214,51 +209,32 @@ skill_requirement = 1
             assert "creado con éxito" in msg
             # Verificar que consumió materiales
             assert inventory["hierro"] == 3
-        finally:
-            random.randint = original_random
 
     def test_craft_item_failure(self):
         """Test fallo en crafting."""
         daga_recipe = self.service.get_recipe_by_index(15)
+        assert daga_recipe is not None
         inventory = {"hierro": 3}
 
-        # Forzar fallo mockeando random
-
-        original_random = random.randint
-        random.randint = lambda _a, _b: 100  # Siempre fallo
-
-        try:
+        with patch("src.services.game.crafting_service.random.randint", return_value=100):
             success, item, msg = self.service.craft_item(daga_recipe, inventory, 15)
             assert success is False
             assert item is None
             assert "Falló el crafting" in msg
             # Verificar que consumió la mitad de materiales
             assert inventory["hierro"] == 2
-        finally:
-            random.randint = original_random
 
     def test_craft_item_skill_bonus(self):
         """Test bonus de skill en crafting."""
         espada_recipe = self.service.get_recipe_by_index(2)
+        assert espada_recipe is not None
         inventory = {"hierro": 10, "madera": 5}
 
-        # Mock random para testing
-
-        calls = []
-
-        def mock_randint(_a, _b):
-            calls.append((_a, _b))
-            return 50  # Base rate 60 + bonus 10 = 70, pero 50 < 70
-
-        original_random = random.randint
-        random.randint = mock_randint
-
-        try:
+        # Skill 30 sobre el mínimo 20 aumenta el umbral de 60 a 65.
+        with patch("src.services.game.crafting_service.random.randint", return_value=65):
             success, _item, msg = self.service.craft_item(espada_recipe, inventory, 30)  # 10+ skill
             assert success is True
             assert "exp" in msg  # Verificar que ganó experiencia
-        finally:
-            random.randint = original_random
 
     def test_get_material_info(self):
         """Test obtener información de materiales."""
@@ -274,6 +250,7 @@ skill_requirement = 1
     def test_calculate_crafting_cost(self):
         """Test cálculo de costo de recetas."""
         espada_recipe = self.service.get_recipe_by_index(2)
+        assert espada_recipe is not None
         cost = self.service.calculate_crafting_cost(espada_recipe)
 
         assert cost["total_materials"] == 2
@@ -303,6 +280,7 @@ skill_requirement = 1
     def test_crafting_with_no_materials(self):
         """Test crafting sin materiales en inventario."""
         daga_recipe = self.service.get_recipe_by_index(15)
+        assert daga_recipe is not None
         inventory = {}
 
         can_craft, reason = self.service.can_craft(daga_recipe, inventory, 15)
@@ -312,25 +290,19 @@ skill_requirement = 1
     def test_crafting_complex_recipe(self):
         """Test receta compleja con múltiples materiales."""
         espada_recipe = self.service.get_recipe_by_index(2)
+        assert espada_recipe is not None
         inventory = {"hierro": 5, "madera": 3}
 
         # Test puede crear
         can_craft, _reason = self.service.can_craft(espada_recipe, inventory, 25)
         assert can_craft is True
 
-        # Test crafting (forzar exito)
-
-        original_random = random.randint
-        random.randint = lambda _a, _b: 50
-
-        try:
+        with patch("src.services.game.crafting_service.random.randint", return_value=50):
             success, _item, _msg = self.service.craft_item(espada_recipe, inventory, 25)
             assert success is True
             # Verificar que consumió materiales correctos
             assert inventory["hierro"] == 2
             assert inventory["madera"] == 2
-        finally:
-            random.randint = original_random
 
     def test_missing_crafting_files(self):
         """Test comportamiento cuando no existen archivos de crafting."""

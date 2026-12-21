@@ -6,14 +6,10 @@ y que los cálculos de modificadores funcionen como esperan.
 
 import math
 import shutil
-import sys
 import tempfile
 from pathlib import Path
 
-# Agregar src al path para poder importar servicios
-sys.path.append(str(Path(__file__).parent.parent / "src"))
-
-from services.game.balance_service import BalanceService
+from src.services.game.balance_service import BalanceService
 
 
 class TestBalanceService:

@@ -139,7 +139,7 @@ async def _container(redis: Redis, resource: Resource, epoch: int) -> None:
                     epoch,
                     refs,
                 )
-                pipe.multi()  # type: ignore[no-untyped-call]
+                pipe.multi()
                 pipe.set(backup, json.dumps(original, sort_keys=True))
                 _enqueue_migration(pipe, resources, snapshot, decision.writes)
                 await pipe.execute()

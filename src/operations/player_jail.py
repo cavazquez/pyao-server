@@ -4,7 +4,7 @@ import argparse
 import asyncio
 import json
 import time
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from src.config.config_manager import config_manager
 from src.config.game_config import RedisConfig
@@ -56,7 +56,7 @@ async def sentence(
             "jail_total_days": str(days),
             "jail_reason": reason.strip(),
         }
-        return Decision(cast("dict[str, Any]", dict(fields)), {key: fields})
+        return Decision(dict(fields), {key: fields})
 
     result = await transact(
         redis,

@@ -16,6 +16,16 @@ if TYPE_CHECKING:
 MAX_MESSAGE_BYTES = 65536
 
 
+class _WebSocketReader(asyncio.StreamReader):
+    """El puente necesita conocer los bytes pendientes antes de admitir otro mensaje."""
+
+    _buffer: bytearray
+
+    @property
+    def full(self) -> bool:
+        return len(self._buffer) >= MAX_MESSAGE_BYTES
+
+
 class WebSocketWriter:
     """Interfaz de StreamWriter con envío binario y contrapresión acotada."""
 
@@ -111,7 +121,7 @@ async def start_websocket(
         raise ValueError(message)
 
     async def connected(connection: ServerConnection) -> None:
-        reader = asyncio.StreamReader(limit=MAX_MESSAGE_BYTES)
+        reader = _WebSocketReader(limit=MAX_MESSAGE_BYTES)
         writer = WebSocketWriter(connection)
 
         async def receive() -> None:
@@ -125,7 +135,7 @@ async def start_websocket(
                     reader.feed_data(data)
                     # El framer AO comparte el límite de memoria nativo. Evitar
                     # alimentar un StreamReader pausado por un consumidor lento.
-                    while len(reader._buffer) >= MAX_MESSAGE_BYTES:  # type: ignore[attr-defined]  # ruff: ignore[private-member-access] - buffer del puente productor/consumidor.
+                    while reader.full:
                         await asyncio.sleep(0.01)
                         if writer.closing:
                             return

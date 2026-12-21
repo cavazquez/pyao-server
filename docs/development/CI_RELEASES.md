@@ -1,6 +1,6 @@
 # CI y publicación en GitHub
 
-Los PR y pushes a main/develop ejecutan Ruff, formato, mypy, 2.687 pruebas con
+Los PR y pushes a main/develop ejecutan Ruff, formato, ty, la suite de pytest con
 cobertura mínima del 79%, integración con Redis descartable, recuperación,
 metadatos de distribución y enlaces Markdown. El check `test` exige éxito de
 todos esos grupos. No produce wheels, sdists ni Snaps en esos eventos.

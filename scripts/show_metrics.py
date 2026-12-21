@@ -65,8 +65,9 @@ async def show_metrics() -> None:
         npc_movement_found = False
         for effect in container.game_tick.effects:
             if effect.get_name() == "NPCMovement":
-                if hasattr(effect, "get_metrics"):
-                    npc_metrics = effect.get_metrics()
+                read_metrics = getattr(effect, "get_metrics", None)
+                if callable(read_metrics):
+                    npc_metrics = read_metrics()
                     npc_movement_found = True
                     print(f"\n🤖 NPCs procesados: {npc_metrics['total_npcs_processed']}")
                     print(f"📊 Total de ticks: {npc_metrics['total_ticks']}")

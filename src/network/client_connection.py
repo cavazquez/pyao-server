@@ -2,7 +2,7 @@
 
 import asyncio
 import logging
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING, ClassVar, cast
 from uuid import uuid4
 from weakref import WeakSet
 
@@ -14,6 +14,9 @@ if TYPE_CHECKING:
     from redis.asyncio import Redis
 
 logger = logging.getLogger(__name__)
+
+# El transporte TCP puede aportar también flowinfo y scope_id en IPv6.
+type PeerAddress = tuple[str, int] | tuple[str, int, int, int] | str
 
 
 class ClientConnection:
@@ -84,7 +87,7 @@ class ClientConnection:
         self.capabilities = ConnectionCapabilities()
         self.reader = reader
         self.writer = writer
-        self.address = writer.get_extra_info("peername")
+        self.address = cast("PeerAddress", writer.get_extra_info("peername"))
         self.is_ssl_enabled = writer.get_extra_info("ssl_object") is not None
 
     def mark_authenticated(self) -> None:

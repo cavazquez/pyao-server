@@ -1,81 +1,52 @@
-"""Decoradores para validación de Redis en repositorios."""
+"""Conserva la firma del método y devuelve una respuesta aislada si falta Redis."""
 
 import logging
 from collections.abc import Awaitable, Callable
+from copy import copy
 from functools import wraps
-from typing import ParamSpec, TypeVar, overload
+from typing import Protocol, overload
 
 logger = logging.getLogger(__name__)
 
-P = ParamSpec("P")
-T = TypeVar("T")
+
+class _RedisGuard[Fallback](Protocol):
+    def __call__[T, **P](
+        self, func: Callable[P, Awaitable[T]], /
+    ) -> Callable[P, Awaitable[T | Fallback]]: ...
 
 
 @overload
-def require_redis(
-    *,
-    default_return: None = None,
-) -> Callable[[Callable[P, Awaitable[T]]], Callable[P, Awaitable[T]]]: ...
+def require_redis() -> _RedisGuard[None]: ...
 
 
 @overload
-def require_redis[T](
-    *,
-    default_return: T,
-) -> Callable[[Callable[P, Awaitable[T]]], Callable[P, Awaitable[T]]]: ...
+def require_redis[Fallback](*, default_return: Fallback) -> _RedisGuard[Fallback]: ...
 
 
-def require_redis[T](
-    *,
-    default_return: T | None = None,
-) -> Callable[[Callable[P, Awaitable[T]]], Callable[P, Awaitable[T]]]:
-    """Decorator que valida que Redis esté disponible antes de ejecutar el método.
-
-    Args:
-        default_return: Valor a retornar si Redis no está disponible.
+def require_redis[Fallback](
+    *, default_return: Fallback | None = None
+) -> _RedisGuard[Fallback | None]:
+    """Valida la conexión de un repositorio antes de llamar al método.
 
     Returns:
-        Decorator function.
-
-    Example:
-        ```python
-        @require_redis(default_return=False)
-        async def equip_item(self, user_id: int, slot: EquipmentSlot):
-            # Ya no necesita validar self.redis is None
-            ...
-        ```
+        Decorador que conserva los argumentos y suma la alternativa de desconexión.
     """
 
-    def decorator(func: Callable[P, Awaitable[T]]) -> Callable[P, Awaitable[T]]:
+    def decorator[T, **P](
+        func: Callable[P, Awaitable[T]],
+    ) -> Callable[P, Awaitable[T | Fallback | None]]:
         @wraps(func)
-        async def wrapper(*args: P.args, **kwargs: P.kwargs) -> T:
-            # El primer argumento debe ser self
-            if not args:
-                logger.error("@require_redis requiere al menos un argumento (self)")
-                return default_return  # type: ignore[return-value]
-
-            self = args[0]
-
-            # Verificar si el objeto tiene atributo redis
-            if not hasattr(self, "redis"):
-                logger.error(
-                    "Objeto %s no tiene atributo 'redis' para usar @require_redis",
-                    self.__class__.__name__,
-                )
-                return default_return  # type: ignore[return-value]
-
-            # Verificar si redis está disponible (legacy None check + is_connected)
-            if self.redis is None or (
-                hasattr(self.redis, "is_connected") and not self.redis.is_connected
-            ):
+        async def wrapper(*args: P.args, **kwargs: P.kwargs) -> T | Fallback | None:
+            owner = args[0] if args else None
+            client = getattr(owner, "redis", None)
+            if client is None or not getattr(client, "is_connected", True):
                 logger.error(
                     "Cliente Redis no disponible en %s.%s",
-                    self.__class__.__name__,
-                    func.__name__,
+                    type(owner).__name__,
+                    getattr(func, "__name__", type(func).__name__),
                 )
-                return default_return  # type: ignore[return-value]
-
-            # Ejecutar función original
+                # Los diccionarios vacíos de equipo y hechizos no se comparten entre jugadores.
+                return copy(default_return)
             return await func(*args, **kwargs)
 
         return wrapper

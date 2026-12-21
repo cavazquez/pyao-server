@@ -62,7 +62,7 @@ def is_cache_source_valid_lists(
 
     if blocked_info.get("mtimes") != current_blocked_mtimes:
         return False
-    return objects_info.get("mtimes") == current_objects_mtimes
+    return bool(objects_info.get("mtimes") == current_objects_mtimes)
 
 
 def serialize_resources_to_maps_dict(

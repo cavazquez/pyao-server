@@ -19,7 +19,7 @@ from src.messaging.senders.message_work_sender import WorkMessageSender
 if TYPE_CHECKING:
     from src.models.body_part import BodyPart
     from src.models.clan import Clan
-    from src.network.client_connection import ClientConnection
+    from src.network.client_connection import ClientConnection, PeerAddress
     from src.repositories.player_repository import PlayerRepository
 
 logger = logging.getLogger(__name__)
@@ -50,9 +50,9 @@ class MessageSender:
         self.work = WorkMessageSender(connection)
 
     @property
-    def address(self) -> tuple[str, int] | str:
+    def address(self) -> PeerAddress:
         """Dirección del cliente conectado. Delega en ClientConnection."""
-        return self.connection.address  # type: ignore[no-any-return]
+        return self.connection.address
 
     @property
     def is_ssl_enabled(self) -> bool:

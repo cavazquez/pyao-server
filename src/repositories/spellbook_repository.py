@@ -108,7 +108,7 @@ class SpellbookRepository:
             logger.exception("Error al obtener hechizo del slot %d", slot)
         return None
 
-    @require_redis(default_return=cast("dict[int, int]", {}))
+    @require_redis(default_return=dict[int, int]())
     async def get_all_spells(self, user_id: int) -> dict[int, int]:
         """Obtiene todos los hechizos del libro del jugador.
 

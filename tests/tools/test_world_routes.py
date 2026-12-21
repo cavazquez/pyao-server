@@ -1,11 +1,11 @@
 """Regresiones del inventario completo de mapas y combinaciones dirigidas."""
-# ruff: noqa: INP001
 
 import hashlib
 import json
 import sys
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
@@ -16,6 +16,8 @@ from src.runtime_paths import maps_dir
 from tools.analysis import audit_world_routes as audit
 from tools.analysis.water_routes import classify
 from tools.analysis.world_roles import review_roles
+
+type WorldAudit = tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]
 
 
 def dataset(root: Path, routes: Sequence[Sequence[int]] | None = None) -> Path:
@@ -173,7 +175,7 @@ def test_cli_rejects_duplicate_sources(
 
 
 @pytest.fixture(scope="module")
-def versioned_world() -> tuple[dict, list[dict], list[dict]]:
+def versioned_world() -> WorldAudit:
     """Audita una sola vez el conjunto versionado completo de 290 mapas."""
     report, exits, matrix = audit.inspect_world(maps_dir())
     report["roles"] = review_roles(maps_dir(), Path("data/world/map_roles.json"))
@@ -187,7 +189,7 @@ def versioned_world() -> tuple[dict, list[dict], list[dict]]:
 
 
 def test_versioned_inventory_is_current(
-    versioned_world: tuple[dict, list[dict], list[dict]],
+    versioned_world: WorldAudit,
 ) -> None:
     """Un cambio de cualquier archivo o enlace exige revisar el inventario."""
     report, exits, matrix = versioned_world
@@ -202,7 +204,7 @@ def test_versioned_inventory_is_current(
 
 @pytest.mark.asyncio
 async def test_every_exit_and_heading_matches_real_movement_calculation(
-    versioned_world: tuple[dict, list[dict], list[dict]],
+    versioned_world: WorldAudit,
 ) -> None:
     """Comprueba las 239.672 entradas cardinales con el handler real sin Redis."""
     report, exits, _ = versioned_world

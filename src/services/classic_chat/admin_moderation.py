@@ -109,6 +109,7 @@ async def jail(ctx: ChatContext) -> None:
     if not ctx.deps.map_manager.has_map(JAIL_MAP):
         message = "No está disponible el mapa de la cárcel de Banderbill."
         raise ChatCommandError(message)
+    return_position = {field: str(position[field]) for field in ("map", "x", "y")}
     x, y = nearby(ctx, JAIL_MAP, 50, 50)
     key, penalties = RedisKeys.player_user_stats(user), f"moderation:penalties:{user}"
     identity, now = operation_id(), time.time()
@@ -117,10 +118,8 @@ async def jail(ctx: ChatContext) -> None:
         state = cast("dict[str, str]", snapshot[key])
         remaining = float(state.get("jail_until", 0)) > now
         origin = {
-            f"jail_return_{field}": state.get(f"jail_return_{field}", str(position[field]))
-            if remaining
-            else str(position[field])
-            for field in ("map", "x", "y")
+            f"jail_return_{field}": state.get(f"jail_return_{field}", value) if remaining else value
+            for field, value in return_position.items()
         }
         return Decision(
             {"applied": True},

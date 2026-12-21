@@ -4,13 +4,9 @@ Verifica que el sistema de NPCs cargue correctamente y proporcione
 todas las funcionalidades esperadas de gestión de NPCs.
 """
 
-import sys
 from pathlib import Path
 
-# Agregar src al path para poder importar servicios
-sys.path.append(str(Path(__file__).parent.parent / "src"))
-
-from services.game.npc_service import NPCService
+from src.services.game.npc_service import NPCService
 
 
 class TestNPCService:

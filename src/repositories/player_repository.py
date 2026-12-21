@@ -3,7 +3,6 @@
 from typing import TYPE_CHECKING
 
 from src.repositories.player_mixins._attributes_mixin import PlayerAttributesMixin
-from src.repositories.player_mixins._base import PlayerRepositoryBase
 from src.repositories.player_mixins._position_mixin import PlayerPositionMixin
 from src.repositories.player_mixins._skills_mixin import PlayerSkillsMixin
 from src.repositories.player_mixins._stats_mixin import PlayerStatsMixin
@@ -16,7 +15,6 @@ else:
 
 
 class PlayerRepository(
-    PlayerRepositoryBase,
     PlayerPositionMixin,
     PlayerStatsMixin,
     PlayerAttributesMixin,

@@ -46,8 +46,8 @@ class NPCSpawnService:
             Instancia única de ``NPCSpawnService``.
         """
         if cls._instance is None:
-            cls(data_dir=data_dir)
-        return cls._instance  # type: ignore[return-value]
+            return cls(data_dir=data_dir)
+        return cls._instance
 
     @classmethod
     def reset_instance(cls) -> None:

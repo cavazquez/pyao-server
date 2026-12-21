@@ -7,7 +7,7 @@ import logging
 from abc import ABC, abstractmethod
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, override
 
 if TYPE_CHECKING:
     from src.game.map_manager import MapManager
@@ -67,7 +67,8 @@ class ClientLoadDelayStep(MapTransitionStep):
         """Inicializa el paso con el delay especificado."""
         self.delay = delay
 
-    async def execute(self, _context: MapTransitionContext) -> None:
+    @override
+    async def execute(self, context: MapTransitionContext) -> None:
         """Espera a que el cliente cargue el mapa."""
         logger.debug("Paso 2: Esperando %f segundos para carga del cliente", self.delay)
         await asyncio.sleep(self.delay)

@@ -108,7 +108,7 @@ Para maximizar la cobertura de ramas, asegurar tests para:
 
 ## Pre-commit
 - **OBLIGATORIO**: Antes de cada commit, ejecutar `./scripts/checks.sh` y verificar que todo pase
-- El script incluye: ruff linter, ruff formatter, mypy type checker, y pytest
+- El script ejecuta Ruff, comprueba las anotaciones, verifica los tipos con ty y corre pytest
 - NO hacer commit si algún check falla
 
 ## CI/CD

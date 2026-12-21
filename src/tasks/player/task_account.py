@@ -53,10 +53,17 @@ class TaskCreateAccount(Task):
             logger.warning("Formato de alta inválido")
             return None
         data = result.data
+        username, password, email = data["username"], data["password"], data["email"]
+        if (
+            not isinstance(username, str)
+            or not isinstance(password, str)
+            or not isinstance(email, str)
+        ):
+            return None
         return (
-            data["username"],
-            data["password"],
-            data["email"],
+            username,
+            password,
+            email,
             {key: data[key] for key in ("race", "gender", "job", "head", "home")},
         )
 

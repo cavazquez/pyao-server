@@ -23,7 +23,7 @@ dev = [
     "pytest-xdist==3.8.0",
     "pytest-asyncio==1.5.0",
     "pytest-cov==7.1.0",
-    "mypy==2.4.1",
+    "ty==1.5.0",
     "fakeredis==2.41.0",
     "pre-commit>=4.6.0",
 ]
@@ -52,7 +52,7 @@ pyao-server-indicator = "src.desktop.indicator:main"
 [tool.ruff]
 line-length = 100
 target-version = "py314"
-extend-exclude = ["tools", "scripts"]
+extend-exclude = ["tools/**", "scripts/**"]
 
 [tool.ruff.lint]
 select = [
@@ -115,42 +115,52 @@ max-returns = 8
 quote-style = "double"
 indent-style = "space"
 
-[tool.mypy]
-python_version = "3.14"
-strict = true
-warn_return_any = true
-warn_unused_configs = true
-disallow_untyped_defs = true
-disallow_any_generics = true
-check_untyped_defs = true
-no_implicit_optional = true
-warn_redundant_casts = true
-warn_unused_ignores = true
-warn_no_return = true
-strict_equality = true
-strict_concatenate = true
+[tool.ty.environment]
+python-version = "3.14"
 
-[[tool.mypy.overrides]]
-module = "tests.*"
-ignore_errors = true
+[tool.ty.src]
+# El servidor completo y las utilidades que se ejecutan como parte del desarrollo.
+include = [
+    "src",
+    "scripts",
+    "tools/build_icons.py",
+    "tools/build_tray.py",
+    "tools/analysis/world_roles.py",
+    "tools/analysis/water_routes.py",
+    "tools/analysis/audit_world_routes_network.py",
+    "tools/analysis/apply_world_review.py",
+    "tools/package_channels.py",
+    "tools/channel_repository.py",
+    "tools/check_debian.py",
+    "tools/check_native_channels.py",
+    "test_tree_detection.py",
+    "test_work_flow.py",
+    "tests/test_typed_boundaries.py",
+]
 
-[[tool.mypy.overrides]]
-module = "tools.*"
-ignore_errors = true  # parsers y herramientas auxiliares usan tipos dinámicos
+[tool.ty.analysis]
+respect-type-ignore-comments = false
+strict-equality-semantics = true
 
-[[tool.mypy.overrides]]
-module = "src.utils.redis_client"
-ignore_errors = true  # wrappers de Redis con union types (fakeredis + redis async)
+[tool.ty.rules]
+missing-type-argument = "error"
+possibly-unresolved-reference = "error"
+unsound-return = "error"
+unsound-assignment = "error"
+unused-ignore-comment = "error"
+blanket-ignore-comment = "error"
 
-[[tool.mypy.overrides]]
-module = "src.network.packet_reader_mixin"
-ignore_errors = true  # mixin: reader/errors definidos en subclase
+[tool.ty.terminal]
+error-on-warning = true
 
-[[tool.mypy.overrides]]
-module = "src.repositories.player_mixins.*"
-ignore_errors = true  # mixins: redis y helpers provistos por PlayerRepositoryBase en runtime
+# El indicador nativo carga estos paquetes sólo con el extra desktop en Windows y macOS.
+[[tool.ty.overrides]]
+include = ["src/desktop/indicator.py"]
+[tool.ty.overrides.analysis]
+allowed-unresolved-imports = ["pystray", "PIL"]
 
 [tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "fixture-scope"
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]

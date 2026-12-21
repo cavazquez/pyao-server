@@ -2,21 +2,15 @@
 
 import logging
 import time
-from typing import TYPE_CHECKING
 
 from src.models.player_stats import PlayerAttributes
+from src.repositories.player_mixins._base import PlayerRepositoryBase
 from src.utils.redis_config import RedisKeys
-
-if TYPE_CHECKING:
-    from src.utils.redis_client import RedisClient
-else:
-    RedisClient = object
-
 
 logger = logging.getLogger(__name__)
 
 
-class PlayerAttributesMixin:
+class PlayerAttributesMixin(PlayerRepositoryBase):
     """Base attributes and temporary modifiers."""
 
     async def get_attributes(self, user_id: int) -> dict[str, int] | None:

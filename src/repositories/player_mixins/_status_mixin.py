@@ -1,22 +1,17 @@
 """Player repository mixins."""
 
 import logging
-from typing import TYPE_CHECKING, cast
+from typing import cast
 
+from src.repositories.player_mixins._base import PlayerRepositoryBase
 from src.utils.gold_atomic import operation_id
 from src.utils.redis_config import RedisKeys
 from src.utils.resource_transaction import Decision, Resource, Snapshot, transact
 
-if TYPE_CHECKING:
-    from src.utils.redis_client import RedisClient
-else:
-    RedisClient = object
-
-
 logger = logging.getLogger(__name__)
 
 
-class PlayerStatusMixin:
+class PlayerStatusMixin(PlayerRepositoryBase):
     """Status effects and combat state flags."""
 
     async def _get_status_timestamp(self, user_id: int, effect: str) -> float:
@@ -190,7 +185,7 @@ class PlayerStatusMixin:
 
         def decide(snapshot: Snapshot) -> Decision:
             stats = cast("dict[str,str]", snapshot[key])
-            changed = float(stats.get("poisoned_until", 0)).hex() == expected.hex()
+            changed = float(stats.get("poisoned_until", 0)).hex() == float(expected).hex()
             return Decision({"applied": changed}, {key: {"poisoned_until": "0"}} if changed else {})
 
         await transact(

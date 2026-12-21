@@ -82,7 +82,7 @@ class CampfireRepository:
                         row = cast("dict[str, str]", await pipe.hgetall(key))
                         if _position(key, row, map_id, now) is None:
                             remove.add(key)
-                    pipe.multi()  # type: ignore[no-untyped-call]
+                    pipe.multi()
                     if remove:
                         pipe.srem(campfire_index(map_id), *sorted(remove))
                     await pipe.execute()

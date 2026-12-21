@@ -1,8 +1,9 @@
 """Cliente Redis singleton para el servidor."""
 
+import builtins
 import logging
 import time
-from typing import Any, Self, cast
+from typing import TYPE_CHECKING, Any, ClassVar, Self, cast
 
 import redis.asyncio as redis
 
@@ -14,6 +15,13 @@ from src.utils.redis_config import (
     RedisKeys,
 )
 
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+    from redis.asyncio import Redis
+    from redis.asyncio.client import Pipeline
+    from redis.typing import FieldT
+
 logger = logging.getLogger(__name__)
 
 
@@ -23,17 +31,26 @@ def _ensure_ping_success(result: bool) -> None:
         raise redis.ConnectionError(error_msg)
 
 
+def _text(value: str | bytes) -> str:
+    return value.decode() if isinstance(value, bytes) else value
+
+
+def _optional_text(value: str | bytes | None) -> str | None:
+    return None if value is None else _text(value)
+
+
 class RedisClient:
     """Cliente Redis singleton con soporte async."""
 
-    _instance: RedisClient | None = None
-    _redis: redis.Redis | None = None
+    _instance: ClassVar[Self | None] = None
+    _redis: Redis | None = None
+    _decode_responses: bool = True
 
     def __new__(cls) -> Self:
         """Implementa el patrón singleton."""
         if cls._instance is None:
-            cls._instance = cast("RedisClient", super().__new__(cls))
-        return cast("Self", cls._instance)
+            cls._instance = super().__new__(cls)
+        return cls._instance
 
     async def connect(
         self, config: RedisConfig | None = None, *, seed_defaults: bool = True
@@ -68,6 +85,7 @@ class RedisClient:
                 socket_connect_timeout=config.socket_connect_timeout,
             )
             self._redis = redis.Redis.from_pool(pool)
+            self._decode_responses = config.decode_responses
             ping_response = self._redis.ping()
             if isinstance(ping_response, bool):
                 _ensure_ping_success(ping_response)
@@ -126,8 +144,8 @@ class RedisClient:
         return self._redis is not None
 
     @property
-    def redis(self) -> redis.Redis:
-        """Propiedad legacy. Preferir usar los wrappers (hget, hset, etc.)."""
+    def redis(self) -> Redis:
+        """Conexión activa. Impide usar los comandos antes de conectar o tras el cierre."""
         if self._redis is None:
             msg = "Redis no está conectado. Llama a connect() primero."
             raise RuntimeError(msg)
@@ -137,7 +155,7 @@ class RedisClient:
 
     async def hget(self, key: str, field: str) -> str | None:
         """Lee un campo de un hash."""
-        return await self._redis.hget(key, field)  # type: ignore[union-attr,no-any-return]
+        return _optional_text(await self.redis.hget(key, field))
 
     async def hset(
         self,
@@ -153,33 +171,46 @@ class RedisClient:
         Usa hset(key, mapping={...}) para múltiples campos.
         También acepta hset(key, dict) como shortcut para mapping.
         """
-        if mapping is not None:
-            return await self._redis.hset(key, mapping=mapping)  # type: ignore[union-attr,no-any-return]
-        if isinstance(field, dict):
-            return await self._redis.hset(key, mapping=field)  # type: ignore[union-attr,no-any-return]
-        if field is not None and value is not None:
-            return await self._redis.hset(key, field, value)  # type: ignore[union-attr,no-any-return]
+        entries = mapping if mapping is not None else field
+        if isinstance(entries, dict):
+            # Redis admite campos no textuales; aquí sólo se envían pares str/str.
+            return await self.redis.hset(key, mapping=cast("Mapping[FieldT, str]", entries))
+        if isinstance(field, str) and value is not None:
+            return await self.redis.hset(key, field, value)
         return 0
 
     async def hset_field(self, key: str, field: str, value: str) -> int:
         """Escribe un solo campo en un hash."""
-        return await self._redis.hset(key, field, value)  # type: ignore[union-attr,no-any-return]
+        return await self.redis.hset(key, field, value)
+
+    def text_hash(self, values: dict[str | bytes, str | bytes]) -> dict[str, str]:
+        """Normaliza un hash recibido por comando directo o por transacción.
+
+        Returns:
+            El hash original si Redis ya decodificó el texto, o una copia UTF-8.
+        """
+        if self._decode_responses:
+            return cast("dict[str, str]", values)
+        return {_text(k): _text(v) for k, v in values.items()}
 
     async def hgetall(self, key: str) -> dict[str, str]:
         """Lee todos los campos de un hash."""
-        return await self._redis.hgetall(key)  # type: ignore[union-attr,no-any-return]
+        return self.text_hash(await self.redis.hgetall(key))
 
     async def hdel(self, key: str, *fields: str) -> int:
         """Elimina campos de un hash."""
-        return await self._redis.hdel(key, *fields)  # type: ignore[union-attr,no-any-return]
+        return await self.redis.hdel(key, *fields)
 
     async def hmget(self, key: str, fields: list[str]) -> list[str | None]:
         """Lee múltiples campos de un hash."""
-        return await self._redis.hmget(key, fields)  # type: ignore[union-attr,no-any-return]
+        values = await self.redis.hmget(key, fields)
+        if self._decode_responses:
+            return cast("list[str | None]", values)
+        return [_optional_text(v) for v in values]
 
     async def exists(self, key: str) -> int:
         """Verifica si una key existe."""
-        return await self._redis.exists(key)  # type: ignore[union-attr,no-any-return]
+        return await self.redis.exists(key)
 
     async def set(self, key: str, value: str, ex: int | None = None) -> bool:
         """Establece el valor de una key.
@@ -189,63 +220,69 @@ class RedisClient:
             value: Valor.
             ex: TTL en segundos (opcional).
         """
-        return await self._redis.set(key, value, ex=ex)  # type: ignore[union-attr,no-any-return]
+        return bool(await self.redis.set(key, value, ex=ex))
 
     async def get(self, key: str) -> str | None:
         """Obtiene el valor de una key."""
-        return await self._redis.get(key)  # type: ignore[union-attr,no-any-return]
+        return _optional_text(await self.redis.get(key))
 
     async def delete(self, *keys: str) -> int:
         """Elimina una o más keys."""
-        return await self._redis.delete(*keys)  # type: ignore[union-attr,no-any-return]
+        return await self.redis.delete(*keys)
 
     async def sadd(self, key: str, *members: str) -> int:
         """Agrega miembros a un set."""
-        return await self._redis.sadd(key, *members)  # type: ignore[union-attr,no-any-return]
+        return await self.redis.sadd(key, *members)
 
-    async def smembers(self, key: str) -> set[str]:  # type: ignore[valid-type]
+    async def smembers(self, key: str) -> builtins.set[str]:
         """Obtiene todos los miembros de un set."""
-        return await self._redis.smembers(key)  # type: ignore[union-attr,no-any-return]
+        values = await self.redis.smembers(key)
+        if self._decode_responses:
+            return cast("builtins.set[str]", values)
+        return {_text(v) for v in values}
 
     async def srem(self, key: str, *members: str) -> int:
         """Remueve miembros de un set."""
-        return await self._redis.srem(key, *members)  # type: ignore[union-attr,no-any-return]
+        return await self.redis.srem(key, *members)
 
     async def keys(self, pattern: str) -> list[str]:
         """Busca keys por patrón."""
-        return await self._redis.keys(pattern)  # type: ignore[union-attr,no-any-return]
+        values = await self.redis.keys(pattern)
+        if self._decode_responses:
+            return cast("list[str]", values)
+        return [_text(v) for v in values]
 
     async def incr(self, key: str) -> int:
         """Incrementa una key en 1."""
-        return await self._redis.incr(key)  # type: ignore[union-attr,no-any-return]
+        return await self.redis.incr(key)
 
     async def incrby(self, key: str, amount: int) -> int:
         """Incrementa una key por amount."""
-        return await self._redis.incrby(key, amount)  # type: ignore[union-attr,no-any-return]
+        return await self.redis.incrby(key, amount)
 
     async def decr(self, key: str) -> int:
         """Decrementa una key en 1."""
-        return await self._redis.decr(key)  # type: ignore[union-attr,no-any-return]
+        return await self.redis.decr(key)
 
     async def decrby(self, key: str, amount: int) -> int:
         """Decrementa una key por amount."""
-        return await self._redis.decrby(key, amount)  # type: ignore[union-attr,no-any-return]
+        return await self.redis.decrby(key, amount)
 
     async def setex(self, key: str, seconds: int, value: str) -> bool:
         """Establece una key con TTL."""
-        return await self._redis.setex(key, seconds, value)  # type: ignore[union-attr,no-any-return]
+        return await self.redis.setex(key, seconds, value)
 
     async def scard(self, key: str) -> int:
         """Tamaño de un set."""
-        return await self._redis.scard(key)  # type: ignore[union-attr,no-any-return]
+        return await self.redis.scard(key)
 
-    def pipeline(self, transaction: bool = True) -> redis.client.Pipeline:  # type: ignore[name-defined]
+    def pipeline(self, transaction: bool = True) -> Pipeline:
         """Crea un pipeline Redis para operaciones atómicas."""
-        return self._redis.pipeline(transaction=transaction)  # type: ignore[union-attr]
+        return self.redis.pipeline(transaction=transaction)
 
     async def flushdb(self) -> bool:
         """Limpia toda la base de datos (solo para tests)."""
-        return await self._redis.flushdb()  # type: ignore[union-attr,no-any-return]
+        return await self.redis.flushdb()
 
     # ── Server config ──────────────────────────────────────────────────
 

@@ -27,7 +27,7 @@ def _load_items_from_single_file(file_path: Path) -> dict[int, Item]:
         error_msg = f"Error parsing {file_path}: {e}"
         raise ValueError(error_msg) from e
 
-    items = {}
+    items: dict[int, Item] = {}
 
     for item_data in data.get("item", []):
         item_id = item_data.get("id")

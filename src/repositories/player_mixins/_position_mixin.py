@@ -2,15 +2,9 @@
 
 import logging
 from collections.abc import Sequence
-from typing import TYPE_CHECKING
 
+from src.repositories.player_mixins._base import PlayerRepositoryBase
 from src.utils.redis_config import RedisKeys
-
-if TYPE_CHECKING:
-    from src.utils.redis_client import RedisClient
-else:
-    RedisClient = object
-
 
 logger = logging.getLogger(__name__)
 POSITION_BATCH_SIZE = 256
@@ -30,7 +24,7 @@ def _position(result: dict[str, str]) -> dict[str, int]:
     }
 
 
-class PlayerPositionMixin:
+class PlayerPositionMixin(PlayerRepositoryBase):
     """Position and heading operations."""
 
     async def get_position(self, user_id: int) -> dict[str, int] | None:

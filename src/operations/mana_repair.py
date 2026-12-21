@@ -15,7 +15,7 @@ def mana_repairs(client: Redis) -> dict[str, dict[str, str]]:
         Cambios mínimos y valores originales para auditoría por personaje.
 
     """
-    repairs = {}
+    repairs: dict[str, dict[str, str]] = {}
     for key in client.scan_iter(match="player:*:user_stats"):
         values = client.hmget(key, ["min_mana", "max_mana"])
         current, maximum = (int(value) if value is not None else 100 for value in values)

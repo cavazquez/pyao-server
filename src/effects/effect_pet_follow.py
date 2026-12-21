@@ -2,7 +2,7 @@
 
 import logging
 import time
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, override
 
 from src.constants.gameplay import MAX_PET_FOLLOW_DISTANCE
 from src.effects.tick_effect import TickEffect
@@ -35,11 +35,12 @@ class PetFollowEffect(TickEffect):
         self.npc_service = npc_service
         self.interval_seconds = interval_seconds
 
+    @override
     async def apply(
         self,
-        _user_id: int,
+        user_id: int,
         player_repo: PlayerRepository,
-        _message_sender: MessageSender | None,
+        message_sender: MessageSender | None,
     ) -> None:
         """Hace que las mascotas sigan a su dueño si están muy lejos.
 
@@ -47,9 +48,9 @@ class PetFollowEffect(TickEffect):
         si han pasado suficientes segundos desde la última verificación global.
 
         Args:
-            _user_id: ID del usuario (no usado, requerido por TickEffect).
+            user_id: ID del usuario (no usado, requerido por TickEffect).
             player_repo: Repositorio de jugadores.
-            _message_sender: Enviador de mensajes (no usado, requerido por TickEffect).
+            message_sender: Enviador de mensajes (no usado, requerido por TickEffect).
         """
         current_time = time.time()
 

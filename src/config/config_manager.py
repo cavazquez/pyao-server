@@ -28,7 +28,7 @@ class ConfigManager:
     para mejor validación y soporte de variables de entorno.
     """
 
-    _instance: ConfigManager | None = None
+    _instance: ClassVar[Self | None] = None
     _config: ClassVar[ConfigDict] = {}
 
     # Constantes de validación
@@ -39,7 +39,7 @@ class ConfigManager:
         """Singleton pattern para asegurar una única instancia."""
         if cls._instance is None:
             cls._instance = super().__new__(cls)
-        return cls._instance  # type: ignore[return-value]
+        return cls._instance
 
     def __init__(self) -> None:
         """Inicializa el gestor de configuración."""
@@ -372,15 +372,11 @@ class ConfigManager:
 
         # Navegar hasta el penúltimo nivel
         for k in keys[:-1]:
-            if k not in config:
-                config[k] = {}
-            # Type checker: config[k] debe ser un dict
-            current_value = config[k]
-            if isinstance(current_value, dict):
-                config = current_value
-            else:
-                config[k] = {}
-                config = config[k]  # type: ignore[assignment]
+            child = config.get(k)
+            if not isinstance(child, dict):
+                child = {}
+                config[k] = child
+            config = child
 
         # Establecer el valor
         config[keys[-1]] = value

@@ -2,7 +2,7 @@
 
 import logging
 import time
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, override
 
 from src.effects.tick_effect import TickEffect
 
@@ -40,11 +40,12 @@ class MorphExpiryEffect(TickEffect):
         self.account_repo = account_repo
         self.interval_seconds = interval_seconds
 
+    @override
     async def apply(
         self,
-        _user_id: int,
-        _player_repo: PlayerRepository,
-        _message_sender: MessageSender | None,
+        user_id: int,
+        player_repo: PlayerRepository,
+        message_sender: MessageSender | None,
     ) -> None:
         """Verifica y restaura apariencias morfeadas expiradas.
 
@@ -52,9 +53,9 @@ class MorphExpiryEffect(TickEffect):
         si han pasado suficientes segundos desde la última verificación global.
 
         Args:
-            _user_id: ID del usuario (no usado, requerido por TickEffect).
-            _player_repo: Repositorio de jugadores (no usado, requerido por TickEffect).
-            _message_sender: Enviador de mensajes (no usado, requerido por TickEffect).
+            user_id: ID del usuario (no usado, requerido por TickEffect).
+            player_repo: Repositorio de jugadores (no usado, requerido por TickEffect).
+            message_sender: Enviador de mensajes (no usado, requerido por TickEffect).
         """
         current_time = time.time()
 
@@ -69,9 +70,9 @@ class MorphExpiryEffect(TickEffect):
         connected_user_ids = self.map_manager.get_all_connected_user_ids()
 
         # Verificar cada jugador conectado
-        for user_id in connected_user_ids:
+        for target_id in connected_user_ids:
             # Obtener apariencia morfeada
-            morphed = await self.player_repo.get_morphed_appearance(user_id)
+            morphed = await self.player_repo.get_morphed_appearance(target_id)
             if not morphed:
                 continue
 
@@ -80,13 +81,13 @@ class MorphExpiryEffect(TickEffect):
             # Si expiró, restaurar apariencia original
             if current_time >= morphed_until:
                 # Limpiar apariencia morfeada
-                await self.player_repo.clear_morphed_appearance(user_id)
+                await self.player_repo.clear_morphed_appearance(target_id)
 
                 # Obtener apariencia original desde account
                 original_body = 1
                 original_head = 1
                 if self.account_repo:
-                    account_data = await self.account_repo.get_account_by_user_id(user_id)
+                    account_data = await self.account_repo.get_account_by_user_id(target_id)
                     if account_data:
                         original_body = int(account_data.get("char_race", 1))
                         original_head = int(account_data.get("char_head", 1))
@@ -94,16 +95,16 @@ class MorphExpiryEffect(TickEffect):
                             original_body = 1
 
                 # Obtener posición y heading
-                position = await self.player_repo.get_position(user_id)
+                position = await self.player_repo.get_position(target_id)
                 if position:
                     map_id = position["map"]
                     heading = position.get("heading", 3)
 
                     # Enviar CHARACTER_CHANGE al jugador
-                    message_sender = self.map_manager.get_message_sender(user_id)
-                    if message_sender:
-                        await message_sender.send_character_change(
-                            char_index=user_id,
+                    target_sender = self.map_manager.get_message_sender(target_id)
+                    if target_sender:
+                        await target_sender.send_character_change(
+                            char_index=target_id,
                             body=original_body,
                             head=original_head,
                             heading=heading,
@@ -111,11 +112,11 @@ class MorphExpiryEffect(TickEffect):
 
                         # Broadcast a otros jugadores en el mapa
                         other_senders = self.map_manager.get_all_message_senders_in_map(
-                            map_id, exclude_user_id=user_id
+                            map_id, exclude_user_id=target_id
                         )
                         for sender in other_senders:
                             await sender.send_character_change(
-                                char_index=user_id,
+                                char_index=target_id,
                                 body=original_body,
                                 head=original_head,
                                 heading=heading,
@@ -123,7 +124,7 @@ class MorphExpiryEffect(TickEffect):
 
                         logger.info(
                             "Apariencia morfeada restaurada para user_id %d (body=%d head=%d)",
-                            user_id,
+                            target_id,
                             original_body,
                             original_head,
                         )

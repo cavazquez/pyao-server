@@ -28,6 +28,7 @@ if TYPE_CHECKING:
     from websockets.asyncio.server import Server as WebSocketServer
 
     from src.core.dependency_container import DependencyContainer
+    from src.network.request_context import SessionState
     from src.tasks.task import Task
 
 logger = logging.getLogger(__name__)
@@ -80,7 +81,7 @@ class ArgentumServer:
         self,
         data: bytes,
         message_sender: MessageSender,
-        session_data: dict[str, dict[str, int]],
+        session_data: SessionState,
     ) -> Task:
         """Crea la tarea apropiada según el PacketID recibido.
 
@@ -96,7 +97,7 @@ class ArgentumServer:
             # Fallback si el factory no está inicializado
             return TaskNull(data, message_sender)
 
-        return self.task_factory.create_task(data, message_sender, session_data)  # type: ignore[arg-type]
+        return self.task_factory.create_task(data, message_sender, session_data)
 
     async def handle_client(  # ruff: ignore[too-many-statements]
         self,
@@ -127,7 +128,7 @@ class ArgentumServer:
             self._client_tasks.add(owner)
         context_token = connection_id.set(uuid4().hex)
         counted_in_redis = False
-        session_data: dict[str, dict[str, int]] = {}
+        session_data: SessionState = {}
         connection: ClientConnection | None = None
         message_sender: MessageSender | None = None
         try:
@@ -243,7 +244,7 @@ class ArgentumServer:
         framer: PacketFramer,
         connection: ClientConnection,
         sender: MessageSender,
-        session_data: dict[str, dict[str, int]],
+        session_data: SessionState,
     ) -> None:
         """Drena cada tramo antes de recibir más bytes sin mezclar sesiones.
 
@@ -316,7 +317,9 @@ class ArgentumServer:
             raise FramingError(msg)
 
     async def _cleanup_player(
-        self, session_data: dict[str, dict[str, int]], message_sender: MessageSender | None = None
+        self,
+        session_data: SessionState,
+        message_sender: MessageSender | None = None,
     ) -> None:
         """Retira el jugador del mundo al finalizar su conexión."""
         if "user_id" not in session_data or not self.deps or not self.deps.player_repo:

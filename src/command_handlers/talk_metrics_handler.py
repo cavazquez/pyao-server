@@ -78,8 +78,9 @@ class TalkMetricsHandler:
 
         # Métricas específicas de NPCMovementEffect
         for effect in islice(self.game_tick.effects, MAX_METRIC_EFFECTS):
-            if effect.get_name() == "NPCMovement" and hasattr(effect, "get_metrics"):
-                npc_metrics = effect.get_metrics()
+            read_metrics = getattr(effect, "get_metrics", None)
+            if effect.get_name() == "NPCMovement" and callable(read_metrics):
+                npc_metrics = read_metrics()
                 lines.extend(
                     (
                         "\n--- NPC Movement ---",

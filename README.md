@@ -183,11 +183,14 @@ indicadores y issues de la cabecera.
 uv sync --locked --dev
 uv run --locked ruff check src tests
 uv run --locked ruff format --check .
-uv run --locked mypy src tests
+uv run --locked python scripts/check_annotations.py
+uv run --locked ty check
+uv run --locked ty check tests --config 'src.include=["tests"]' --baseline tests/ty-baseline.json
 uv run --locked pytest tests
 python3 -m unittest discover -s tools/tests
 ```
 
+El [alcance del chequeo de tipos](docs/type-audit.md) se define en `pyproject.toml`.
 CI ejecuta calidad, pruebas, integración y recuperación con Redis descartable,
 auditoría reproducible de mapas, enlaces y dependencias. La aceptación del par
 incluye dos clientes reales, TLS y evidencia gráfica de las mecánicas. Los

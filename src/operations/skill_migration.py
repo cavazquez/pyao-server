@@ -18,7 +18,7 @@ def skill_repairs(client: Redis) -> dict[str, dict[str, str]]:
         Hashes afectados y campos nuevos; el ejecutor confirma junto al journal.
     """
     threshold = ConfigManager.as_int(config_manager.get("game.work.exp_per_level", 100))
-    result = {}
+    result: dict[str, dict[str, str]] = {}
     for key in client.scan_iter(match="player:*:skills"):
         values = cast("dict[str, str]", client.hgetall(key))
         fields = skill_migration_fields(values, threshold)

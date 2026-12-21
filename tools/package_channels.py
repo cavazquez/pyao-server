@@ -36,9 +36,16 @@ def sha(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def run(arguments: list[str], **kwargs: Any) -> str:
-    output: str = subprocess.check_output(arguments, text=True, **kwargs)
-    return output.strip()
+def run(
+    arguments: list[str],
+    *,
+    cwd: Path | str | None = None,
+    env: dict[str, str] | None = None,
+    encoding: str | None = None,
+) -> str:
+    return subprocess.check_output(
+        arguments, text=True, cwd=cwd, env=env, encoding=encoding
+    ).strip()
 
 
 def product_version(value: str) -> str:
@@ -508,8 +515,9 @@ def main() -> None:
             args.candidate.resolve(), args.role, args.proof.resolve(), args.output.resolve()
         )
     summary = {**result}
-    if "files" in summary:
-        summary["files"] = len(summary["files"])
+    files = summary.get("files")
+    if isinstance(files, (list, dict)):
+        summary["files"] = len(files)
     print(json.dumps(summary, indent=2))
 
 

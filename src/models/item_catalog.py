@@ -154,9 +154,8 @@ class ItemCatalog:
             GrhIndex del item o None si no existe.
         """
         item = self._items.get(item_id)
-        if item:
-            return item.get("GrhIndex")  # type: ignore[return-value]
-        return None
+        value = item.get("GrhIndex") if item else None
+        return value if isinstance(value, int) else None
 
     def get_item_name(self, item_id: int) -> str | None:
         """Obtiene el nombre de un item.
@@ -168,9 +167,8 @@ class ItemCatalog:
             Nombre del item o None si no existe.
         """
         item = self._items.get(item_id)
-        if item:
-            return item.get("Name")  # type: ignore[return-value]
-        return None
+        value = item.get("Name") if item else None
+        return value if isinstance(value, str) else None
 
     def item_exists(self, item_id: int) -> bool:
         """Verifica si un item existe en el catálogo.

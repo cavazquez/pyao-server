@@ -621,7 +621,7 @@ uv run ruff check .
 
 ### Type Checking
 ```bash
-uv run mypy .
+uv run --locked ty check
 # Success: no issues found in 19 source files
 ```
 
@@ -647,7 +647,7 @@ uv run pytest -v
 - **Validación en inicio**: El servidor verifica la conexión a Redis al iniciar
 - **Tests con fakeredis**: No requiere Redis real para tests
 - **Singleton pattern**: Una sola instancia de RedisClient
-- **Type-safe**: Totalmente tipado con mypy strict mode
+- **Tipos** comprobados con ty, incluidos el cliente Redis y los repositorios de jugadores.
 - **Async/await**: Soporte completo para operaciones asíncronas
 
 ## 🐛 Troubleshooting
@@ -672,14 +672,11 @@ uv sync --dev
 uv run pytest --version
 ```
 
-### Mypy errors
+### Errores de tipos
 ```bash
-# Regenerar el entorno
-uv sync --dev
-
-# Limpiar caché de mypy
-rm -rf .mypy_cache
-uv run mypy .
+uv sync --locked --dev
+uv run --locked python scripts/check_annotations.py
+uv run --locked ty check
 ```
 
 ## 📚 Referencias

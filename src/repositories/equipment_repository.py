@@ -1,7 +1,7 @@
 """Repositorio para gestionar el equipamiento de los jugadores en Redis."""
 
 import logging
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from src.utils.equipment_slot import EquipmentSlot
 from src.utils.redis_config import RedisKeys
@@ -94,7 +94,7 @@ class EquipmentRepository:
             logger.exception("Error al obtener item equipado del slot %s", slot.value)
         return None
 
-    @require_redis(default_return=cast("dict[EquipmentSlot, int]", {}))
+    @require_redis(default_return=dict[EquipmentSlot, int]())
     async def get_all_equipment(self, user_id: int) -> dict[EquipmentSlot, int]:
         """Obtiene todo el equipamiento del jugador.
 
