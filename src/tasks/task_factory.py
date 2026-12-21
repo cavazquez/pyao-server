@@ -12,7 +12,7 @@ Las dependencias se resuelven en este orden de prioridad:
 
 import logging
 from functools import cache
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from src.network.packet_handlers import TASK_HANDLERS
 from src.network.packet_reader import PacketReader
@@ -25,10 +25,11 @@ from src.tasks.task_null import TaskNull
 from src.tasks.task_tls_handshake import TaskTLSHandshake
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping
 
     from src.core.dependency_container import DependencyContainer
     from src.messaging.message_sender import MessageSender
+    from src.network.request_context import SessionState
     from src.network.validation_result import ValidationResult
     from src.tasks.task import Task
 
@@ -67,7 +68,7 @@ class TaskFactory:
         self,
         data: bytes,
         message_sender: MessageSender,
-        session_data: dict[str, dict[str, int] | int | str] | None = None,
+        session_data: SessionState | None = None,
     ) -> Task:
         """Crea una Task apropiada basada en el packet_id.
 
@@ -98,7 +99,7 @@ class TaskFactory:
             return TaskNull(data, message_sender)
 
         # Pre-validar packet si está habilitado
-        parsed_data: dict[str, object] = {}
+        parsed_data: Mapping[str, object] = {}
         if self.enable_prevalidation:
             validation_result = self._prevalidate_packet(data, packet_id, message_sender)
             if validation_result is not None:
@@ -145,8 +146,8 @@ class TaskFactory:
         task_class: type[Task],
         data: bytes,
         message_sender: MessageSender,
-        session_data: dict[str, dict[str, int] | int | str] | None,
-        parsed_data: dict[str, object],
+        session_data: SessionState | None,
+        parsed_data: Mapping[str, object],
     ) -> Task:
         """Crea una task inyectando dependencias via introspección del constructor.
 
@@ -206,7 +207,7 @@ class TaskFactory:
     @staticmethod
     def _prevalidate_packet(
         data: bytes, packet_id: int, message_sender: MessageSender
-    ) -> ValidationResult[dict[str, object]] | None:
+    ) -> ValidationResult[dict[str, Any]] | None:
         """Pre-valida un packet antes de crear la task.
 
         Args:

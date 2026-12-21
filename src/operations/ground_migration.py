@@ -39,7 +39,7 @@ def ground_rewrites(client: Redis) -> dict[str, GroundRewrite]:
     Raises:
         SchemaMigrationError: Si hay claves, tipos, casillas o stacks inválidos.
     """
-    result = {}
+    result: dict[str, GroundRewrite] = {}
     for name in sorted(client.scan_iter(match="ground_items:*")):
         key = name.decode() if isinstance(name, bytes) else name
         map_id = map_id_from_key(key)

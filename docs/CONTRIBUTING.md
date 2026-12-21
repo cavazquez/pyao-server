@@ -368,7 +368,7 @@ def test_<entidad>_creation():
 
 ### 3. Antes de Hacer Commit
 
-Los pre-commit hooks ejecutan automáticamente `ruff` y `mypy` al hacer commit. Además:
+Los pre-commit hooks ejecutan automáticamente `ruff` y `ty` al hacer commit. Además:
 
 1. **Verifica que todos los checks pasen:**
    ```bash
@@ -546,7 +546,7 @@ class TestCommerceService:
    - ❌ NO importes módulos que te importan
 
 4. **NO** ignores los linters
-   - ✅ Resuelve todos los warnings de `ruff` y `mypy`
+   - ✅ Resuelve todos los warnings de `ruff` y `ty`
    - ❌ NO uses `# noqa` a menos que sea absolutamente necesario
 
 5. **NO** commits sin tests

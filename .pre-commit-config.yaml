@@ -3,18 +3,35 @@
 # Correr manualmente: uv run pre-commit run --all-files
 
 repos:
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.1
-    hooks:
-      - id: ruff
-        args: [--fix]
-      - id: ruff-format
-
   - repo: local
     hooks:
-      - id: mypy
-        name: mypy
-        entry: uv run mypy src tests
+      - id: ruff
+        name: Ruff
+        entry: uv run --locked ruff check --fix
+        files: '^(src/|tests/|tools/analysis/audit_world_routes_network\.py$)'
         language: system
         types: [python]
+      - id: ruff-format
+        name: Ruff format
+        entry: uv run --locked ruff format --force-exclude
+        language: system
+        types: [python]
+      - id: annotations
+        name: Anotaciones de funciones
+        entry: uv run --locked python scripts/check_annotations.py
+        language: system
+        files: '(^pyproject\.toml$|^uv\.lock$|\.pyi?$)'
+        pass_filenames: false
+      - id: ty
+        name: ty
+        entry: uv run --locked ty check
+        language: system
+        files: '(^pyproject\.toml$|^uv\.lock$|\.pyi?$)'
+        pass_filenames: false
+      - id: ty-tests
+        name: ty (pruebas)
+        entry: >-
+          uv run --locked ty check tests --config 'src.include=["tests"]' --baseline tests/ty-baseline.json
+        language: system
+        files: '(^pyproject\.toml$|^uv\.lock$|^tests/ty-baseline\.json$|\.pyi?$)'
         pass_filenames: false

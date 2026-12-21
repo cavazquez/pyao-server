@@ -14,7 +14,6 @@ from src.services.party.messaging import MessagingComponent
 
 if TYPE_CHECKING:
     from src.game.map_manager import MapManager
-    from src.messaging.broadcast_service import BroadcastService
     from src.messaging.message_sender import MessageSender
     from src.models.party import (
         Party,
@@ -23,6 +22,7 @@ if TYPE_CHECKING:
     from src.repositories.account_repository import AccountRepository
     from src.repositories.party_repository import PartyRepository
     from src.repositories.player_repository import PlayerRepository
+    from src.services.multiplayer_broadcast_service import MultiplayerBroadcastService
 
 logger = logging.getLogger(__name__)
 
@@ -34,8 +34,8 @@ class PartyService:
         self,
         party_repository: PartyRepository,
         player_repository: PlayerRepository,
-        message_sender: MessageSender,
-        broadcast_service: BroadcastService | None = None,
+        message_sender: MessageSender | None = None,
+        broadcast_service: MultiplayerBroadcastService | None = None,
         map_manager: MapManager | None = None,
         account_repo: AccountRepository | None = None,
     ) -> None:

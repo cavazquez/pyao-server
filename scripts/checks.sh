@@ -11,7 +11,7 @@ NC='\033[0m' # No Color
 
 # Valores por defecto
 SKIP_FORMAT=false
-SKIP_MYPY=false
+SKIP_TY=false
 COVERAGE=false
 PARALLEL=4
 TEST_ARGS=""
@@ -22,9 +22,9 @@ show_help() {
     echo ""
     echo "Opciones:"
     echo "  -h, --help       Muestra esta ayuda"
-    echo "  -q, --quick      Modo rápido: solo tests (sin format/lint/mypy)"
+    echo "  -q, --quick      Modo rápido: solo tests (sin format/lint/ty)"
     echo "  -f, --no-format  Omitir auto-formateo"
-    echo "  -m, --no-mypy    Omitir verificación de tipos con mypy"
+    echo "  -t, --no-ty      Omitir verificación de tipos con ty"
     echo "  -c, --coverage   Ejecutar con cobertura de código"
     echo "  -p, --parallel N Número de workers para pytest (default: 4)"
     echo "  --ruff-only      Solo ejecutar ruff check y salir"
@@ -46,15 +46,15 @@ while [[ $# -gt 0 ]]; do
             ;;
         -q|--quick)
             SKIP_FORMAT=true
-            SKIP_MYPY=true
+            SKIP_TY=true
             shift
             ;;
         -f|--no-format)
             SKIP_FORMAT=true
             shift
             ;;
-        -m|--no-mypy)
-            SKIP_MYPY=true
+        -t|--no-ty)
+            SKIP_TY=true
             shift
             ;;
         -c|--coverage)
@@ -68,7 +68,7 @@ while [[ $# -gt 0 ]]; do
         --ruff-only)
             RUFF_ONLY=true
             SKIP_FORMAT=true
-            SKIP_MYPY=true
+            SKIP_TY=true
             shift
             ;;
         --)
@@ -96,14 +96,14 @@ echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━�
 echo ""
 
 # Versiones (compacto)
-echo -e "${YELLOW}📦 Versiones:${NC} Python $(uv run python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}")') | uv $(uv --version | cut -d' ' -f2) | pytest $(uv run pytest --version | head -1 | cut -d' ' -f2)"
+echo -e "${YELLOW}📦 Versiones:${NC} Python $(uv run --locked python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}")') | uv $(uv --version | cut -d' ' -f2) | pytest $(uv run --locked pytest --version | head -1 | cut -d' ' -f2)"
 echo ""
 
 # Solo ruff check
 if [[ "$RUFF_ONLY" == true ]]; then
     t=$(start_time)
     echo -e "${YELLOW}🔍 Ruff check (solo lint)...${NC}"
-    uv run ruff check src tests --quiet
+    uv run --locked ruff check src tests --quiet
     echo -e "${GREEN}   ✓ Sin errores de linting${NC} ($(elapsed $t))"
     exit 0
 fi
@@ -112,8 +112,8 @@ fi
 if [[ "$SKIP_FORMAT" == false ]]; then
     t=$(start_time)
     echo -e "${YELLOW}🎨 Formateando código...${NC}"
-    uv run ruff format . --quiet
-    uv run ruff check --fix --quiet . 2>/dev/null || true
+    uv run --locked ruff format . --quiet
+    uv run --locked ruff check --fix --quiet . 2>/dev/null || true
     echo -e "${GREEN}   ✓ Formateo completado${NC} ($(elapsed $t))"
     echo ""
 fi
@@ -122,7 +122,7 @@ fi
 t=$(start_time)
 echo -e "${YELLOW}🧪 Ejecutando tests...${NC}"
 
-PYTEST_CMD="uv run pytest"
+PYTEST_CMD="uv run --locked pytest"
 if [[ "$COVERAGE" == true ]]; then
     PYTEST_CMD="$PYTEST_CMD --cov=src --cov-report=term-missing --cov-report=html"
 fi
@@ -139,15 +139,17 @@ echo ""
 # Ruff lint
 t=$(start_time)
 echo -e "${YELLOW}🔍 Verificando linting...${NC}"
-uv run ruff check src tests --quiet
+uv run --locked ruff check src tests --quiet
 echo -e "${GREEN}   ✓ Sin errores de linting${NC} ($(elapsed $t))"
 echo ""
 
-# Mypy
-if [[ "$SKIP_MYPY" == false ]]; then
+# ty
+if [[ "$SKIP_TY" == false ]]; then
     t=$(start_time)
-    echo -e "${YELLOW}🔬 Verificando tipos (mypy)...${NC}"
-    uv run mypy src tests --no-error-summary 2>/dev/null || uv run mypy src tests
+    echo -e "${YELLOW}🔬 Verificando tipos (ty)...${NC}"
+    uv run --locked python scripts/check_annotations.py
+    uv run --locked ty check
+    uv run --locked ty check tests --config 'src.include=["tests"]' --baseline tests/ty-baseline.json
     echo -e "${GREEN}   ✓ Sin errores de tipos${NC} ($(elapsed $t))"
     echo ""
 fi

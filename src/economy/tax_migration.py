@@ -77,13 +77,13 @@ async def initialize_tax_policy(redis: AsyncRedis, *, enabled: bool, percentage:
                         )
                         raise ValueError(message)
                     if "ground_activation_day" not in existing:
-                        pipe.multi()  # type: ignore[no-untyped-call]
+                        pipe.multi()
                         pipe.hset(
                             TAX_POLICY_KEY, "ground_activation_day", fields["ground_activation_day"]
                         )
                         await pipe.execute()
                     return
-                pipe.multi()  # type: ignore[no-untyped-call]
+                pipe.multi()
                 pipe.hset(TAX_POLICY_KEY, mapping=cast("Mapping[EncodableT, EncodableT]", fields))
                 await pipe.execute()
             except WatchError:

@@ -213,7 +213,7 @@ def ground_document(count: int) -> tuple[dict[str, object], str]:
         state.append(100, 100, {"item_id": 15, "quantity": 1, "stack_id": stack_identity("extra")})
         return state.encode()
 
-    result: dict[str, Any] = {
+    result: dict[str, object] = {
         "positions": count,
         "json_bytes": len(raw.encode()),
         "read_validate_modify_encode": measure(change, repeats=21, loops=1),

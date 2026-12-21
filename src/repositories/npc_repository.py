@@ -353,7 +353,7 @@ class NPCRepository:
                         row = cast("dict[str, str]", await pipe.hgetall(key))
                         if pet_owner(row) != user_id:
                             stale.append(instance)
-                    pipe.multi()  # type: ignore[no-untyped-call]
+                    pipe.multi()
                     if stale:
                         pipe.srem(owner_key(user_id), *stale)
                     await pipe.execute()
@@ -512,7 +512,7 @@ class NPCRepository:
                     before = cast("dict[str, str]", await pipe.hgetall(key))
                     if not before:
                         return
-                    pipe.multi()  # type: ignore[no-untyped-call]
+                    pipe.multi()
                     if changes is None:
                         pipe.delete(key)
                         pipe.srem(RedisKeys.npc_map_index(int(before["map_id"])), instance)

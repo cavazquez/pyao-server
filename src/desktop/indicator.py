@@ -75,7 +75,7 @@ class ServerProcess:
     def open_logs(self) -> None:
         """Abre el archivo del proceso propio con el visor del escritorio."""
         if os.name == "nt":
-            os.startfile(self.log)  # type: ignore[attr-defined]  # ruff: ignore[start-process-with-no-shell] - desktop opener
+            os.startfile(self.log)  # ruff: ignore[start-process-with-no-shell] - desktop opener
             return
         opener = shutil.which("open" if sys.platform == "darwin" else "xdg-open")
         if opener:
@@ -163,8 +163,8 @@ def native_indicator(supervisor: ServerProcess, image: Path) -> int:
         Código de salida, sin detener el servidor al cerrar el indicador.
     """
     try:
-        import pystray  # type: ignore[import-not-found]  # noqa: PLC0415 - optional desktop dependencies
-        from PIL import Image  # type: ignore[import-not-found]  # noqa: PLC0415
+        import pystray  # noqa: PLC0415 - optional desktop dependencies
+        from PIL import Image  # noqa: PLC0415
     except ImportError:
         print(
             "Instalar pyao-server[desktop] para el indicador en esta plataforma.", file=sys.stderr

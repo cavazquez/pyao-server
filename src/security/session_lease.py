@@ -59,7 +59,7 @@ class SessionLease:
                         return False
                     if await pipe.get(self.key) != self.token:
                         return False
-                    pipe.multi()  # type: ignore[no-untyped-call]  # redis-py no anota multi.
+                    pipe.multi()  # redis-py no anota multi.
                     if release:
                         pipe.delete(self.key)
                     else:

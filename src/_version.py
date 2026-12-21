@@ -1,8 +1,8 @@
 """Módulo para obtener la versión del paquete."""
 
-try:
-    from importlib.metadata import PackageNotFoundError, version
+from importlib.metadata import PackageNotFoundError, version
 
+try:
     __version__ = version("pyao-server")
 except PackageNotFoundError:
     __version__ = "unknown"

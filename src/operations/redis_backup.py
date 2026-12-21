@@ -8,7 +8,7 @@ import subprocess  # ruff: ignore[suspicious-subprocess-import] - redis-cli loca
 import tempfile
 import time
 from base64 import b64encode
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from hashlib import sha256
@@ -51,6 +51,7 @@ def persistent_snapshot(client: Redis) -> dict[str, Any]:
         Cantidad y digest canónico por DB para strings, hashes, listas, sets y zsets.
 
     Raises:
+        TypeError: Si la conexión usa texto en vez de bytes.
         ValueError: Si hay tipos ajenos al contrato de datos de pyao.
     """
     databases = sorted(int(name.removeprefix("db")) for name in client.info("keyspace"))
@@ -63,6 +64,9 @@ def persistent_snapshot(client: Redis) -> dict[str, Any]:
             if client.pttl(key) != -1:
                 continue
             kind = client.type(key)
+            if not isinstance(kind, bytes):
+                msg = "La verificación del RDB requiere respuestas binarias"
+                raise TypeError(msg)
             value: Any
             if kind == b"string":
                 value = encoded(cast("bytes", client.get(key)))
@@ -97,7 +101,7 @@ def persistent_snapshot(client: Redis) -> dict[str, Any]:
 @contextmanager
 def load_snapshot(
     path: Path, *, password_file: Path | None = None, purpose: str = "validation"
-) -> Iterator[RedisSandbox]:
+) -> Generator[RedisSandbox]:
     """Carga RDB en un volumen nuevo y confirma su conversión a AOF.
 
     Yields:

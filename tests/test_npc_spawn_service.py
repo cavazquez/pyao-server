@@ -1,12 +1,6 @@
 """Tests para NPCSpawnService."""
 
-import sys
-from pathlib import Path
-
-# Agregar src al path para poder importar servicios
-sys.path.append(str(Path(__file__).parent.parent / "src"))
-
-from services.game.npc_spawn_service import NPCSpawnService
+from src.services.game.npc_spawn_service import NPCSpawnService
 
 
 class TestNPCSpawnService:

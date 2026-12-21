@@ -141,7 +141,7 @@ versión de la ficha, sin conceder por ello permisos.
 
 ## Validación reproducible
 
-Las suites rápidas, Ruff y mypy se ejecutan en CI. Godot ejecuta
+Las suites rápidas, Ruff y ty se ejecutan en CI. Godot ejecuta
 `wire_validation.tscn` y `storage_ui.tscn` desde `tools/smoke-godot.sh`. La etapa
 Redis de CI ejecuta `PYAO_RUN_STORAGE_REDIS=1 pytest
 tests/services/test_storage_actions.py` en un contenedor y volumen nuevos,

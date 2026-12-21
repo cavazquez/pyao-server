@@ -8,6 +8,7 @@ from src.repositories.inventory_repository import InventoryRepository
 
 if TYPE_CHECKING:
     from src.messaging.message_sender import MessageSender
+    from src.models.item import Item
     from src.repositories.player_repository import PlayerRepository
 
 logger = logging.getLogger(__name__)
@@ -82,11 +83,11 @@ class DoubleClickItemHandler:
 
         return False, "Item no se puede usar", None
 
-    async def _use_consumable(  # type: ignore[no-untyped-def]
+    async def _use_consumable(
         self,
         user_id: int,
         slot: int,
-        item,  # ruff: ignore[missing-type-function-argument] - Item from items_catalog
+        item: Item,
         inventory_repo: InventoryRepository,
     ) -> tuple[bool, str | None, dict[str, Any] | None]:
         """Usa un item consumible.

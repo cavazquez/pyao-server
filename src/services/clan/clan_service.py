@@ -9,10 +9,10 @@ from src.services.clan.ranks import ClanRankMixin
 
 if TYPE_CHECKING:
     from src.game.map_manager import MapManager
-    from src.messaging.broadcast_service import BroadcastService
     from src.messaging.message_sender import MessageSender
     from src.repositories.clan_repository import ClanRepository
     from src.repositories.player_repository import PlayerRepository
+    from src.services.multiplayer_broadcast_service import MultiplayerBroadcastService
 
 
 class ClanService(
@@ -27,8 +27,8 @@ class ClanService(
         self,
         clan_repository: ClanRepository,
         player_repository: PlayerRepository,
-        message_sender: MessageSender,
-        broadcast_service: BroadcastService | None = None,
+        message_sender: MessageSender | None = None,
+        broadcast_service: MultiplayerBroadcastService | None = None,
         map_manager: MapManager | None = None,
     ) -> None:
         """Initialize clan service with dependencies."""

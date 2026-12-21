@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Generator
 
 connection_id: ContextVar[str] = ContextVar("connection_id", default="")
 operation_id: ContextVar[str] = ContextVar("operation_id", default="")
@@ -20,7 +20,7 @@ _SECRET = re.compile(
 
 
 @contextmanager
-def operation(identity: str) -> Iterator[None]:
+def operation(identity: str) -> Generator[None]:
     """Propaga identidad sólo durante una petición y sus awaits."""
     token = operation_id.set(identity[:64])
     try:

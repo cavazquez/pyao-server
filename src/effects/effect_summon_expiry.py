@@ -2,7 +2,7 @@
 
 import logging
 import time
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, override
 
 from src.effects.tick_effect import TickEffect
 
@@ -29,11 +29,12 @@ class SummonExpiryEffect(TickEffect):
         self.npc_service = npc_service
         self.interval_seconds = interval_seconds
 
+    @override
     async def apply(
         self,
-        _user_id: int,
-        _player_repo: PlayerRepository,
-        _message_sender: MessageSender | None,
+        user_id: int,
+        player_repo: PlayerRepository,
+        message_sender: MessageSender | None,
     ) -> None:
         """Verifica y elimina mascotas expiradas.
 
@@ -41,9 +42,9 @@ class SummonExpiryEffect(TickEffect):
         si han pasado suficientes segundos desde la última verificación global.
 
         Args:
-            _user_id: ID del usuario (no usado, requerido por TickEffect).
-            _player_repo: Repositorio de jugadores (no usado, requerido por TickEffect).
-            _message_sender: Enviador de mensajes (no usado, requerido por TickEffect).
+            user_id: ID del usuario (no usado, requerido por TickEffect).
+            player_repo: Repositorio de jugadores (no usado, requerido por TickEffect).
+            message_sender: Enviador de mensajes (no usado, requerido por TickEffect).
         """
         current_time = time.time()
 

@@ -55,7 +55,7 @@ async def create_indexed_account(redis: Redis, username: str, fields: dict[str, 
                     # WATCH sólo informa cambios en EXEC. Validar la lectura
                     # antes de diagnosticar corrupción: otro alta pudo confirmar
                     # después de leer el contador y antes de consultar el índice.
-                    pipe.multi()  # type: ignore[no-untyped-call]
+                    pipe.multi()
                     pipe.get(RedisKeys.ACCOUNTS_COUNTER)
                     await pipe.execute()
                     message = "El contador de cuentas intenta reutilizar una identidad existente"
@@ -67,7 +67,7 @@ async def create_indexed_account(redis: Redis, username: str, fields: dict[str, 
                     "remainder": "0",
                     "total_paid": "0",
                 }
-                pipe.multi()  # type: ignore[no-untyped-call]
+                pipe.multi()
                 pipe.set(RedisKeys.ACCOUNTS_COUNTER, str(user_id))
                 pipe.set(username_key, str(user_id))
                 pipe.hset(profile_key, mapping=cast("Mapping[EncodableT, EncodableT]", account))

@@ -114,7 +114,8 @@ def trained_decision(  # ruff: ignore[too-many-locals] - combina overlays del mi
         skill_changes[f"level:{key}"] = str(current)
         skills.update(skill_changes)
     writes = dict(decision.writes)
-    writes[skills_key] = {**cast("dict[str, str]", writes.get(skills_key, {})), **skill_changes}
+    skill_write = {**cast("dict[str, str]", writes.get(skills_key, {})), **skill_changes}
+    writes[skills_key] = skill_write
     if improvements:
         stats_changes, point_changes, _result = level_changes(stats, values[attrs_key], skills)
         writes[stats_key] = {
@@ -122,7 +123,7 @@ def trained_decision(  # ruff: ignore[too-many-locals] - combina overlays del mi
             "experience": stats["experience"],
             **stats_changes,
         }
-        writes[skills_key].update(point_changes)  # type: ignore[union-attr]
+        skill_write.update(point_changes)
     return Decision({**decision.result, "skills_improved": improvements}, writes)
 
 

@@ -37,7 +37,7 @@ class MerchantRepository(BaseSlotRepository):
         super().__init__(redis_client)
         self.redis_client = redis_client
 
-    async def get_inventory(self, npc_id: int) -> dict[str, str | int]:
+    async def get_inventory(self, npc_id: int) -> dict[str, str]:
         """Obtiene el inventario completo de un mercader.
 
         Args:
@@ -55,7 +55,7 @@ class MerchantRepository(BaseSlotRepository):
             logger.warning("Mercader %d no tiene inventario configurado", npc_id)
             return {}
 
-        return inventory  # type: ignore[return-value]
+        return inventory
 
     async def get_item(self, npc_id: int, slot: int) -> MerchantItem | None:
         """Obtiene un item específico del inventario del mercader.

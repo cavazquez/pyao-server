@@ -43,7 +43,8 @@ async def load_runtime_settings(redis: Redis) -> None:
         ValueError: Si los datos o precondiciones de la operación son inválidos.
     """
     rows = await redis.hgetall("config:runtime")
-    for name, value in rows.items():
+    for raw_key, value in rows.items():
+        name = raw_key.decode() if isinstance(raw_key, bytes) else raw_key
         if name in RUNTIME_KEYS:
             parsed = json.loads(value)
             if name.endswith("pvp_enabled"):

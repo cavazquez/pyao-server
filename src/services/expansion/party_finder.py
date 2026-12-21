@@ -74,7 +74,7 @@ class PartyFinder:
                         and await pipe.get(f"party:{party_id}") == party_raw
                         and await pipe.hlen(f"party:{party_id}:members") == count
                     ):
-                        pipe.multi()  # type: ignore[no-untyped-call]
+                        pipe.multi()
                         pipe.delete(f"finder:ad:{party_id}")
                         pipe.srem(INDEX, str(party_id))
                         await pipe.execute()

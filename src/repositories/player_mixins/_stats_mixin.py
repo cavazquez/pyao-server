@@ -1,24 +1,18 @@
 """Player repository mixins."""
 
 import logging
-from typing import TYPE_CHECKING
 
 from src.models.item_constants import MAX_PLAYER_GOLD
 from src.models.mana import validate_mana
 from src.models.player_stats import PlayerStats
+from src.repositories.player_mixins._base import PlayerRepositoryBase
 from src.utils.gold_atomic import change_gold
 from src.utils.redis_config import RedisKeys
-
-if TYPE_CHECKING:
-    from src.utils.redis_client import RedisClient
-else:
-    RedisClient = object
-
 
 logger = logging.getLogger(__name__)
 
 
-class PlayerStatsMixin:
+class PlayerStatsMixin(PlayerRepositoryBase):
     """Core stats, hunger/thirst, and stat updaters."""
 
     async def get_stats(self, user_id: int) -> dict[str, int] | None:

@@ -53,6 +53,7 @@ async def prepare(redis: Redis, user: int) -> WorldSnapshot:
         Copia coherente del mundo que se revalidará bajo WATCH.
 
     Raises:
+        RuntimeError: Si no hay intentos configurados.
         ConnectionError: Si los datos o precondiciones de la operación son inválidos.
         TimeoutError: Si los datos o precondiciones de la operación son inválidos.
     """
@@ -65,15 +66,19 @@ async def prepare(redis: Redis, user: int) -> WorldSnapshot:
                 for resource in declared:
                     pipe.hgetall(resource.key)
                 revision, *rows = await pipe.execute()
-            break
         except RedisConnectionError, RedisTimeoutError:
             if attempt + 1 == READ_ATTEMPTS:
                 raise
             # Este EXEC sólo lee. Repetirlo no cobra ni repite ningún efecto.
             await asyncio.sleep(0)
-    return WorldSnapshot(
-        map_id, revision, {resource.key: row for resource, row in zip(declared, rows, strict=True)}
-    )
+        else:
+            return WorldSnapshot(
+                map_id,
+                revision,
+                {resource.key: row for resource, row in zip(declared, rows, strict=True)},
+            )
+    message = "Se requiere al menos un intento de lectura del mundo"
+    raise RuntimeError(message)
 
 
 def resources(map_id: int) -> tuple[Resource, ...]:

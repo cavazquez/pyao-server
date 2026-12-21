@@ -550,9 +550,9 @@ docker compose --profile tools up -d      # Redis + Redis Insight
 
 ### Tooling
 - **Ruff**: Linter y formatter (modo estricto, todas las reglas)
-- **mypy**: Type checking estático
+- **ty** verifica los tipos del servidor y las herramientas.
 - **pytest + pytest-xdist**: 2052 tests con ejecución paralela (`-n auto`)
-- **Pre-commit hooks**: Ejecutan `ruff` y `mypy` automáticamente antes de cada commit
+- **Pre-commit hooks**: Ejecutan `ruff` y `ty` automáticamente antes de cada commit
 - **GitHub Actions**: CI/CD con tests paralelos, linting, type checking y cobertura
 
 ### Repositorios: Patrón de Helpers

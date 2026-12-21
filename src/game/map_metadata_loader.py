@@ -415,7 +415,7 @@ class MapMetadataLoader:
                 self._missing_blocked_files.add(blocked_path)
                 return None
 
-            file_cache = {}
+            file_cache = dict[int, list[dict[str, object]]]()
             for tile in raw_blocked:
                 tile_map_id = self._coerce_int(tile.get("m"))
                 if tile_map_id is None:

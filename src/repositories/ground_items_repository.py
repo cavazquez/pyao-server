@@ -147,7 +147,8 @@ class GroundItemsRepository:
             tile = state.tile(x, y)
             if selected is None:
                 selected = str(tile[item_index]["stack_id"]) if 0 <= item_index < len(tile) else ""
-            item = next((row for row in tile if row["stack_id"] == selected), None)
+            stack_id = selected
+            item = next((row for row in tile if row["stack_id"] == stack_id), None)
             if item is None:
                 return {"applied": False}
             tile.remove(item)

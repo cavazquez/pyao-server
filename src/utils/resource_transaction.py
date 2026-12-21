@@ -265,11 +265,11 @@ async def transact(  # ruff: ignore[too-many-statements, too-many-locals] - un s
 
                 item_scope = any(ledger.container(r.key) or r.kind == "ground" for r in resources)
                 enabled = item_scope and await pipe.get(ledger.FORMAT_KEY) == "1"
-                if enabled:
-                    item_now, item_before = await ledger.prepare(pipe, snapshot, resources)
+                prepared = await ledger.prepare(pipe, snapshot, resources) if enabled else None
                 decision = taxed_decision(snapshot, original_resources, tax_day, decide)
                 commit_resources = resources
-                if enabled:
+                if prepared is not None:
+                    item_now, item_before = prepared
                     decision, commit_resources = await ledger.finish(
                         pipe, snapshot, resources, identity, decision, item_now, item_before
                     )
@@ -278,7 +278,7 @@ async def transact(  # ruff: ignore[too-many-statements, too-many-locals] - un s
                 receipt_json = json.dumps(
                     {"version": 2, "request": fingerprint, "result": decision.result}
                 )
-                pipe.multi()  # type: ignore[no-untyped-call]
+                pipe.multi()
                 _enqueue_writes(pipe, commit_by_key, decision.writes)
                 _enqueue_pet_indexes(pipe, commit_by_key, snapshot, decision.writes)
                 pipe.set(receipt_key, receipt_json, ex=receipt_ttl_seconds)
@@ -292,7 +292,7 @@ async def transact(  # ruff: ignore[too-many-statements, too-many-locals] - un s
                 if pipe.explicit_transaction:
                     raise
                 try:
-                    pipe.multi()  # type: ignore[no-untyped-call]
+                    pipe.multi()
                     await pipe.execute()
                 except WatchError:
                     continue

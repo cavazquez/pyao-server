@@ -1,8 +1,7 @@
 """El CLI prepara exactamente el formato de caché que consume el servidor."""
 
-import json
 import os
-import subprocess
+import subprocess  # noqa: S404 - Invoca el módulo local con datos de la prueba.
 import sys
 from pathlib import Path
 
@@ -65,9 +64,15 @@ def test_cli_status_detects_corruption_and_leaves_legacy_files_untouched(tmp_pat
         "--map-binary",
         str(destination),
     ]
-    assert subprocess.run([*command, "status"], capture_output=True, timeout=15).returncode == 1
-    assert subprocess.run([*command, "convert"], capture_output=True, timeout=15).returncode == 0
-    assert subprocess.run([*command, "status"], capture_output=True, timeout=15).returncode == 0
+
+    def run_cli(action: str) -> int:
+        return subprocess.run(  # noqa: S603 - Intérprete actual y acciones fijas de esta prueba.
+            [*command, action], check=False, capture_output=True, timeout=15
+        ).returncode
+
+    assert run_cli("status") == 1
+    assert run_cli("convert") == 0
+    assert run_cli("status") == 0
     assert legacy.read_bytes() == b"previous operator cache"
     (destination / COMPACT_CACHE_NAME).write_bytes(b"truncated")
-    assert subprocess.run([*command, "status"], capture_output=True, timeout=15).returncode == 1
+    assert run_cli("status") == 1

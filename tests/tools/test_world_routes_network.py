@@ -1,5 +1,4 @@
 """La unión exige cobertura completa y procedencia común de los controles TCP."""
-# ruff: noqa: INP001
 
 import hashlib
 import json

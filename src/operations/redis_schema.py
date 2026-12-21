@@ -88,7 +88,7 @@ def release_lock(client: Redis, token: str) -> None:
     for _ in range(3):
         with client.pipeline() as pipe:
             try:
-                pipe.watch(MIGRATION_LOCK_KEY)  # type: ignore[no-untyped-call]
+                pipe.watch(MIGRATION_LOCK_KEY)
                 if pipe.get(MIGRATION_LOCK_KEY) != token:
                     return
                 pipe.multi()
@@ -135,7 +135,7 @@ def apply_ordered_steps(client: Redis, token: str, backup_digest: str) -> list[s
     for _ in range(3):
         with client.pipeline() as pipe:
             try:
-                pipe.watch(SCHEMA_KEY, MIGRATION_LOCK_KEY)  # type: ignore[no-untyped-call]
+                pipe.watch(SCHEMA_KEY, MIGRATION_LOCK_KEY)
                 if pipe.get(MIGRATION_LOCK_KEY) != token:
                     msg = "La migración perdió su reserva; no se modifica el estado"
                     raise SchemaMigrationError(msg)
@@ -150,11 +150,11 @@ def apply_ordered_steps(client: Redis, token: str, backup_digest: str) -> list[s
                 repairs = migration_fields(client, current, day=migration_day)
                 ground = ground_rewrites(client) if current < GROUND_SCHEMA_VERSION else {}
                 if ground:
-                    pipe.watch(*ground)  # type: ignore[no-untyped-call]
+                    pipe.watch(*ground)
                     if ground_rewrites(client) != ground:
                         continue
                 if repairs:
-                    pipe.watch(*repairs)  # type: ignore[no-untyped-call]
+                    pipe.watch(*repairs)
                     revalidated = migration_fields(client, current, day=migration_day)
                     if revalidated.keys() != repairs.keys():
                         continue

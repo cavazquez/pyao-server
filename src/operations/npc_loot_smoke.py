@@ -299,20 +299,22 @@ async def verify(config: RedisConfig, identity: str, before: dict[str, Any]) -> 
         await client.disconnect()
 
 
+def _restart(sandbox: RedisSandbox) -> None:
+    docker("kill", "--signal", "KILL", sandbox.name)
+    docker("start", sandbox.name)
+    with sandbox.client():
+        pass
+
+
 def main() -> None:
     """Crea y elimina exclusivamente su contenedor/volumen y nunca usa Redis del operador."""
     start = time.monotonic()
     with RedisSandbox() as sandbox:
         identity = asyncio.run(prepare(settings(sandbox)))
-        for stage in range(2):
-            docker("kill", "--signal", "KILL", sandbox.name)
-            docker("start", sandbox.name)
-            with sandbox.client():
-                pass
-            if stage == 0:
-                result = asyncio.run(recover(settings(sandbox), identity))
-            else:
-                asyncio.run(verify(settings(sandbox), identity, result))
+        _restart(sandbox)
+        result = asyncio.run(recover(settings(sandbox), identity))
+        _restart(sandbox)
+        asyncio.run(verify(settings(sandbox), identity, result))
     print(
         json.dumps(
             {

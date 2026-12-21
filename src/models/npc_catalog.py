@@ -121,7 +121,7 @@ class NPCCatalog:
         Raises:
             ValueError: Si el intervalo de reaparición es inválido.
         """
-        result = dict(row)
+        result: dict[str, object] = dict(row)
         behavior = row.get("behavior", {})
         if isinstance(behavior, dict) and behavior.get("respawn"):
             minimum = int(behavior.get("respawn_min_seconds", 60))

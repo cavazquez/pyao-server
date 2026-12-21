@@ -3,9 +3,6 @@
 Handles storage and retrieval of clans, memberships, and invitations.
 """
 
-# mypy: disable-error-code="misc,no-any-return"
-# Redis operations return Any types which cause mypy warnings
-
 import json
 import time
 from typing import TYPE_CHECKING, Any

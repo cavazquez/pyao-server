@@ -8,7 +8,7 @@ Este servicio ahora actúa como fachada que coordina los componentes:
 """
 
 import logging
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NotRequired, TypedDict, cast
 
 from src.combat.combat_damage_calculator import DamageCalculator
 from src.combat.combat_reward_calculator import RewardCalculator
@@ -36,6 +36,25 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 config_manager = ConfigManager()
+
+
+class _AttackResult(TypedDict):
+    damage: int
+    critical: bool
+    npc_died: bool
+    dodged: bool
+    experience: NotRequired[int]
+    gold: NotRequired[int]
+
+
+class _DefenseResult(TypedDict):
+    damage: int
+    new_hp: int
+    life_id: int
+    player_died: bool
+    applied: NotRequired[bool]
+    blocked: NotRequired[bool]
+    dodged: NotRequired[bool]
 
 
 class CombatService:
@@ -84,7 +103,7 @@ class CombatService:
         message_sender: MessageSender | None = None,
         *,
         defer_rewards: bool = False,
-    ) -> dict[str, int | bool] | None:
+    ) -> _AttackResult | None:
         """Jugador ataca a un NPC.
 
         Args:
@@ -120,7 +139,7 @@ class CombatService:
             if message_sender:
                 await message_sender.send_user_hit_npc(int(result["damage"]))
                 await publish_progress(self.player_repo, user_id, message_sender)
-            return result
+            return cast("_AttackResult", result)
 
         # Validar que el NPC sea atacable
         if not npc.is_attackable:
@@ -153,7 +172,7 @@ class CombatService:
                 user_id,
             )
 
-            esquiva_resultado: dict[str, int | bool] = {
+            esquiva_resultado: _AttackResult = {
                 "damage": 0,
                 "critical": False,
                 "dodged": True,
@@ -193,7 +212,7 @@ class CombatService:
             npc_died,
         )
 
-        result = {
+        attack: _AttackResult = {
             "damage": damage,
             "critical": is_critical,
             "dodged": False,
@@ -205,8 +224,8 @@ class CombatService:
             experience = self.reward_calculator.calculate_experience(npc.level)
             gold = self.reward_calculator.calculate_gold_drop(npc.level)
 
-            result["experience"] = experience
-            result["gold"] = gold  # Oro para dropear en el suelo (manejado por NPCDeathService)
+            attack["experience"] = experience
+            attack["gold"] = gold  # Oro para dropear en el suelo (manejado por NPCDeathService)
 
             # El flujo de producción usa NPCDeathService para solo/party. El
             # fallback sin ese servicio conserva el otorgamiento directo.
@@ -216,7 +235,7 @@ class CombatService:
             # Nota: El drop de oro lo maneja NPCDeathService.handle_npc_death()
             # cuando attack_handler llama a ese servicio
 
-        return result
+        return attack
 
     async def _get_weapon_damage(self, user_id: int) -> int:
         """Obtiene el daño del arma equipada del jugador.
@@ -284,9 +303,7 @@ class CombatService:
         """
         return self.validator.can_attack(attacker_pos, target_pos)
 
-    async def npc_attack_player(
-        self, npc: NPC, target_user_id: int
-    ) -> dict[str, int | bool] | None:
+    async def npc_attack_player(self, npc: NPC, target_user_id: int) -> _DefenseResult | None:
         """NPC ataca a un jugador.
 
         Args:
@@ -302,7 +319,7 @@ class CombatService:
             raw_damage = self.damage_calculator.calculate_npc_damage(
                 npc_level=npc.level, armor_reduction=0.0
             )
-            return await defend_npc(
+            defense = await defend_npc(
                 self.player_repo.redis.redis,
                 target_user_id,
                 npc.instance_id,
@@ -310,6 +327,7 @@ class CombatService:
                 raw_damage,
                 operation_id(),
             )
+            return cast("_DefenseResult", defense)
 
         # Obtener stats del jugador
         player_stats = await self.player_repo.get_player_stats(target_user_id)

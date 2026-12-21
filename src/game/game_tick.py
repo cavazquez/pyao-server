@@ -11,7 +11,7 @@ import logging
 import os
 import time
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, TypedDict
 
 from src.effects.effect_gold_decay import GoldDecayEffect
 from src.effects.effect_hunger_thirst import HungerThirstEffect
@@ -23,6 +23,19 @@ if TYPE_CHECKING:
     from src.repositories.player_repository import PlayerRepository
 
 logger = logging.getLogger(__name__)
+
+
+class _EffectMetrics(TypedDict):
+    total_time_ms: float
+    count: int
+    max_time_ms: float
+
+
+class _TickMetrics(TypedDict):
+    total_ticks: int
+    total_time_ms: float
+    max_tick_time_ms: float
+    effect_metrics: dict[str, _EffectMetrics]
 
 
 class GameTick:
@@ -50,7 +63,7 @@ class GameTick:
         self._task: asyncio.Task[None] | None = None
         self._running = False
         # Métricas de rendimiento
-        self._metrics: dict[str, Any] = {
+        self._metrics: _TickMetrics = {
             "total_ticks": 0,
             "total_time_ms": 0.0,
             "max_tick_time_ms": 0.0,
@@ -114,16 +127,14 @@ class GameTick:
 
                 # Calcular tiempo del tick completo
                 tick_elapsed_ms = (time.perf_counter() - tick_start_time) * 1000
-                self._metrics["total_ticks"] = cast("int", self._metrics["total_ticks"]) + 1
-                self._metrics["total_time_ms"] = (
-                    cast("float", self._metrics["total_time_ms"]) + tick_elapsed_ms
-                )
+                self._metrics["total_ticks"] += 1
+                self._metrics["total_time_ms"] += tick_elapsed_ms
                 self._metrics["max_tick_time_ms"] = max(
-                    cast("float", self._metrics["max_tick_time_ms"]), tick_elapsed_ms
+                    self._metrics["max_tick_time_ms"], tick_elapsed_ms
                 )
 
                 # Log de métricas cada 50 ticks
-                if cast("int", self._metrics["total_ticks"]) % 50 == 0:
+                if self._metrics["total_ticks"] % 50 == 0:
                     self._log_metrics()
 
                 if metrics_path := os.environ.get("PYAO_METRICS_FILE"):
@@ -190,9 +201,7 @@ class GameTick:
         finally:
             # Actualizar métricas del efecto
             elapsed_ms = (time.perf_counter() - start_time) * 1000
-            effect_metrics_dict = cast(
-                "dict[str, dict[str, float | int]]", self._metrics["effect_metrics"]
-            )
+            effect_metrics_dict = self._metrics["effect_metrics"]
             if effect_name not in effect_metrics_dict:
                 effect_metrics_dict[effect_name] = {
                     "total_time_ms": 0.0,
@@ -200,19 +209,15 @@ class GameTick:
                     "max_time_ms": 0.0,
                 }
             effect_metrics = effect_metrics_dict[effect_name]
-            effect_metrics["total_time_ms"] = (
-                cast("float", effect_metrics["total_time_ms"]) + elapsed_ms
-            )
-            effect_metrics["count"] = cast("int", effect_metrics["count"]) + 1
-            effect_metrics["max_time_ms"] = max(
-                cast("float", effect_metrics["max_time_ms"]), elapsed_ms
-            )
+            effect_metrics["total_time_ms"] += elapsed_ms
+            effect_metrics["count"] += 1
+            effect_metrics["max_time_ms"] = max(effect_metrics["max_time_ms"], elapsed_ms)
 
     def _log_metrics(self) -> None:
         """Registra las métricas de rendimiento."""
-        total_ticks = cast("int", self._metrics["total_ticks"])
-        total_time_ms = cast("float", self._metrics["total_time_ms"])
-        max_tick_time_ms = cast("float", self._metrics["max_tick_time_ms"])
+        total_ticks = self._metrics["total_ticks"]
+        total_time_ms = self._metrics["total_time_ms"]
+        max_tick_time_ms = self._metrics["max_tick_time_ms"]
 
         avg_tick_time_ms = total_time_ms / total_ticks if total_ticks > 0 else 0.0
 
@@ -224,15 +229,13 @@ class GameTick:
         )
 
         # Log de métricas por efecto
-        effect_metrics_dict = cast(
-            "dict[str, dict[str, float | int]]", self._metrics["effect_metrics"]
-        )
+        effect_metrics_dict = self._metrics["effect_metrics"]
         for effect_name, metrics in effect_metrics_dict.items():
-            count = cast("int", metrics["count"])
+            count = metrics["count"]
             if count > 0:
-                total_effect_time_ms = cast("float", metrics["total_time_ms"])
+                total_effect_time_ms = metrics["total_time_ms"]
                 avg_effect_time_ms = total_effect_time_ms / count
-                max_effect_time_ms = cast("float", metrics["max_time_ms"])
+                max_effect_time_ms = metrics["max_time_ms"]
                 logger.info(
                     "  Effect '%s': %d calls, avg=%.2fms, max=%.2fms",
                     effect_name,
@@ -247,22 +250,20 @@ class GameTick:
         Returns:
             Diccionario con métricas de rendimiento.
         """
-        total_ticks = cast("int", self._metrics["total_ticks"])
-        total_time_ms = cast("float", self._metrics["total_time_ms"])
-        max_tick_time_ms = cast("float", self._metrics["max_tick_time_ms"])
+        total_ticks = self._metrics["total_ticks"]
+        total_time_ms = self._metrics["total_time_ms"]
+        max_tick_time_ms = self._metrics["max_tick_time_ms"]
 
         avg_tick_time_ms = total_time_ms / total_ticks if total_ticks > 0 else 0.0
 
         effect_metrics_summary: dict[str, dict[str, float | int]] = {}
-        effect_metrics_dict = cast(
-            "dict[str, dict[str, float | int]]", self._metrics["effect_metrics"]
-        )
+        effect_metrics_dict = self._metrics["effect_metrics"]
         for effect_name, metrics in effect_metrics_dict.items():
-            count = cast("int", metrics["count"])
+            count = metrics["count"]
             if count > 0:
-                total_effect_time_ms = cast("float", metrics["total_time_ms"])
+                total_effect_time_ms = metrics["total_time_ms"]
                 avg_effect_time_ms = total_effect_time_ms / count
-                max_effect_time_ms = cast("float", metrics["max_time_ms"])
+                max_effect_time_ms = metrics["max_time_ms"]
                 effect_metrics_summary[effect_name] = {
                     "count": count,
                     "avg_time_ms": avg_effect_time_ms,

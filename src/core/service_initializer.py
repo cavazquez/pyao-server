@@ -4,7 +4,6 @@ import logging
 from typing import TYPE_CHECKING, Any
 
 from src.economy.merchant_rules import merchant_rules
-from src.messaging.message_sender import MessageSender
 from src.models.item_catalog import ItemCatalog
 from src.models.items_catalog import ITEMS_CATALOG
 from src.models.npc_catalog import NPCCatalog
@@ -111,16 +110,13 @@ class ServiceInitializer:
         logger.info("✓ Sistema de loot tables inicializado")
 
         # Servicio de parties (necesario para NPCDeathService)
-        # Nota: El MessageSender real se inyectará por conexión en las tasks
-        message_sender_for_service = MessageSender(None)  # type: ignore[arg-type]
-
+        # No hay una conexión global. Cada envío usa la sesión vigente de MapManager.
         party_service = PartyService(
             self.repositories["party_repo"],
             self.repositories["player_repo"],
-            message_sender_for_service,
-            broadcast_service,  # type: ignore[arg-type]
-            self.map_manager,
-            self.repositories["account_repo"],
+            broadcast_service=broadcast_service,
+            map_manager=self.map_manager,
+            account_repo=self.repositories["account_repo"],
         )
         await party_service.party_repo.initialize()  # Inicializar repositorio de parties
         logger.info("✓ Servicio de parties inicializado")
@@ -129,9 +125,8 @@ class ServiceInitializer:
         clan_service = ClanService(
             self.repositories["clan_repo"],
             self.repositories["player_repo"],
-            message_sender_for_service,
-            broadcast_service,  # type: ignore[arg-type]
-            self.map_manager,
+            broadcast_service=broadcast_service,
+            map_manager=self.map_manager,
         )
         await clan_service.clan_repo.initialize()  # Inicializar repositorio de clanes
         logger.info("✓ Servicio de clanes inicializado")

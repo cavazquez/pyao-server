@@ -53,7 +53,10 @@ class TaskLogin(Task):
         if not result.success or result.data is None:
             logger.warning("Formato de login inválido")
             return None
-        return (result.data["username"], result.data["password"])
+        username, password = result.data["username"], result.data["password"]
+        if not isinstance(username, str) or not isinstance(password, str):
+            return None
+        return username, password
 
     async def execute(self) -> None:
         """Ejecuta el login del usuario (solo parsing y delegación).

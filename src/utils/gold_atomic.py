@@ -147,7 +147,7 @@ async def change_gold(
                         **cast("dict[str, str]", writes.get(key, {})),
                         "gold": str(result.balance),
                     }
-                pipe.multi()  # type: ignore[no-untyped-call]
+                pipe.multi()
                 _enqueue_writes(
                     pipe,
                     {resource.key: resource for resource in resources},

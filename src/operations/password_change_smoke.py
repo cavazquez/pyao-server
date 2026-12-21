@@ -52,7 +52,7 @@ def replies(frames: list[bytes]) -> list[tuple[str, str, int]]:
     Returns:
         ID original, próximo ID y estado.
     """
-    result = []
+    result: list[tuple[str, str, int]] = []
     for frame in frames:
         if frame[0] != RESULT_ID:
             continue
