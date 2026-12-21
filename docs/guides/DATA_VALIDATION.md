@@ -39,7 +39,7 @@ El servidor no necesita gráficos ni sonidos para esta validación. Sin cliente 
 uv run --locked python -m src.validation.dataset --client-dir ../ArgentumOnlineGodot
 ```
 
-Con esa opción, un índice gráfico malformado, un `GrhIndex` inexistente o un mapa binario/escena faltante bloquean. Un sonido de hechizo ausente advierte: `AudioManager.PlayAudio` informa su ausencia y retorna sin reproducirlo. `GrhIndex=0` advierte y conserva el comportamiento de objetos invisibles: `MapContainer.AddObject` sólo dibuja cuando el índice es positivo. Ningún fallback permite omitir referencias de gameplay rotas. La importación/exportación real del cliente sigue siendo una comprobación adicional; esta herramienta no genera adyacencias ni reemplaza el issue #24 del cliente.
+Con esa opción, un índice gráfico malformado, un `GrhIndex` inexistente o un mapa binario/escena faltante bloquean. Un sonido de hechizo ausente advierte: `AudioManager.PlayAudio` informa su ausencia y retorna sin reproducirlo. `GrhIndex=0` advierte y conserva el comportamiento de objetos invisibles: `MapContainer.AddObject` sólo dibuja cuando el índice es positivo. Los marcadores no recogibles de tipo teleport pueden declarar `invisible_marker = true` con `GrhIndex = 0`; cualquier otra combinación es inválida. El objeto 1043 usa esta declaración. Los monumentos 987 y 989 usan los índices 18995 y 19714 de sus estatuas existentes, con posiciones (49,51) y (35,23) en el mapa 282. No se cambian sus imágenes conmemorativas `VGrande`. Las referencias de juego inválidas siguen bloqueando. La importación/exportación real del cliente sigue siendo una comprobación adicional; esta herramienta no genera adyacencias ni reemplaza el issue #24 del cliente.
 
 ## Saneamiento inicial de #143
 

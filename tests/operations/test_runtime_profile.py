@@ -27,3 +27,20 @@ async def test_profile_is_bounded_and_never_retains_command_arguments() -> None:
     assert "PRIVATE_CANARY" not in encoded
     assert "password-canary" not in encoded
     assert "account-canary" not in encoded
+
+
+@pytest.mark.asyncio
+async def test_profile_retains_fast_failures_without_their_messages() -> None:
+    """Una excepción corta también debe poder distinguir el pool de la lectura."""
+    profile = RuntimeProfile(threshold_ms=60000)
+
+    async def failed_read() -> None:
+        message = "private-canary"
+        raise TimeoutError(message)
+
+    with pytest.raises(TimeoutError):
+        await profile.wrap(failed_read, "redis-read-response")()
+    report = profile.report()
+    assert report["errors"] == {"redis-read-response:TimeoutError": 1}
+    assert report["events"][0]["error"] == "TimeoutError"
+    assert "private-canary" not in json.dumps(report)

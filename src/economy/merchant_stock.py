@@ -201,6 +201,15 @@ async def restock_merchant(redis: Redis, npc_id: int, *, now: int | None = None)
     key, meta = RedisKeys.merchant_inventory(npc_id), catalog_key(npc_id)
     index = f"merchant:{npc_id}:items"
 
+    # La política se consulta primero. Una lectura sin período pendiente no
+    # necesita observar las miles de identidades del inventario comercial.
+    policy = cast("dict[str, str]", await redis.hgetall(meta))
+    if not policy:
+        return 0
+    _, interval, last = _read_policy(policy)
+    if now - last < interval:
+        return 0
+
     def decide(snapshot: Snapshot) -> Decision:
         policy = cast("dict[str, str]", snapshot[meta])
         if not policy:

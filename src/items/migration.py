@@ -20,12 +20,39 @@ if TYPE_CHECKING:
 
 PATTERNS = ("player:*:inventory", "bank:*:vault", "merchant:*:inventory", "clan:depot:*")
 INSTANCE_BATCH = 1000
+SCAN_BATCH = 2048
 BOOTSTRAP_SOCKET_TIMEOUT = 60.0
 CREATE_INSTANCES = f"""
 for _,key in ipairs(KEYS) do
     redis.call('HSET', key, 'id', string.sub(key, {len(ledger.PREFIX) + 1}), unpack(ARGV))
 end
 return #KEYS
+"""
+
+
+# El EXEC contiene una sola operación que comprueba todas las identidades ANTES
+# de escribir. WATCH sobre miles de claves nuevas tiene un coste cuadrático
+# en Redis. Seguimos observando el contenedor y la copia original.
+CREATE_MERCHANT = f"""
+local original = ARGV[1]
+local inventory = cjson.decode(ARGV[2])
+local groups = cjson.decode(ARGV[3])
+for i=3,#KEYS do
+    if redis.call('EXISTS', KEYS[i]) ~= 0 then return 0 end
+end
+local i = 3
+for _,group in ipairs(groups) do
+    for _=1,group[1] do
+        local key = KEYS[i]
+        redis.call('HSET', key, 'id', string.sub(key, {len(ledger.PREFIX) + 1}), unpack(group[2]))
+        i = i + 1
+    end
+end
+for field,value in pairs(inventory) do
+    redis.call('HSET', KEYS[1], field, value)
+end
+redis.call('SET', KEYS[2], original)
+return 1
 """
 
 
@@ -56,6 +83,69 @@ def _enqueue_migration(
         for offset in range(0, len(keys), INSTANCE_BATCH):
             batch = keys[offset : offset + INSTANCE_BATCH]
             pipe.eval(CREATE_INSTANCES, len(batch), *batch, *fields)
+
+
+async def _migrate_new_merchant(
+    pipe: Pipeline,
+    resource: Resource,
+    backup: str,
+    snapshot: Snapshot,
+    original: dict[str, str],
+    epoch: int,
+) -> None:
+    """Agrupa campos repetidos y protege las identidades nuevas en el mismo EXEC.
+
+    Raises:
+        ValueError: Si ya existe una identidad del lote.
+    """
+    resources = (resource,)
+    identity = f"migration-v1:{resource.key}"
+    writes = {resource.key: original}
+    ledger.normalize_creations(snapshot, resources, identity, writes)
+    inventory = writes[resource.key]
+    groups: dict[tuple[int, str], list[str]] = defaultdict(list)
+    for iid, item_location in ledger.references({resource.key: inventory}, resources).items():
+        groups[item_location].append(ledger.PREFIX + iid)
+    keys = []
+    fields = []
+    for (item_id, location), instances in groups.items():
+        keys.extend(instances)
+        state = ledger.new_state("", item_id, location, epoch)
+        state.pop("id")
+        fields.append([len(instances), [value for pair in state.items() for value in pair]])
+    pipe.multi()
+    pipe.eval(
+        CREATE_MERCHANT,
+        len(keys) + 2,
+        resource.key,
+        backup,
+        *keys,
+        json.dumps(original, sort_keys=True),
+        json.dumps(inventory, separators=(",", ":")),
+        json.dumps(fields, separators=(",", ":")),
+    )
+    if await pipe.execute() != [1]:
+        msg = "Identidad individual ya utilizada"
+        raise ValueError(msg)
+
+
+async def _migration_resources(redis: Redis) -> list[Resource]:
+    """Descubre contenedores antes de crear sus cientos de miles de ejemplares.
+
+    Returns:
+        Claves únicas del alcance original; las identidades nuevas no se recorren.
+    """
+    keys = set()
+    for pattern in (*PATTERNS, "ground_items:*"):
+        async for raw in redis.scan_iter(match=pattern, count=SCAN_BATCH):
+            keys.add(raw.decode() if isinstance(raw, bytes) else raw)
+    resources = []
+    for key in sorted(keys):
+        if key.startswith("ground_items:"):
+            resources.append(Resource(key, "ground"))
+        elif ledger.container(key) and await redis.type(key) == "hash":
+            resources.append(Resource(key, "hash"))
+    return resources
 
 
 async def migrate(redis: Redis) -> int:
@@ -100,21 +190,11 @@ async def _migrate(redis: Redis) -> int:
         raise RuntimeError(message)
     await redis.set("items:migration:epoch", str(int(time.time())), nx=True)
     epoch = int(cast("str", await redis.get("items:migration:epoch")))
-    count = 0
-    for pattern in PATTERNS:
-        async for raw_key in redis.scan_iter(match=pattern, count=128):
-            key = raw_key.decode() if isinstance(raw_key, bytes) else raw_key
-            if not ledger.container(key) or await redis.type(key) != "hash":
-                continue
-            await _container(redis, Resource(key, "hash"), epoch)
-            count += 1
-    # El formato del suelo ya fue migrado a hashes por ensure_schema_ready.
-    async for raw_key in redis.scan_iter(match="ground_items:*", count=128):
-        key = raw_key.decode() if isinstance(raw_key, bytes) else raw_key
-        await _container(redis, Resource(key, "ground"), epoch)
-        count += 1
+    resources = await _migration_resources(redis)
+    for resource in resources:
+        await _container(redis, resource, epoch)
     await redis.set(ledger.FORMAT_KEY, "1")
-    return count
+    return len(resources)
 
 
 async def _container(redis: Redis, resource: Resource, epoch: int) -> None:
@@ -130,6 +210,9 @@ async def _container(redis: Redis, resource: Resource, epoch: int) -> None:
                     # Un commit previo incluyó el backup y el contenedor juntos.
                     return
                 _, refs = await ledger.prepare(pipe, snapshot, (resource,))
+                if resource.key.startswith("merchant:") and not refs and isinstance(original, dict):
+                    await _migrate_new_merchant(pipe, resource, backup, snapshot, original, epoch)
+                    return
                 decision, resources = await ledger.finish(
                     pipe,
                     snapshot,

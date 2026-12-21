@@ -115,11 +115,13 @@ Agarrable = 1
 Radio = 6
 
 [[item]]
+# Marcador fijo sin aspecto ni artículo de inventario.
 id = 1043
 Name = "No ves nada interesante."
 GrhIndex = 0
 ObjType = 19
 Agarrable = 1
+invisible_marker = true
 
 [[item]]
 id = 1056

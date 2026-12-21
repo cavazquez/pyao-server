@@ -141,3 +141,17 @@ async def test_invalid_merchant_does_not_starve_other_restocks(redis_client):
     await EconomyMaintenance(redis)._sweep("merchant:*:catalog", restock_merchant)
     assert await redis.hget(RedisKeys.merchant_inventory(7), "slot_1") == "15:1"
     assert await redis.hget(RedisKeys.merchant_inventory(8), "slot_1") == "15:1000"
+
+
+@pytest.mark.asyncio
+async def test_restock_before_deadline_never_reads_large_inventory(redis_client, monkeypatch):
+    """La observación barata de una política vigente evita una transacción de stock."""
+    redis = redis_client.redis
+    await seed_merchant(redis, 7, (StockEntry(2, 5000, 100),), now=100)
+
+    async def forbidden(*_args: object, **_kwargs: object) -> None:
+        pytest.fail("Se abrió una transacción de inventario antes de su reposición")
+
+    monkeypatch.setattr("src.economy.merchant_stock.transact", forbidden)
+    assert await restock_merchant(redis, 7, now=3699) == 0
+    assert await restock_merchant(redis, 999, now=3700) == 0

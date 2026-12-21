@@ -1,10 +1,12 @@
 """Value Object para representar un slot de inventario."""
 
+import re
 from dataclasses import dataclass
 
 INDIVIDUAL_PARTS = 3
 MAX_SLOT_QUANTITY = 32767
 IDENTITY_LENGTH = 32
+_IDENTITY = re.compile(rf"[0-9a-f]{{{IDENTITY_LENGTH}}}")
 
 
 @dataclass(frozen=True)
@@ -49,10 +51,7 @@ class InventorySlot:
                     or int(parts[1]) < 1
                     or len(identities) > MAX_SLOT_QUANTITY
                     or len(set(identities)) != len(identities)
-                    or any(
-                        len(i) != IDENTITY_LENGTH or any(c not in "0123456789abcdef" for c in i)
-                        for i in identities
-                    )
+                    or any(_IDENTITY.fullmatch(i) is None for i in identities)
                 ):
                     return None
                 return cls(int(parts[1]), len(identities), identities)

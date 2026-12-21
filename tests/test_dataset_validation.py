@@ -181,6 +181,28 @@ def test_optional_invisible_object_and_disabled_spell(dataset):
     assert any(f.field.endswith("GrhIndex") and f.severity == "warning" for f in report.findings)
 
 
+def test_explicit_invisible_marker_requires_fixed_teleport(dataset):
+    """Sólo marcadores no recogibles pueden omitir el gráfico explícitamente."""
+    data, maps = dataset
+    path = data / "items/test.toml"
+    original = path.read_text()
+    marker = original.replace("ObjType=1", "ObjType=19").replace("GrhIndex=1", "GrhIndex=0")
+    marker += "Agarrable=1\ninvisible_marker=true\n"
+    path.write_text(marker)
+    report = DatasetValidator(data, maps).validate()
+    assert not [f for f in report.findings if f.field.endswith(("GrhIndex", "invisible_marker"))]
+    for conflict in (
+        marker.replace("Agarrable=1", "Agarrable=0"),
+        marker.replace("ObjType=19", "ObjType=1"),
+        marker.replace("GrhIndex=0", "GrhIndex=1"),
+    ):
+        path.write_text(conflict)
+        assert any(
+            f.field.endswith("invisible_marker") and f.severity == "error"
+            for f in DatasetValidator(data, maps).validate().findings
+        )
+
+
 def test_cli_exit_status_and_json(dataset, capsys):
     """La CI recibe un código distinto de cero ante datos inválidos."""
     data, maps = dataset
@@ -209,6 +231,15 @@ def test_versioned_dataset(tmp_path: Path):
     assert report.errors == 0, report.to_dict()
     assert report.counts["maps"] == 290
     assert report.counts["items"] == 1078
+    assert report.to_dict()["warnings"] == 0, report.to_dict()
+    objects = maps / "objects_251-290.json"
+    expected = {(49, 51, 18995), (35, 23, 19714)}
+    for line in objects.open(encoding="utf-8"):
+        row = json.loads(line)
+        if row.get("m") == 282 and row.get("t") == "sign":
+            expected.discard((row["x"], row["y"], row["g"]))
+    assert not expected
+    assert not (maps / ".map_sync_metadata.json").exists()
 
 
 def test_bad_dimensions_produce_diagnostics_instead_of_crashing(dataset):

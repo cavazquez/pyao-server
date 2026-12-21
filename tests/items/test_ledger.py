@@ -2,6 +2,7 @@
 
 import json
 import time
+from hashlib import sha256
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -285,3 +286,35 @@ async def test_migration_refuses_active_players_without_touching_their_items(red
         await migrate(redis)
     assert await redis.hget(RedisKeys.player_inventory(1), "slot_1") == "2:2"
     assert not await redis.exists("items:format_version")
+
+
+@pytest.mark.asyncio
+async def test_merchant_migration_collision_preserves_all_original_units(redis_client):
+    """El script comprueba todo el lote antes de crear objetos o confirmar el backup."""
+    redis = redis_client.redis
+    stock = RedisKeys.merchant_inventory(7)
+    original = {"slot_1": "2:3", "slot_2": "15:4"}
+    await redis.hset(stock, mapping=original)
+    identities = [
+        sha256(f"migration-v1:{stock}|{stock}|slot_1|{i}".encode()).hexdigest()[:32]
+        for i in range(3)
+    ]
+    conflict = PREFIX + identities[-1]
+    await redis.hset(conflict, mapping={"id": identities[-1], "location": "otro"})
+    with pytest.raises(ValueError, match="Identidad individual ya utilizada"):
+        await migrate(redis)
+    assert await redis.hgetall(stock) == original
+    assert await redis.hget(conflict, "location") == "otro"
+    assert not await redis.exists(*(PREFIX + iid for iid in identities[:-1]))
+    assert not await redis.exists("items:migration:backup:" + stock, "items:format_version")
+    epoch = await redis.get("items:migration:epoch")
+
+    await redis.delete(conflict)
+    await migrate(redis)
+    slot = require_slot(await redis.hget(stock, "slot_1"))
+    assert slot.instance_ids == tuple(identities)
+    for iid in slot.instance_ids:
+        assert await redis.hget(PREFIX + iid, "created_at") == epoch
+        assert await redis.hget(PREFIX + iid, "location") == stock + "|slot_1"
+    assert json.loads(await redis.get("items:migration:backup:" + stock)) == original
+    assert await migrate(redis) == 0
