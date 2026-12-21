@@ -25,6 +25,12 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
+def _write_metrics(target: Path, content: str) -> None:
+    temporary = target.with_suffix(".pending")
+    temporary.write_text(content)
+    temporary.replace(target)
+
+
 class _EffectMetrics(TypedDict):
     total_time_ms: float
     count: int
@@ -138,10 +144,7 @@ class GameTick:
                     self._log_metrics()
 
                 if metrics_path := os.environ.get("PYAO_METRICS_FILE"):
-                    target = Path(metrics_path)
-                    temporary = target.with_suffix(".pending")
-                    temporary.write_text(json.dumps(self._metrics))
-                    temporary.replace(target)
+                    await self._persist_metrics(Path(metrics_path))
                 # Esperar hasta el próximo tick
                 await asyncio.sleep(self.tick_interval)
 
@@ -151,6 +154,18 @@ class GameTick:
             except Exception:
                 logger.exception("Error en el loop de tick del juego")
                 await asyncio.sleep(self.tick_interval)
+
+    async def _persist_metrics(self, target: Path) -> None:
+        # La E/S del diagnóstico no debe bloquear las sesiones de red. Una vez
+        # iniciada, esperar su finalización también al detener el tick.
+        writer = asyncio.create_task(
+            asyncio.to_thread(_write_metrics, target, json.dumps(self._metrics))
+        )
+        try:
+            await asyncio.shield(writer)
+        except asyncio.CancelledError:
+            await asyncio.gather(writer, return_exceptions=True)
+            raise
 
     async def _apply_effect_safe(
         self,

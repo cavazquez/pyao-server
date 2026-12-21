@@ -182,11 +182,39 @@ async def test_meditation_uses_persistent_deadline_and_trains_valid_attempt(
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("meditating", ["0", "1"])
+async def test_meditation_skips_transactions_until_due(mechanics_world, meditating):
+    """Sin recuperación pendiente sólo se lee un hash, incluso con muchos ticks."""
+    world = mechanics_world
+    key = RedisKeys.player_user_stats(1)
+    await world.redis.hset(key, mapping={"meditating": meditating, "meditation_due": "20"})
+    before = await world.redis.hgetall(key)
+    with patch("src.services.meditation.transact", new_callable=AsyncMock) as transact:
+        for tick in (11, 12, 13):
+            assert await meditate_tick(world.player, 1, 3, now=tick) == {"applied": False}
+    transact.assert_not_awaited()
+    assert await world.redis.hgetall(key) == before
+
+
+@pytest.mark.asyncio
+async def test_dead_player_stops_meditation_even_if_attempt_is_not_due(mechanics_world):
+    """El atajo nunca omite la finalización de la animación de un muerto."""
+    world = mechanics_world
+    key = RedisKeys.player_user_stats(1)
+    await world.redis.hset(key, mapping={"meditating": "1", "meditation_due": "20", "min_hp": "0"})
+    result = await meditate_tick(world.player, 1, 3, now=11)
+    assert result["stopped"] is True
+    assert result["full"] is False
+    assert await world.redis.hget(key, "meditating") == "0"
+
+
+@pytest.mark.asyncio
 async def test_full_mana_stops_meditation_without_training(mechanics_world):
     """Tener maná completo no permite farmear Meditar."""
     world = mechanics_world
     await world.redis.hset(
-        RedisKeys.player_user_stats(1), mapping={"meditating": "1", "min_mana": "100"}
+        RedisKeys.player_user_stats(1),
+        mapping={"meditating": "1", "min_mana": "100", "meditation_due": "20"},
     )
     result = await meditate_tick(world.player, 1, 3, now=11)
     assert result["stopped"] is True

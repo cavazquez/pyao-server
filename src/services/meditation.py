@@ -27,8 +27,21 @@ async def meditate_tick(
         Estado, maná confirmado y si debe finalizar el efecto visual.
     """
     timestamp = time.time() if now is None else now
-    sample = random.random()
     key = RedisKeys.player_user_stats(user_id)
+    meditating, mana, maximum, hp, due = await player.redis.hmget(
+        key, ["meditating", "min_mana", "max_mana", "min_hp", "meditation_due"]
+    )
+    if meditating != "1":
+        return {"applied": False}
+    # Los jugadores inactivos y los intentos aún no vencidos no necesitan WATCH,
+    # recibos ni escrituras. La decisión confirma nuevamente todas las condiciones.
+    if (
+        int(mana if mana is not None else 0) < int(maximum if maximum is not None else 0)
+        and int(hp if hp is not None else 0) > 0
+        and float(due if due is not None else 0) > timestamp
+    ):
+        return {"applied": False}
+    sample = random.random()
 
     def decide(snapshot: Snapshot) -> Decision:
         stats = cast("dict[str, str]", snapshot[key])

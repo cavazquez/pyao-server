@@ -57,7 +57,7 @@ class RuntimeProfile:
         self.event_count = 0
         self.started_monotonic = time.monotonic()
 
-    def record(self, stage, started, elapsed_ms=None, *, error=None):
+    def record(self, stage, started, elapsed_ms=None, *, error=None, process_cpu_ms=None):
         elapsed = (time.monotonic() - started) * 1000 if elapsed_ms is None else elapsed_ms
         self.counts[stage] += 1
         self.samples.setdefault(stage, deque(maxlen=4096)).append(elapsed)
@@ -73,6 +73,7 @@ class RuntimeProfile:
                     "started_monotonic": started,
                     "elapsed_ms": elapsed,
                     "error": error,
+                    **({"process_cpu_ms": process_cpu_ms} if process_cpu_ms is not None else {}),
                 }
             )
 
@@ -167,6 +168,23 @@ def install(profile):
     from src.services.combat import physical_plan
     from src.utils import resource_transaction
     from src.services import inventory_notifications, player_progression
+    from src.game.game_tick import GameTick
+
+    GameTick._persist_metrics = profile.wrap(GameTick._persist_metrics, "tick-metrics-file")
+    apply_effect = GameTick._apply_effect_safe_with_metrics
+
+    @wraps(apply_effect)
+    async def traced_effect(self, effect, *args):
+        label = "effect:" + effect.get_name()
+        token = _packet.set(label)
+        started = time.monotonic()
+        try:
+            return await apply_effect(self, effect, *args)
+        finally:
+            profile.record(label, started)
+            _packet.reset(token)
+
+    GameTick._apply_effect_safe_with_metrics = traced_effect
 
     claim = ActionCadence.claim
 
@@ -226,8 +244,12 @@ def install(profile):
     async def monitor():
         while True:
             started = time.monotonic()
+            cpu_started = time.process_time()
             await asyncio.sleep(0.02)
-            profile.record("event-loop-lag", started + 0.02)
+            profile.record(
+                "event-loop-lag", started + 0.02,
+                process_cpu_ms=(time.process_time() - cpu_started) * 1000,
+            )
 
     async def instrumented(coroutine):
         observer = asyncio.create_task(monitor(), name="runtime-profile-loop-lag")
