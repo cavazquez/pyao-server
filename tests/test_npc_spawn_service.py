@@ -1,6 +1,36 @@
 """Tests para NPCSpawnService."""
 
+from pathlib import Path
+
+import pytest
+
 from src.services.game.npc_spawn_service import NPCSpawnService
+
+
+@pytest.fixture(autouse=True)
+def isolated_spawn(monkeypatch: pytest.MonkeyPatch):
+    """Cada escenario dispone de su propia configuración y NPC activos."""
+    monkeypatch.setattr(NPCSpawnService, "_instance", None)
+    monkeypatch.setattr(NPCSpawnService, "_initialized", False)
+
+
+def test_spawn_uses_configured_world_outside_checkout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """La configuración de mundo efectiva prevalece sobre ejemplos y el directorio de trabajo."""
+    world = tmp_path / "dataset" / "world"
+    world.mkdir(parents=True)
+    (world / "map_npcs.toml").write_text('[map_npcs.70]\nname = "Prueba"\n', encoding="utf-8")
+    (world.parent / "map_npcs.toml").write_text("[map_npcs.80]\n", encoding="utf-8")
+    monkeypatch.setenv("PYAO_DATA_DIR", str(world.parent))
+    monkeypatch.chdir(tmp_path)
+    assert NPCSpawnService.get_instance().map_npcs == {70: {"name": "Prueba"}}
+
+
+def test_spawn_accepts_direct_world_directory(tmp_path: Path) -> None:
+    """Los directorios personalizados pueden contener el archivo directamente."""
+    (tmp_path / "map_npcs.toml").write_text("[map_npcs.20]\n", encoding="utf-8")
+    assert NPCSpawnService(tmp_path).map_npcs == {20: {}}
 
 
 class TestNPCSpawnService:
@@ -15,18 +45,18 @@ class TestNPCSpawnService:
         assert self.service is not None
         assert hasattr(self.service, "map_npcs")
         assert hasattr(self.service, "spawned_npcs")
-        assert len(self.service.map_npcs) >= 1  # Debe tener defaults
+        assert len(self.service.map_npcs) >= 1
 
     def test_load_map_npcs(self) -> None:
         """Test carga de NPCs por mapa."""
-        # El servicio debe tener configuración por defecto
+        # Catálogo de mundo incluido con el servidor
         assert 1 in self.service.map_npcs  # Ullathorpe
         assert 34 in self.service.map_npcs  # Nix
 
         # Verificar estructura de configuración
         ulla_config = self.service.map_npcs[1]
         assert "spawn_points" in ulla_config
-        assert len(ulla_config["spawn_points"]) >= 2
+        assert any(point["npc_id"] == 950 for point in ulla_config["spawn_points"])
 
     def test_spawn_npcs_for_player(self) -> None:
         """Test spawning de NPCs para jugador."""

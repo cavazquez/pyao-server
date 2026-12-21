@@ -10,6 +10,8 @@ from pathlib import Path
 from tomllib import load as tomllib_load
 from typing import Any, ClassVar
 
+from src.runtime_paths import data_dir as default_data_dir
+
 from .npc_service import get_npc_service
 
 logger = logging.getLogger(__name__)
@@ -39,7 +41,7 @@ class NPCSpawnService:
         return cls._instance
 
     @classmethod
-    def get_instance(cls, data_dir: Path | str = "data") -> NPCSpawnService:
+    def get_instance(cls, data_dir: Path | str | None = None) -> NPCSpawnService:
         """Obtiene la instancia singleton del servicio de spawn.
 
         Returns:
@@ -55,7 +57,7 @@ class NPCSpawnService:
         cls._instance = None
         cls._initialized = False
 
-    def __init__(self, data_dir: Path | str = "data") -> None:
+    def __init__(self, data_dir: Path | str | None = None) -> None:
         """Inicializa el servicio de spawning.
 
         Args:
@@ -64,7 +66,7 @@ class NPCSpawnService:
         if getattr(self, "_initialized", False):
             return
 
-        self.data_dir = Path(data_dir)
+        self.data_dir = default_data_dir() if data_dir is None else Path(data_dir)
         self.map_npcs: dict[int, dict[str, Any]] = {}
         self.spawned_npcs: dict[str, dict[str, Any]] = {}  # npc_id -> npc_data
         self.npc_positions: dict[str, dict[str, int]] = {}  # npc_id -> {map, x, y}
@@ -79,7 +81,10 @@ class NPCSpawnService:
     def _load_map_npcs(self) -> None:
         """Carga las configuraciones de NPCs por mapa."""
         try:
-            map_npcs_file = self.data_dir / "map_npcs.toml"
+            map_npcs_file = self.data_dir / "world" / "map_npcs.toml"
+            if not map_npcs_file.is_file():
+                # initialize_npc_spawn_service también admite la carpeta world directamente.
+                map_npcs_file = self.data_dir / "map_npcs.toml"
             if map_npcs_file.exists():
                 with map_npcs_file.open("rb") as f:
                     data = tomllib_load(f)
