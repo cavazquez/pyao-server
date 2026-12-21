@@ -18,22 +18,22 @@ desktop = ["pystray==0.19.5; sys_platform != 'linux'"]
 
 [dependency-groups]
 dev = [
-    "ruff==0.17.1",
-    "pytest==9.1.1",
+    "ruff==0.17.6",
+    "pytest==9.2.0",
     "pytest-xdist==3.8.0",
-    "pytest-asyncio==1.4.0",
+    "pytest-asyncio==1.5.0",
     "pytest-cov==7.1.0",
-    "mypy==2.4.0",
-    "fakeredis==2.40.0",
+    "mypy==2.4.1",
+    "fakeredis==2.41.0",
     "pre-commit>=4.6.0",
 ]
 build = [
-    "hatchling==1.32.4",
-    "packaging==26.3",
+    "hatchling==1.33.0",
+    "packaging==26.4",
 ]
 
 [build-system]
-requires = ["hatchling==1.32.4"]
+requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
