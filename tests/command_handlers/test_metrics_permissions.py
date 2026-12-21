@@ -19,8 +19,9 @@ if TYPE_CHECKING:
 async def test_details_require_current_admin_before_collection_and_emission(change):
     """No alcanza ocultar el comando o autorizarlo una sola vez."""
     session: SessionState = {"user_id": 1}
+    # La instancia evita que mock evalúe los tipos del constructor en Python 3.14.0.
     sender = MagicMock(
-        spec=MessageSender,
+        spec=MessageSender(MagicMock()),
         connection=MagicMock(is_authenticated=True),
         send_console_msg=AsyncMock(),
         send_multiline_console_msg=AsyncMock(),
@@ -56,7 +57,7 @@ async def test_slow_authorization_does_not_collect_or_outlive_budget(monkeypatch
 
     monkeypatch.setattr("src.command_handlers.talk_metrics_handler.METRICS_BUDGET_SECONDS", 0.001)
     sender = MagicMock(
-        spec=MessageSender,
+        spec=MessageSender(MagicMock()),
         connection=MagicMock(is_authenticated=True),
         send_console_msg=AsyncMock(),
     )

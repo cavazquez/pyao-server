@@ -34,7 +34,7 @@ async def test_snapshot_orders_concurrent_load_or_commit_after_visible_objects(u
     snapshot = asyncio.create_task(index.send_snapshot(1, send_object))
     await started.wait()
     if update == "load":
-        repository = MagicMock(spec=GroundItemsRepository)
+        repository = MagicMock(spec=GroundItemsRepository(MagicMock()))
         repository.load_ground_items.return_value = {(3, 3): [{"grh_index": 102}]}
         index.ground_items_repo = repository
         changed = asyncio.create_task(index.load_ground_items(1))
@@ -88,7 +88,7 @@ async def test_memory_api_respects_capacity_and_rejects_persistent_snapshots() -
     index.add_ground_item(1, 1, 1, make_item(3))
     assert index.get_ground_items(1, 1, 1) == [make_item(1), make_item(2)]
     persistent = GroundItemIndex(
-        max_items_per_tile=2, ground_items_repo=MagicMock(spec=GroundItemsRepository)
+        max_items_per_tile=2, ground_items_repo=MagicMock(spec=GroundItemsRepository(MagicMock()))
     )
     with pytest.raises(RuntimeError, match="commit"):
         persistent.add_ground_item(1, 1, 1, make_item(1))
@@ -115,7 +115,7 @@ async def test_remove_and_clear() -> None:
 @pytest.mark.asyncio
 async def test_load_ground_items() -> None:
     """Carga items desde repo simulado."""
-    repo = MagicMock(spec=GroundItemsRepository)
+    repo = MagicMock(spec=GroundItemsRepository(MagicMock()))
     repo.load_ground_items.return_value = {
         (1, 1): [make_item(1)],
         (2, 2): [make_item(2), make_item(3)],
