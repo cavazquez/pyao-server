@@ -1,11 +1,21 @@
 # Herramientas de enlaces de CI
 
-`npm ci --ignore-scripts` instala exclusivamente el lockfile. `npm audit` rechaza
-vulnerabilidades altas y críticas; Dependabot revisa este manifiesto el 1 de diciembre de cada año.
+La verificación usa Node 24. `npm ci --ignore-scripts` instala las versiones
+fijadas en el archivo de bloqueo. `npm audit --audit-level=moderate` bloquea
+alertas moderadas, altas y críticas. Dependabot sigue revisando este
+manifiesto el 1 de diciembre de cada año.
 
-Se fuerza basic-ftp 6.2.3 mediante una dependencia directa y un override que la
-referencia. get-uri todavía solicita la serie 5, vulnerable a
-[GHSA-c475-qrg2-pj4r](https://github.com/advisories/GHSA-c475-qrg2-pj4r); la corrección
-empieza en 6.2.1. La verificación del README y los índices usa HTTP(S) y archivos
-locales. Retirar el override cuando la cadena de dependencias adopte la versión
-corregida por sí misma.
+El manifiesto fija `basic-ftp` 6.2.6 y `css-what` 8.1.0 para que `get-uri`,
+`cheerio-select` y `css-select` también usen esas versiones. Retirar cada
+sustitución cuando la cadena de dependencias resuelva una versión corregida
+por sí misma. Tras actualizar, comprobar el árbol y los tres documentos desde
+la raíz del servidor.
+
+```sh
+npm ci --ignore-scripts --prefix .github/link-check
+npm audit --audit-level=moderate --prefix .github/link-check
+npm ls basic-ftp css-what --prefix .github/link-check
+for f in README.md Claude.md docs/README.md; do
+  .github/link-check/node_modules/.bin/markdown-link-check -q -c .markdown-link-check.json "$f"
+done
+```
