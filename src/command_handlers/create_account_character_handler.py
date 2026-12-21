@@ -11,6 +11,7 @@ from src.services.game.class_service import get_class_service
 from src.utils.redis_config import RedisKeys
 
 if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
     from src.repositories.player_repository import PlayerRepository
     from src.services.game.balance_service import BalanceService
 
@@ -63,7 +64,7 @@ class CreateAccountCharacterHandler:
         )
 
     def get_dice_attributes_from_session(
-        self, session_data: dict[str, dict[str, int] | int | str] | None
+        self, session_data: SessionState | None
     ) -> dict[str, int] | None:
         """Obtiene atributos de dados desde la sesión si existen.
 

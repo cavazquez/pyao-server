@@ -45,6 +45,7 @@ async def test_handle_start_meditation(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["is_meditating"] is True
     mock_player_repo.set_meditating.assert_called_once_with(1, True)
     mock_message_sender.send_create_fx.assert_called_once()
@@ -67,6 +68,7 @@ async def test_handle_stop_meditation(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["is_meditating"] is False
     mock_player_repo.set_meditating.assert_called_once_with(1, False)
 
@@ -105,4 +107,5 @@ async def test_handle_error_handling(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "error" in result.error_message.lower()

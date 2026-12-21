@@ -12,6 +12,7 @@ from src.tasks.task import Task
 if TYPE_CHECKING:
     from src.command_handlers.create_account_handler import CreateAccountCommandHandler
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +28,7 @@ class TaskCreateAccount(Task):
         data: bytes,
         message_sender: MessageSender,
         create_account_handler: CreateAccountCommandHandler | None = None,
-        session_data: dict[str, dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Inicializa la tarea de creación de cuenta.
 
@@ -39,7 +40,7 @@ class TaskCreateAccount(Task):
         """
         super().__init__(data, message_sender)
         self.create_account_handler = create_account_handler
-        self.session_data = {} if session_data is None else session_data
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     def _parse_packet(self) -> tuple[str, str, str, dict[str, int]] | None:
         """Parsea una sola vez el layout u16/Latin-1 compartido de alta.

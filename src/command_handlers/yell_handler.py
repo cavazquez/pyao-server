@@ -11,6 +11,7 @@ from src.security.chat_mutes import chat_rejection
 if TYPE_CHECKING:
     from src.game.map_manager import MapManager
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
     from src.repositories.player_repository import PlayerRepository
 
 logger = logging.getLogger(__name__)
@@ -30,7 +31,7 @@ class YellCommandHandler(CommandHandler):
         player_repo: PlayerRepository,
         map_manager: MapManager | None,
         message_sender: MessageSender,
-        session_data: dict[str, dict[str, int] | int | str] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Inicializa el handler.
 
@@ -43,7 +44,7 @@ class YellCommandHandler(CommandHandler):
         self.player_repo = player_repo
         self.map_manager = map_manager
         self.message_sender = message_sender
-        self.session_data = session_data if session_data is not None else {}
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     async def handle(self, command: Command) -> CommandResult:
         """Maneja el comando de grito.

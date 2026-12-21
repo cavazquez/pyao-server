@@ -16,6 +16,7 @@ from src.utils.gold_atomic import validate_operation_id
 
 if TYPE_CHECKING:
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
     from src.repositories.player_repository import PlayerRepository
 
 PAIR_BYTES = 3
@@ -30,12 +31,12 @@ class TaskModifySkills(Task):
         data: bytes,
         message_sender: MessageSender,
         player_repo: PlayerRepository,
-        session_data: dict[str, int | dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Recibe la cuenta actual mediante la factory habitual."""
         super().__init__(data, message_sender)
         self.player_repo = player_repo
-        self.session_data = session_data if session_data is not None else {}
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     async def execute(self) -> None:
         """Descarta pedidos sin autenticación/capacidad y responde con estado autoritativo."""

@@ -27,6 +27,7 @@ async def test_handle_accept_invitation_success(mock_clan_service: MagicMock) ->
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["clan_id"] == 1
     assert result.data["clan_name"] == "Test Clan"
 
@@ -41,6 +42,7 @@ async def test_handle_accept_invitation_failure(mock_clan_service: MagicMock) ->
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "No hay invitación" in result.error_message
 
 
@@ -65,4 +67,5 @@ async def test_handle_error_handling(mock_clan_service: MagicMock) -> None:
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "error" in result.error_message.lower()

@@ -10,6 +10,7 @@ from src.tasks.task import Task
 if TYPE_CHECKING:
     from src.command_handlers.inventory_click_handler import InventoryClickCommandHandler
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +27,7 @@ class TaskInventoryClick(Task):
         message_sender: MessageSender,
         slot: int,
         inventory_click_handler: InventoryClickCommandHandler | None = None,
-        session_data: dict[str, dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Inicializa la tarea de click en inventario.
 
@@ -40,7 +41,7 @@ class TaskInventoryClick(Task):
         super().__init__(data, message_sender)
         self.slot = slot
         self.inventory_click_handler = inventory_click_handler
-        self.session_data = session_data or {}
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     async def execute(self) -> None:
         """Ejecuta el click en un slot del inventario (solo parsing y delegación).

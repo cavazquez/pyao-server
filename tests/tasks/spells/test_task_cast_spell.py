@@ -1,11 +1,15 @@
 """Contrato legacy exacto: ID 25 y slot, sin padding ni heurísticas TCP."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock
 
 import pytest
 
 from src.commands.base import CommandResult
 from src.tasks.spells.task_cast_spell import TaskCastSpell
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 @pytest.mark.asyncio
@@ -19,7 +23,7 @@ from src.tasks.spells.task_cast_spell import TaskCastSpell
         (b"\x19\x01\x00", {"user_id": 1}, False),
     ],
 )
-async def test_legacy_exact(data: bytes, session: dict[str, int], *, accepted: bool) -> None:
+async def test_legacy_exact(data: bytes, session: SessionState, *, accepted: bool) -> None:
     """La tarea acepta únicamente la trama completa definida por el contrato."""
     handler = AsyncMock()
     handler.handle.return_value = CommandResult.ok()

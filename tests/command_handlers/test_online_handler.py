@@ -41,6 +41,7 @@ async def test_handle_with_players_online(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["count"] == 3
     mock_message_sender.send_multiline_console_msg.assert_called_once()
 
@@ -62,6 +63,7 @@ async def test_handle_no_players_online(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["count"] == 0
     mock_message_sender.send_console_msg.assert_called_once()
 
@@ -100,4 +102,5 @@ async def test_handle_error_handling(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "error" in result.error_message.lower()

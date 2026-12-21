@@ -1,11 +1,15 @@
 """Tests para TaskCreateClan."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
 from src.commands.base import CommandResult
 from src.tasks.clan.task_create_clan import TaskCreateClan
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 def _build_packet(clan_name: str, description: str = "") -> bytes:
@@ -51,7 +55,7 @@ async def test_create_clan_success(
 ) -> None:
     """Test crear clan exitosamente."""
     data = _build_packet("MiClan", "Una descripción")
-    session = {"user_id": 1, "username": "TestUser"}
+    session: SessionState = {"user_id": 1, "username": "TestUser"}
 
     task = TaskCreateClan(data, mock_message_sender, mock_handler, session)
     await task.execute()
@@ -75,7 +79,7 @@ async def test_create_clan_no_user_id(
 ) -> None:
     """Test crear clan sin user_id en sesión."""
     data = _build_packet("MiClan")
-    session: dict[str, int] = {}  # Sin user_id
+    session: SessionState = {}  # Sin user_id
 
     task = TaskCreateClan(data, mock_message_sender, mock_handler, session)
     await task.execute()
@@ -96,7 +100,7 @@ async def test_create_clan_invalid_packet(
 ) -> None:
     """Test crear clan con paquete inválido."""
     data = b""  # Paquete vacío
-    session = {"user_id": 1}
+    session: SessionState = {"user_id": 1}
 
     task = TaskCreateClan(data, mock_message_sender, mock_handler, session)
     await task.execute()
@@ -116,7 +120,7 @@ async def test_create_clan_no_handler(
 ) -> None:
     """Test crear clan sin handler disponible."""
     data = _build_packet("MiClan")
-    session = {"user_id": 1}
+    session: SessionState = {"user_id": 1}
 
     task = TaskCreateClan(data, mock_message_sender, None, session)
     await task.execute()
@@ -138,7 +142,7 @@ async def test_create_clan_handler_error(
     )
 
     data = _build_packet("MiClan")
-    session = {"user_id": 1}
+    session: SessionState = {"user_id": 1}
 
     task = TaskCreateClan(data, mock_message_sender, mock_handler, session)
     await task.execute()
@@ -156,7 +160,7 @@ async def test_create_clan_without_description(
 ) -> None:
     """Test crear clan sin descripción."""
     data = _build_packet("SoloClan")
-    session = {"user_id": 1, "username": "TestUser"}
+    session: SessionState = {"user_id": 1, "username": "TestUser"}
 
     task = TaskCreateClan(data, mock_message_sender, mock_handler, session)
     await task.execute()

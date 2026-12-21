@@ -31,6 +31,7 @@ async def test_handle_create_clan_success(mock_clan_service: MagicMock) -> None:
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["clan_id"] == 1
     assert result.data["clan_name"] == "Test Clan"
     mock_clan_service.create_clan.assert_called_once_with(
@@ -55,6 +56,7 @@ async def test_handle_create_clan_failure(mock_clan_service: MagicMock) -> None:
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "inválido" in result.error_message
 
 
@@ -87,4 +89,5 @@ async def test_handle_error_handling(mock_clan_service: MagicMock) -> None:
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "error" in result.error_message.lower()

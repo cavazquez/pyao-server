@@ -39,6 +39,7 @@ async def test_handle_transfer_leadership_success(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["target_username"] == "NewLeader"
     assert result.data["message"] == "Liderazgo transferido"
     mock_party_service.transfer_leadership.assert_called_once_with(1, "NewLeader")
@@ -78,5 +79,6 @@ async def test_handle_error_handling(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "error" in result.error_message.lower()
     mock_message_sender.send_console_msg.assert_called()

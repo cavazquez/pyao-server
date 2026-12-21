@@ -1,5 +1,6 @@
 """Tests for Party Task Handlers."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -19,6 +20,9 @@ from src.tasks.task_party_kick import TaskPartyKick
 from src.tasks.task_party_leave import TaskPartyLeave
 from src.tasks.task_party_message import TaskPartyMessage
 from src.tasks.task_party_set_leader import TaskPartySetLeader
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 @pytest.fixture
@@ -125,7 +129,7 @@ class TestTaskPartyCreate:
     @pytest.mark.asyncio
     async def test_execute_success(self, mock_message_sender):
         """Test successful party creation."""
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         party_create_handler = create_mock_party_create_handler(message_sender=mock_message_sender)
         party_create_handler.handle.return_value = CommandResult.ok(
@@ -151,7 +155,7 @@ class TestTaskPartyCreate:
     @pytest.mark.asyncio
     async def test_execute_failure(self, mock_message_sender):
         """Test party creation failure."""
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         party_create_handler = create_mock_party_create_handler(message_sender=mock_message_sender)
         party_create_handler.handle.return_value = CommandResult.error("Ya estás en una party")
@@ -172,7 +176,7 @@ class TestTaskPartyCreate:
     @pytest.mark.asyncio
     async def test_execute_exception(self, mock_message_sender):
         """Test party creation exception handling."""
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         party_create_handler = create_mock_party_create_handler(message_sender=mock_message_sender)
         party_create_handler.handle.return_value = CommandResult.error("Error al crear la party")
@@ -197,7 +201,7 @@ class TestTaskPartyJoin:
     @pytest.mark.asyncio
     async def test_execute_success(self, mock_message_sender):
         """Test successful party invitation."""
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         party_join_handler = create_mock_party_join_handler(message_sender=mock_message_sender)
         party_join_handler.handle.return_value = CommandResult.ok(
@@ -227,7 +231,7 @@ class TestTaskPartyJoin:
     @pytest.mark.asyncio
     async def test_execute_empty_username(self, mock_message_sender):
         """Test invitation with empty username."""
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         party_join_handler = create_mock_party_join_handler()
 
@@ -254,7 +258,7 @@ class TestTaskPartyAcceptMember:
     @pytest.mark.asyncio
     async def test_execute_success(self, mock_message_sender):
         """Test successful invitation acceptance."""
-        session_data = {"user_id": 2}
+        session_data: SessionState = {"user_id": 2}
 
         party_accept_handler = create_mock_party_accept_handler(message_sender=mock_message_sender)
         party_accept_handler.handle.return_value = CommandResult.ok(
@@ -284,7 +288,7 @@ class TestTaskPartyAcceptMember:
     @pytest.mark.asyncio
     async def test_execute_no_invitation(self, mock_message_sender):
         """Test acceptance with no pending invitation."""
-        session_data = {"user_id": 2}
+        session_data: SessionState = {"user_id": 2}
 
         party_accept_handler = create_mock_party_accept_handler(message_sender=mock_message_sender)
         party_accept_handler.handle.return_value = CommandResult.error(
@@ -314,7 +318,7 @@ class TestTaskPartyLeave:
     @pytest.mark.asyncio
     async def test_execute_success(self, mock_message_sender):
         """Test successful party leave."""
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         party_leave_handler = create_mock_party_leave_handler(message_sender=mock_message_sender)
         party_leave_handler.handle.return_value = CommandResult.ok(
@@ -340,7 +344,7 @@ class TestTaskPartyLeave:
     @pytest.mark.asyncio
     async def test_execute_exception(self, mock_message_sender):
         """Test exception handling."""
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         party_leave_handler = create_mock_party_leave_handler(message_sender=mock_message_sender)
         party_leave_handler.handle.return_value = CommandResult.error("Error al abandonar la party")
@@ -365,7 +369,7 @@ class TestTaskPartyMessage:
     @pytest.mark.asyncio
     async def test_execute_success(self, mock_message_sender):
         """Test successful party message."""
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         party_message_handler = create_mock_party_message_handler(
             message_sender=mock_message_sender
@@ -397,7 +401,7 @@ class TestTaskPartyMessage:
     @pytest.mark.asyncio
     async def test_execute_empty_message(self, mock_message_sender):
         """Test party message with empty text."""
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         party_message_handler = create_mock_party_message_handler()
 
@@ -420,7 +424,7 @@ class TestTaskPartyMessage:
     @pytest.mark.asyncio
     async def test_execute_error(self, mock_message_sender):
         """Test party message when not in party."""
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         party_message_handler = create_mock_party_message_handler(
             message_sender=mock_message_sender
@@ -452,7 +456,7 @@ class TestTaskPartyKick:
     @pytest.mark.asyncio
     async def test_execute_success(self, mock_message_sender):
         """Test successful member kick."""
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         party_kick_handler = create_mock_party_kick_handler(message_sender=mock_message_sender)
         party_kick_handler.handle.return_value = CommandResult.ok(
@@ -482,7 +486,7 @@ class TestTaskPartyKick:
     @pytest.mark.asyncio
     async def test_execute_empty_username(self, mock_message_sender):
         """Test kick with empty username."""
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         party_kick_handler = create_mock_party_kick_handler()
 
@@ -509,7 +513,7 @@ class TestTaskPartySetLeader:
     @pytest.mark.asyncio
     async def test_execute_success(self, mock_message_sender):
         """Test successful leadership transfer."""
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         party_set_leader_handler = create_mock_party_set_leader_handler(
             message_sender=mock_message_sender
@@ -541,7 +545,7 @@ class TestTaskPartySetLeader:
     @pytest.mark.asyncio
     async def test_execute_empty_username(self, mock_message_sender):
         """Test leadership transfer with empty username."""
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         party_set_leader_handler = create_mock_party_set_leader_handler()
 

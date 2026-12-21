@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from src.game.game_tick import GameTick
     from src.game.map_manager import MapManager
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
     from src.repositories.account_repository import AccountRepository
     from src.repositories.player_repository import PlayerRepository
     from src.services.clan_service import ClanService
@@ -49,7 +50,7 @@ class TalkCommandHandler(CommandHandler):
         trade_service: TradeService | None = None,
         npc_service: NPCService | None = None,
         summon_service: SummonService | None = None,
-        session_data: dict[str, dict[str, int] | int | str] | None = None,
+        session_data: SessionState | None = None,
         classic_deps: DependencyContainer | None = None,
     ) -> None:
         """Inicializa el handler.
@@ -78,7 +79,7 @@ class TalkCommandHandler(CommandHandler):
         self.trade_service = trade_service
         self.npc_service = npc_service
         self.summon_service = summon_service
-        self.session_data = session_data if session_data is not None else {}
+        self.session_data: SessionState = {} if session_data is None else session_data
 
         # Inicializar handlers especializados
         self.metrics_handler = TalkMetricsHandler(

@@ -15,6 +15,7 @@ from src.utils.packet_length_validator import PacketLengthValidator
 if TYPE_CHECKING:
     from src.command_handlers.left_click_handler import LeftClickCommandHandler
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
     from src.repositories.player_repository import PlayerRepository
 
 logger = logging.getLogger(__name__)
@@ -32,7 +33,7 @@ class TaskLeftClick(Task):
         message_sender: MessageSender,
         left_click_handler: LeftClickCommandHandler | None = None,
         player_repo: PlayerRepository | None = None,
-        session_data: dict[str, dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Inicializa la tarea de click izquierdo.
 
@@ -46,7 +47,7 @@ class TaskLeftClick(Task):
         super().__init__(data, message_sender)
         self.left_click_handler = left_click_handler
         self.player_repo = player_repo
-        self.session_data = session_data or {}
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     async def execute(self) -> None:
         """Ejecuta click izquierdo en personaje/NPC (solo parsing y delegación).

@@ -76,6 +76,7 @@ async def test_handle_invalid_command(
     result = await handler.handle(invalid_command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "inválido" in result.error_message.lower()
 
 
@@ -230,4 +231,5 @@ async def test_information_error_handling(
 
     # Debe manejar el error y retornar error result
     assert result.success is False
+    assert result.error_message is not None
     assert "error" in result.error_message.lower()

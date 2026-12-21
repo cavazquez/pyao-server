@@ -3,13 +3,14 @@
 import asyncio
 import logging
 from itertools import islice
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from src.network.session_manager import SessionManager
 
 if TYPE_CHECKING:
     from src.game.game_tick import GameTick
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
     from src.repositories.account_repository import AccountRepository
 
 logger = logging.getLogger(__name__)
@@ -25,7 +26,7 @@ class TalkMetricsHandler:
         game_tick: GameTick | None,
         message_sender: MessageSender,
         account_repo: AccountRepository | None = None,
-        session_data: dict[str, Any] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Inicializa el handler de métricas.
 
@@ -36,7 +37,7 @@ class TalkMetricsHandler:
             message_sender: Enviador de mensajes.
         """
         self.account_repo = account_repo
-        self.session_data = session_data if session_data is not None else {}
+        self.session_data: SessionState = {} if session_data is None else session_data
         self.game_tick = game_tick
         self.message_sender = message_sender
 

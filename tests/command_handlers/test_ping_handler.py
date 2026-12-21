@@ -53,4 +53,5 @@ async def test_handle_error_handling(mock_message_sender: MagicMock) -> None:
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "error" in result.error_message.lower()

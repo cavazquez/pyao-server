@@ -2,6 +2,7 @@
 
 import asyncio
 from types import SimpleNamespace
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, Mock
 
 import pytest
@@ -11,6 +12,9 @@ from src.network.request_context import RequestContext
 from src.tasks.handler_registry import HANDLER_CONFIGS, HandlerConfig, HandlerRegistry
 from src.tasks.player.task_account import TaskCreateAccount
 from src.tasks.player.task_login import TaskLogin
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 @pytest.mark.parametrize("name", sorted(HANDLER_CONFIGS))
@@ -50,7 +54,8 @@ async def test_suspended_login_cannot_write_another_connection(monkeypatch, disc
     sender_a, sender_b = AsyncMock(), AsyncMock()
     if disconnected:
         sender_a.send_error_msg.side_effect = ConnectionError("A desconectado")
-    session_a, session_b = {}, {}
+    session_a: SessionState = {}
+    session_b: SessionState = {}
     handler_a = registry.get("isolated_login", sender_a, session_a)
     entered, release = asyncio.Event(), asyncio.Event()
     task = asyncio.create_task(
@@ -87,7 +92,8 @@ def test_walk_subhandlers_keep_their_own_sender():
 
 def test_context_observes_authentication_without_copying_the_session():
     """El contexto previo a login consulta la misma sesión después de autenticar."""
-    sender, session = Mock(), {}
+    sender = Mock()
+    session: SessionState = {}
     context = RequestContext(sender, session)
     assert context.user_id is None
     session["user_id"] = 42
@@ -107,7 +113,8 @@ def test_real_login_subhandlers_and_session_identity():
     """El login real conserva todas sus dependencias de conexión."""
     registry = HandlerRegistry(Mock())
     sender_a, sender_b = Mock(), Mock()
-    session_a, session_b = {}, {}
+    session_a: SessionState = {}
+    session_b: SessionState = {}
     first = registry.get("login", sender_a, session_a)
     second = registry.get("login", sender_b, session_b)
     assert first.session_data is session_a
@@ -127,7 +134,8 @@ def test_chat_handlers_receive_request_session(name):
     """La sesión del chat procede de la petición, nunca del contenedor compartido."""
     deps = Mock()
     registry = HandlerRegistry(deps)
-    session_a, session_b = {}, {"user_id": 2}
+    session_a: SessionState = {}
+    session_b: SessionState = {"user_id": 2}
     first = registry.get(name, Mock(), session_a)
     second = registry.get(name, Mock(), session_b)
     assert first.session_data is session_a
@@ -156,7 +164,7 @@ def test_attack_defers_rewards_to_the_death_service():
 def test_initially_empty_session_is_kept_through_authentication(name):
     """Un alta sin tirada previa no publica el login en un diccionario descartado."""
     registry = HandlerRegistry(Mock())
-    session = {}
+    session: SessionState = {}
     handler = registry.get(name, Mock(), session)
     assert handler.session_data is session
     if name == "create_account":

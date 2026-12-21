@@ -1,5 +1,6 @@
 """Tests para TaskTalk."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -10,6 +11,9 @@ from src.messaging.message_sender import MessageSender
 from src.network.client_connection import ClientConnection
 from src.network.packet_id import ClientPacketID
 from src.tasks.interaction.task_talk import TaskTalk
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 @pytest.mark.asyncio
@@ -26,7 +30,7 @@ async def test_task_talk_success() -> None:
     message_sender = MessageSender(connection)
 
     # Datos de sesión con user_id
-    session_data: dict[str, dict[str, int]] = {"user_id": 123}
+    session_data: SessionState = {"user_id": 123}
 
     # Construir paquete TALK con mensaje "Hola"
     message = "Hola"
@@ -64,7 +68,7 @@ async def test_task_talk_with_broadcast() -> None:
     message_sender = MessageSender(connection)
 
     # Datos de sesión con user_id y username
-    session_data: dict[str, dict[str, int] | int | str] = {
+    session_data: SessionState = {
         "user_id": 123,
         "username": "TestUser",
     }
@@ -106,7 +110,7 @@ async def test_task_talk_empty_message() -> None:
     connection = ClientConnection(reader, writer)
     message_sender = MessageSender(connection)
 
-    session_data: dict[str, dict[str, int]] = {"user_id": 123}
+    session_data: SessionState = {"user_id": 123}
 
     # Construir paquete TALK con mensaje vacío (debería fallar validación)
     message = ""
@@ -136,7 +140,7 @@ async def test_task_talk_long_message() -> None:
     connection = ClientConnection(reader, writer)
     message_sender = MessageSender(connection)
 
-    session_data: dict[str, dict[str, int]] = {"user_id": 123}
+    session_data: SessionState = {"user_id": 123}
 
     # Construir paquete TALK con mensaje largo (pero dentro del límite de 255)
     message = "Este es un mensaje largo " * 8  # ~200 caracteres, dentro del límite
@@ -169,7 +173,7 @@ async def test_task_talk_unicode_message() -> None:
     connection = ClientConnection(reader, writer)
     message_sender = MessageSender(connection)
 
-    session_data: dict[str, dict[str, int]] = {"user_id": 123}
+    session_data: SessionState = {"user_id": 123}
 
     # Construir paquete TALK con mensaje Unicode
     message = "Hola, pingüino: caña y aceptación"
@@ -202,7 +206,7 @@ async def test_task_talk_invalid_packet_too_short() -> None:
     connection = ClientConnection(reader, writer)
     message_sender = MessageSender(connection)
 
-    session_data: dict[str, dict[str, int]] = {"user_id": 123}
+    session_data: SessionState = {"user_id": 123}
 
     # Paquete demasiado corto (solo PacketID)
     data = bytes([ClientPacketID.TALK])
@@ -229,7 +233,7 @@ async def test_task_talk_invalid_packet_wrong_length() -> None:
     connection = ClientConnection(reader, writer)
     message_sender = MessageSender(connection)
 
-    session_data: dict[str, dict[str, int]] = {"user_id": 123}
+    session_data: SessionState = {"user_id": 123}
 
     # Paquete con longitud que no coincide con el contenido
     data = bytes([ClientPacketID.TALK]) + (100).to_bytes(2, byteorder="little") + b"Hola"
@@ -257,7 +261,7 @@ async def test_task_talk_no_session() -> None:
     message_sender = MessageSender(connection)
 
     # Sin session_data
-    session_data: dict[str, dict[str, int]] = {}
+    session_data: SessionState = {}
 
     # Construir paquete TALK válido
     message = "Hola"
@@ -288,7 +292,7 @@ async def test_task_talk_without_username() -> None:
     message_sender = MessageSender(connection)
 
     # Datos de sesión sin username
-    session_data: dict[str, dict[str, int]] = {"user_id": 123}
+    session_data: SessionState = {"user_id": 123}
 
     # Construir paquete TALK
     message = "Hola"
@@ -322,7 +326,7 @@ async def test_task_talk_handler_not_available() -> None:
     connection = ClientConnection(reader, writer)
     message_sender = MessageSender(connection)
 
-    session_data: dict[str, dict[str, int]] = {"user_id": 123}
+    session_data: SessionState = {"user_id": 123}
 
     # Construir paquete TALK válido
     message = "Hola"

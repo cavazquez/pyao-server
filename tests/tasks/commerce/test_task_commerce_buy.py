@@ -1,5 +1,6 @@
 """Tests para TaskCommerceBuy."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -7,6 +8,9 @@ import pytest
 from src.commands.base import CommandResult
 from src.commands.commerce_buy_command import CommerceBuyCommand
 from src.tasks.commerce.task_commerce_buy import TaskCommerceBuy
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 def create_mock_commerce_buy_handler(
@@ -46,7 +50,7 @@ class TestTaskCommerceBuy:
 
         # Packet: COMMERCE_BUY + slot=1 + quantity=5
         data = bytes([0x28, 0x01, 0x05, 0x00])  # 5 en little-endian
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskCommerceBuy(
             data,
@@ -80,7 +84,7 @@ class TestTaskCommerceBuy:
         commerce_buy_handler.handle.return_value = CommandResult.error("No tienes suficiente oro")
 
         data = bytes([0x28, 0x01, 0x05, 0x00])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskCommerceBuy(
             data,
@@ -106,7 +110,7 @@ class TestTaskCommerceBuy:
         commerce_buy_handler = create_mock_commerce_buy_handler(message_sender=message_sender)
 
         data = bytes([0x28, 0x01, 0x05, 0x00])
-        session_data = {}  # Sin user_id
+        session_data: SessionState = {}  # Sin user_id
 
         task = TaskCommerceBuy(
             data,
@@ -131,7 +135,7 @@ class TestTaskCommerceBuy:
         message_sender.connection.address = "127.0.0.1:1234"
 
         data = bytes([0x28, 0x01, 0x05, 0x00])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskCommerceBuy(
             data,
@@ -160,7 +164,7 @@ class TestTaskCommerceBuy:
         )
 
         data = bytes([0x28, 0x01, 0x05, 0x00])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskCommerceBuy(
             data,

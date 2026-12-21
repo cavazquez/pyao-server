@@ -1,5 +1,6 @@
 """Tests para TaskQuit."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -10,6 +11,9 @@ from src.messaging.message_sender import MessageSender
 from src.network.client_connection import ClientConnection
 from src.network.packet_id import ClientPacketID
 from src.tasks.task_quit import TaskQuit
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 @pytest.mark.asyncio
@@ -32,7 +36,7 @@ async def test_task_quit_success() -> None:
     )
 
     # Datos de sesión
-    session_data: dict[str, dict[str, int] | int | str] = {
+    session_data: SessionState = {
         "user_id": 100,
         "username": "TestUser",
     }
@@ -73,7 +77,7 @@ async def test_task_quit_no_other_players() -> None:
         return_value=CommandResult.ok(data={"user_id": 100, "username": "TestUser"})
     )
 
-    session_data: dict[str, dict[str, int] | int | str] = {
+    session_data: SessionState = {
         "user_id": 100,
         "username": "TestUser",
     }
@@ -102,7 +106,7 @@ async def test_task_quit_no_session() -> None:
     quit_handler = MagicMock()
     quit_handler.handle = AsyncMock()
 
-    session_data: dict[str, dict[str, int] | int | str] = {}
+    session_data: SessionState = {}
 
     data = bytes([ClientPacketID.QUIT])
 
@@ -132,7 +136,7 @@ async def test_task_quit_no_position() -> None:
         return_value=CommandResult.ok(data={"user_id": 100, "username": "TestUser"})
     )
 
-    session_data: dict[str, dict[str, int] | int | str] = {
+    session_data: SessionState = {
         "user_id": 100,
         "username": "TestUser",
     }
@@ -165,7 +169,7 @@ async def test_task_quit_no_map_manager() -> None:
         return_value=CommandResult.ok(data={"user_id": 100, "username": "TestUser"})
     )
 
-    session_data: dict[str, dict[str, int] | int | str] = {
+    session_data: SessionState = {
         "user_id": 100,
         "username": "TestUser",
     }
@@ -198,10 +202,10 @@ async def test_task_quit_clears_session() -> None:
         return_value=CommandResult.ok(data={"user_id": 100, "username": "TestUser"})
     )
 
-    session_data: dict[str, dict[str, int] | int | str] = {
+    session_data: SessionState = {
         "user_id": 100,
         "username": "TestUser",
-        "other_data": "test",
+        "dice_attributes": {"Fuerza": 14},
     }
 
     data = bytes([ClientPacketID.QUIT])
@@ -232,7 +236,7 @@ async def test_task_quit_notifies_multiple_maps() -> None:
         return_value=CommandResult.ok(data={"user_id": 100, "username": "TestUser"})
     )
 
-    session_data: dict[str, dict[str, int] | int | str] = {
+    session_data: SessionState = {
         "user_id": 100,
         "username": "TestUser",
     }

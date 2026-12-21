@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from src.game.map_manager import MapManager
     from src.messaging.message_sender import MessageSender
     from src.models.spell_catalog import SpellCatalog
+    from src.network.session_manager import SessionState
     from src.repositories.account_repository import AccountRepository
     from src.repositories.equipment_repository import EquipmentRepository
     from src.repositories.player_repository import PlayerRepository
@@ -41,7 +42,7 @@ class LoginCommandHandler(CommandHandler):
         equipment_repo: EquipmentRepository | None,
         player_map_service: PlayerMapService | None,
         message_sender: MessageSender,
-        session_data: dict[str, dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Inicializa el handler.
 
@@ -60,14 +61,8 @@ class LoginCommandHandler(CommandHandler):
         self.player_repo = player_repo
         self.account_repo = account_repo
         self.message_sender = message_sender
-        # IMPORTANTE: Mantener la misma referencia al diccionario mutable
-        # No crear un nuevo diccionario vacío si session_data es None
-        if session_data is None:
-            # Solo crear un nuevo diccionario si realmente es None
-            # Esto no debería pasar en producción, pero es un fallback seguro
-            self.session_data = {}
-        else:
-            self.session_data = session_data
+        # El servidor observa esta misma sesión incluso si aún está vacía.
+        self.session_data: SessionState = {} if session_data is None else session_data
 
         # Inicializar handlers especializados
         self.auth_handler = LoginAuthenticationHandler(

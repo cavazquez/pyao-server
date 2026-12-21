@@ -1,5 +1,6 @@
 """Tests para TaskOnline."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -10,6 +11,9 @@ from src.messaging.message_sender import MessageSender
 from src.network.client_connection import ClientConnection
 from src.network.packet_id import ClientPacketID
 from src.tasks.task_online import TaskOnline
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 @pytest.mark.asyncio
@@ -33,7 +37,7 @@ async def test_task_online_with_players() -> None:
     )
 
     # Datos de sesión
-    session_data: dict[str, dict[str, int]] = {"user_id": 100}
+    session_data: SessionState = {"user_id": 100}
 
     # Construir paquete ONLINE (solo PacketID)
     data = bytes([ClientPacketID.ONLINE])
@@ -68,7 +72,7 @@ async def test_task_online_no_players() -> None:
         return_value=CommandResult.ok(data={"user_id": 100, "players": [], "count": 0})
     )
 
-    session_data: dict[str, dict[str, int]] = {"user_id": 100}
+    session_data: SessionState = {"user_id": 100}
 
     data = bytes([ClientPacketID.ONLINE])
 
@@ -101,7 +105,7 @@ async def test_task_online_sorted_alphabetically() -> None:
         )
     )
 
-    session_data: dict[str, dict[str, int]] = {"user_id": 100}
+    session_data: SessionState = {"user_id": 100}
 
     data = bytes([ClientPacketID.ONLINE])
 
@@ -132,7 +136,7 @@ async def test_task_online_single_player() -> None:
         return_value=CommandResult.ok(data={"user_id": 100, "players": ["Alice"], "count": 1})
     )
 
-    session_data: dict[str, dict[str, int]] = {"user_id": 100}
+    session_data: SessionState = {"user_id": 100}
 
     data = bytes([ClientPacketID.ONLINE])
 
@@ -165,7 +169,7 @@ async def test_task_online_no_duplicate_usernames() -> None:
         )
     )
 
-    session_data: dict[str, dict[str, int]] = {"user_id": 100}
+    session_data: SessionState = {"user_id": 100}
 
     data = bytes([ClientPacketID.ONLINE])
 
@@ -194,7 +198,7 @@ async def test_task_online_no_session() -> None:
     online_handler.handle = AsyncMock()
 
     # Sin session_data
-    session_data: dict[str, dict[str, int]] = {}
+    session_data: SessionState = {}
 
     data = bytes([ClientPacketID.ONLINE])
 

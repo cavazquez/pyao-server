@@ -13,6 +13,7 @@ from src.tasks.task import Task
 if TYPE_CHECKING:
     from src.command_handlers.bank_extract_handler import BankExtractCommandHandler
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +29,7 @@ class TaskBankExtract(Task):
         data: bytes,
         message_sender: MessageSender,
         bank_extract_handler: BankExtractCommandHandler | None = None,
-        session_data: dict[str, dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Inicializa la tarea de extracción bancaria.
 
@@ -40,7 +41,7 @@ class TaskBankExtract(Task):
         """
         super().__init__(data, message_sender)
         self.bank_extract_handler = bank_extract_handler
-        self.session_data = session_data or {}
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     async def execute(self) -> None:
         """Ejecuta la extracción de un item del banco (solo parsing y delegación).

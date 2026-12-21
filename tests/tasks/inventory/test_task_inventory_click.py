@@ -1,6 +1,7 @@
 """Tests para TaskInventoryClick."""
 
 import struct
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -9,6 +10,9 @@ from src.commands.base import CommandResult
 from src.commands.inventory_click_command import InventoryClickCommand
 from src.messaging.message_sender import MessageSender
 from src.tasks.inventory.task_inventory_click import TaskInventoryClick
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 def create_mock_inventory_click_handler(
@@ -61,7 +65,7 @@ class TestTaskInventoryClick:
     @pytest.mark.asyncio
     async def test_inventory_click_with_item(self, message_sender, mock_player_repo):
         """Verifica que el click en un slot con item funcione."""
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         inventory_click_handler = create_mock_inventory_click_handler(
             player_repo=mock_player_repo, message_sender=message_sender
@@ -92,7 +96,7 @@ class TestTaskInventoryClick:
     @pytest.mark.asyncio
     async def test_inventory_click_empty_slot(self, message_sender, mock_player_repo):
         """Verifica que el click en un slot vacío funcione."""
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         inventory_click_handler = create_mock_inventory_click_handler(
             player_repo=mock_player_repo, message_sender=message_sender
@@ -139,7 +143,7 @@ class TestTaskInventoryClick:
     @pytest.mark.asyncio
     async def test_inventory_click_no_user_id(self, message_sender):
         """Verifica que falle sin user_id en sesión."""
-        session_data = {}  # Sin user_id
+        session_data: SessionState = {}  # Sin user_id
         data = struct.pack("BB", 0x1E, 1)
 
         inventory_click_handler = create_mock_inventory_click_handler()
@@ -159,7 +163,7 @@ class TestTaskInventoryClick:
     @pytest.mark.asyncio
     async def test_inventory_click_no_handler(self, message_sender):
         """Verifica que falle sin handler."""
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
         data = struct.pack("BB", 0x1E, 1)
 
         task = TaskInventoryClick(
@@ -173,7 +177,7 @@ class TestTaskInventoryClick:
     @pytest.mark.asyncio
     async def test_inventory_click_invalid_packet_size(self, message_sender):
         """Verifica que falle con packet inválido."""
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
         data = struct.pack("B", 0x1E)  # Solo 1 byte, faltan datos
 
         inventory_click_handler = create_mock_inventory_click_handler()
@@ -195,7 +199,7 @@ class TestTaskInventoryClick:
     @pytest.mark.asyncio
     async def test_inventory_click_item_not_in_catalog(self, message_sender, mock_player_repo):
         """Verifica el comportamiento con un item no existente en el catálogo."""
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         inventory_click_handler = create_mock_inventory_click_handler(
             player_repo=mock_player_repo, message_sender=message_sender

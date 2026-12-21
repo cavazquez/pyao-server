@@ -200,6 +200,7 @@ async def test_handle_metrics_command(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["command"] == "metrics"
     mock_message_sender.send_multiline_console_msg.assert_called_once()
 
@@ -254,6 +255,7 @@ async def test_handle_trade_command(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["command"] == "trade"
 
 
@@ -333,6 +335,7 @@ async def test_handle_pet_command_info(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["command"] == "pet"
     mock_message_sender.send_multiline_console_msg.assert_called_once()
 
@@ -367,6 +370,7 @@ async def test_handle_pet_command_no_pets(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["command"] == "pet"
     mock_message_sender.send_console_msg.assert_called_once()
     assert "no tienes mascotas" in mock_message_sender.send_console_msg.call_args[0][0].lower()

@@ -13,6 +13,7 @@ from src.tasks.task import Task
 if TYPE_CHECKING:
     from src.command_handlers.cast_spell_handler import CastSpellCommandHandler
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +35,7 @@ class TaskCastSpell(Task):
         data: bytes,
         message_sender: MessageSender,
         cast_spell_handler: CastSpellCommandHandler | None = None,
-        session_data: dict[str, dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Inicializa la tarea de lanzar hechizo.
 
@@ -46,7 +47,7 @@ class TaskCastSpell(Task):
         """
         super().__init__(data, message_sender)
         self.cast_spell_handler = cast_spell_handler
-        self.session_data = session_data or {}
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     def _parse_packet(self) -> tuple[int, int | None, int | None] | None:
         """Parsea el paquete de lanzar hechizo.

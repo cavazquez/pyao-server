@@ -16,6 +16,7 @@ MIN_REQUEST_BYTES = 4
 
 if TYPE_CHECKING:
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
     from src.services.skill_action_service import SkillActionService
 
 MAX_REQUEST_BYTES = 1024
@@ -38,11 +39,12 @@ class TaskSkillAction(Task):
         data: bytes,
         message_sender: MessageSender,
         skill_actions: SkillActionService | None = None,
-        session_data: dict[str, int | dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Recibe sólo la sesión autenticada y el servicio compartido."""
         super().__init__(data, message_sender)
-        self.skill_actions, self.session_data = skill_actions, session_data or {}
+        self.skill_actions = skill_actions
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     async def execute(self) -> None:
         """Valida esquema y capacidad antes de invocar una acción."""

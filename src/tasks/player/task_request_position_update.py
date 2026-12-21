@@ -13,6 +13,7 @@ if TYPE_CHECKING:
         RequestPositionUpdateCommandHandler,
     )
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +29,7 @@ class TaskRequestPositionUpdate(Task):
         data: bytes,
         message_sender: MessageSender,
         request_position_update_handler: RequestPositionUpdateCommandHandler | None = None,
-        session_data: dict[str, dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Inicializa la tarea RequestPositionUpdate.
 

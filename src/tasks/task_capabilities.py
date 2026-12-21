@@ -10,6 +10,7 @@ from src.tasks.task import Task
 
 if TYPE_CHECKING:
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
     from src.services.world.world_state import WorldStateService
 
 CAPABILITIES_PACKET_BYTES = 6
@@ -23,12 +24,12 @@ class TaskCapabilities(Task):
         data: bytes,
         message_sender: MessageSender,
         world_state: WorldStateService | None = None,
-        session_data: dict[str, int | dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Mantiene el contrato standalone e inyecta el estado sólo en el servidor."""
         super().__init__(data, message_sender)
         self.world_state = world_state
-        self.session_data = session_data or {}
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     async def execute(self) -> None:
         """Ignora pedidos no autenticados, mal formados o fuera de la ventana."""

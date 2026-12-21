@@ -15,6 +15,7 @@ from src.tasks.task import Task
 if TYPE_CHECKING:
     from src.command_handlers.whisper_handler import WhisperCommandHandler
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +30,7 @@ class TaskWhisper(Task):
         data: bytes,
         message_sender: MessageSender,
         whisper_handler: WhisperCommandHandler | None = None,
-        session_data: dict[str, dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Inicializa la tarea Whisper.
 
@@ -41,7 +42,7 @@ class TaskWhisper(Task):
         """
         super().__init__(data, message_sender)
         self.whisper_handler = whisper_handler
-        self.session_data = session_data or {}
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     async def execute(self) -> None:
         """Procesa el susurro (solo parsing y delegación)."""

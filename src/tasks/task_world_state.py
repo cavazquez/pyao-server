@@ -15,6 +15,7 @@ from src.utils.gold_atomic import validate_operation_id
 
 if TYPE_CHECKING:
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
     from src.services.world.world_state import WorldStateService
 
 MIN_REQUEST_BYTES = 4
@@ -34,12 +35,12 @@ class TaskWorldState(Task):
         data: bytes,
         message_sender: MessageSender,
         world_state: WorldStateService | None = None,
-        session_data: dict[str, int | dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Recibe el servicio compartido y la sesión autenticada."""
         super().__init__(data, message_sender)
         self.world_state = world_state
-        self.session_data = session_data or {}
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     async def execute(self) -> None:
         """Valida exactamente campos, tipos, capacidad y presupuesto antes de leer estado."""

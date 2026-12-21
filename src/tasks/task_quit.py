@@ -11,6 +11,7 @@ from src.tasks.task import Task
 if TYPE_CHECKING:
     from src.command_handlers.quit_handler import QuitCommandHandler
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +27,7 @@ class TaskQuit(Task):
         data: bytes,
         message_sender: MessageSender,
         quit_handler: QuitCommandHandler | None = None,
-        session_data: dict[str, dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Inicializa la tarea Quit.
 
@@ -58,18 +59,7 @@ class TaskQuit(Task):
             )
             return
 
-        # Convertir user_id a int
-        if isinstance(user_id, dict):
-            return
-
-        user_id_int = int(user_id)
-
-        # Obtener username
-        username = "Desconocido"
-        if self.session_data and "username" in self.session_data:
-            username_value = self.session_data["username"]
-            if isinstance(username_value, str):
-                username = username_value
+        username = SessionManager.get_username(self.session_data) or "Desconocido"
 
         # Validar que tenemos el handler
         if not self.quit_handler:
@@ -77,15 +67,13 @@ class TaskQuit(Task):
             return
 
         # Crear comando (solo datos)
-        command = QuitCommand(user_id=user_id_int, username=username)
+        command = QuitCommand(user_id=user_id, username=username)
 
         # Delegar al handler (separación de responsabilidades)
         result = await self.quit_handler.handle(command)
 
         # Limpiar sesión después de la desconexión
-        if self.session_data:
-            self.session_data.clear()
-            logger.debug("Sesión limpiada para user_id %d", user_id_int)
+        SessionManager.clear_session(self.session_data)
 
         # Manejar resultado si es necesario
         if not result.success:

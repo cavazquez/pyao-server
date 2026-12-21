@@ -9,11 +9,13 @@ from typing import TYPE_CHECKING
 from src.commands.create_clan_command import CreateClanCommand
 from src.network.packet_reader import PacketReader
 from src.network.packet_validator import PacketValidator
+from src.network.session_manager import SessionManager
 from src.tasks.task import Task
 
 if TYPE_CHECKING:
     from src.command_handlers.create_clan_handler import CreateClanCommandHandler
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +31,7 @@ class TaskCreateClan(Task):
         data: bytes,
         message_sender: MessageSender,
         create_clan_handler: CreateClanCommandHandler | None = None,
-        session_data: dict[str, int] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Inicializa la tarea.
 
@@ -41,7 +43,7 @@ class TaskCreateClan(Task):
         """
         super().__init__(data, message_sender)
         self.create_clan_handler = create_clan_handler
-        self.session_data = session_data or {}
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     def _parse_packet(self) -> tuple[str, str] | None:
         """Parsea el paquete de crear clan.
@@ -77,7 +79,7 @@ class TaskCreateClan(Task):
     async def execute(self) -> None:
         """Ejecuta la tarea de crear clan."""
         # Obtener user_id de la sesión
-        user_id = self.session_data.get("user_id")
+        user_id = SessionManager.get_user_id(self.session_data)
         if not user_id:
             await self.message_sender.send_console_msg("Error: No estás autenticado.", font_color=1)
             return

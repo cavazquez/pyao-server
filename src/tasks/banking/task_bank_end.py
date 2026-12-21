@@ -10,6 +10,7 @@ from src.tasks.task import Task
 if TYPE_CHECKING:
     from src.command_handlers.bank_end_handler import BankEndCommandHandler
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
 
 logger = logging.getLogger(__name__)
 
@@ -25,7 +26,7 @@ class TaskBankEnd(Task):
         data: bytes,
         message_sender: MessageSender,
         bank_end_handler: BankEndCommandHandler | None = None,
-        session_data: dict[str, dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Inicializa la tarea de cerrar banco.
 
@@ -37,7 +38,7 @@ class TaskBankEnd(Task):
         """
         super().__init__(data, message_sender)
         self.bank_end_handler = bank_end_handler
-        self.session_data = session_data or {}
+        self.session_data: SessionState = {} if session_data is None else session_data
 
     async def execute(self) -> None:
         """Ejecuta el cierre del banco (solo parsing y delegación).

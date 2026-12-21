@@ -1,5 +1,6 @@
 """Tests para TaskFactory."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import Mock
 
 import pytest
@@ -10,6 +11,9 @@ from src.tasks.player.task_login import TaskLogin
 from src.tasks.player.task_walk import TaskWalk
 from src.tasks.task_factory import TaskFactory
 from src.tasks.task_null import TaskNull
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 @pytest.fixture
@@ -67,7 +71,7 @@ def test_task_factory_creates_null_task_for_unknown_packet(mock_deps: Dependency
     """Verifica que TaskFactory crea TaskNull para packet_id desconocido."""
     factory = TaskFactory(mock_deps, enable_prevalidation=False)
     message_sender = Mock()
-    session_data: dict[str, dict[str, int]] = {}
+    session_data: SessionState = {}
 
     # Usar un packet_id que no existe (255)
     task = factory.create_task(bytes([255]), message_sender, session_data)
@@ -79,7 +83,7 @@ def test_task_factory_creates_login_task(mock_deps: DependencyContainer) -> None
     """Verifica que TaskFactory crea TaskLogin correctamente."""
     factory = TaskFactory(mock_deps)
     message_sender = Mock()
-    session_data: dict[str, dict[str, int]] = {}
+    session_data: SessionState = {}
 
     # Crear datos con packet_id de LOGIN
     data = bytes([ClientPacketID.LOGIN]) + b"\x00" * 10
@@ -93,7 +97,7 @@ def test_task_factory_creates_walk_task(mock_deps: DependencyContainer) -> None:
     """Verifica que TaskFactory crea TaskWalk correctamente."""
     factory = TaskFactory(mock_deps)
     message_sender = Mock()
-    session_data: dict[str, dict[str, int]] = {}
+    session_data: SessionState = {}
 
     # Crear datos con packet_id de WALK
     data = bytes([ClientPacketID.WALK]) + b"\x01"  # dirección

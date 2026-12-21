@@ -39,6 +39,7 @@ async def test_handle_start_trade_success(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["success"] is True
     assert result.data["message"] == "Comercio iniciado"
     mock_trade_service.request_trade.assert_called_once_with(
@@ -64,6 +65,7 @@ async def test_handle_start_trade_failure(
     result = await handler.handle(command)
 
     assert result.success is True
+    assert result.data is not None
     assert result.data["success"] is False
     assert "encontrado" in result.data["message"]
 
@@ -79,6 +81,7 @@ async def test_handle_no_trade_service(mock_message_sender: MagicMock) -> None:
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "TradeService no disponible" in result.error_message
     mock_message_sender.send_console_msg.assert_called_once()
 
@@ -116,5 +119,6 @@ async def test_handle_error_handling(
     result = await handler.handle(command)
 
     assert result.success is False
+    assert result.error_message is not None
     assert "error" in result.error_message.lower()
     mock_message_sender.send_console_msg.assert_called()

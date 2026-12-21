@@ -2,8 +2,8 @@
 
 import json
 import tempfile
-from collections import defaultdict
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
@@ -15,6 +15,9 @@ from src.services.map.map_single_map_loader import (
     parse_objects_for_map,
 )
 from src.services.map.objects_loader import process_objects_file
+
+if TYPE_CHECKING:
+    from src.game.coordinate_mask import Coordinates
 
 
 @pytest.fixture
@@ -38,10 +41,10 @@ class TestProcessBlockedFilePerFile:
             f.write(json.dumps({"m": 1, "t": "b", "x": 10, "y": 20}) + "\n")
             f.write(json.dumps({"m": 1, "t": "b", "x": 15, "y": 25}) + "\n")
 
-        blocked_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
-        water_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
-        trees_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
-        mines_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
+        blocked_by_map: dict[int, Coordinates] = {}
+        water_by_map: dict[int, Coordinates] = {}
+        trees_by_map: dict[int, Coordinates] = {}
+        mines_by_map: dict[int, Coordinates] = {}
 
         process_blocked_file(blocked_path, blocked_by_map, water_by_map, trees_by_map, mines_by_map)
 
@@ -54,10 +57,10 @@ class TestProcessBlockedFilePerFile:
         with blocked_path.open("w", encoding="utf-8") as f:
             f.write(json.dumps({"m": 1, "t": "w", "x": 5, "y": 5}) + "\n")
 
-        blocked_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
-        water_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
-        trees_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
-        mines_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
+        blocked_by_map: dict[int, Coordinates] = {}
+        water_by_map: dict[int, Coordinates] = {}
+        trees_by_map: dict[int, Coordinates] = {}
+        mines_by_map: dict[int, Coordinates] = {}
 
         process_blocked_file(blocked_path, blocked_by_map, water_by_map, trees_by_map, mines_by_map)
 
@@ -70,10 +73,10 @@ class TestProcessBlockedFilePerFile:
         with blocked_path.open("w", encoding="utf-8") as f:
             f.write(json.dumps({"m": 1, "t": "t", "x": 30, "y": 30}) + "\n")
 
-        blocked_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
-        water_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
-        trees_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
-        mines_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
+        blocked_by_map: dict[int, Coordinates] = {}
+        water_by_map: dict[int, Coordinates] = {}
+        trees_by_map: dict[int, Coordinates] = {}
+        mines_by_map: dict[int, Coordinates] = {}
 
         process_blocked_file(blocked_path, blocked_by_map, water_by_map, trees_by_map, mines_by_map)
 
@@ -86,10 +89,10 @@ class TestProcessBlockedFilePerFile:
         with blocked_path.open("w", encoding="utf-8") as f:
             f.write(json.dumps({"m": 1, "t": "m", "x": 40, "y": 40}) + "\n")
 
-        blocked_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
-        water_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
-        trees_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
-        mines_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
+        blocked_by_map: dict[int, Coordinates] = {}
+        water_by_map: dict[int, Coordinates] = {}
+        trees_by_map: dict[int, Coordinates] = {}
+        mines_by_map: dict[int, Coordinates] = {}
 
         process_blocked_file(blocked_path, blocked_by_map, water_by_map, trees_by_map, mines_by_map)
 
@@ -103,10 +106,10 @@ class TestProcessBlockedFilePerFile:
             f.write("invalid json {}\n")
             f.write(json.dumps({"m": 1, "t": "b", "x": 10, "y": 20}) + "\n")
 
-        blocked_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
-        water_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
-        trees_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
-        mines_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
+        blocked_by_map: dict[int, Coordinates] = {}
+        water_by_map: dict[int, Coordinates] = {}
+        trees_by_map: dict[int, Coordinates] = {}
+        mines_by_map: dict[int, Coordinates] = {}
 
         process_blocked_file(blocked_path, blocked_by_map, water_by_map, trees_by_map, mines_by_map)
 
@@ -120,10 +123,10 @@ class TestProcessBlockedFilePerFile:
             f.write(json.dumps({"m": "invalid", "t": "b", "x": 10, "y": 20}) + "\n")
             f.write(json.dumps({"m": 1, "t": "b", "x": 15, "y": 25}) + "\n")
 
-        blocked_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
-        water_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
-        trees_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
-        mines_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
+        blocked_by_map: dict[int, Coordinates] = {}
+        water_by_map: dict[int, Coordinates] = {}
+        trees_by_map: dict[int, Coordinates] = {}
+        mines_by_map: dict[int, Coordinates] = {}
 
         process_blocked_file(blocked_path, blocked_by_map, water_by_map, trees_by_map, mines_by_map)
 
@@ -138,10 +141,10 @@ class TestProcessBlockedFilePerFile:
             f.write(json.dumps({"m": 1, "t": "b", "x": "invalid", "y": 20}) + "\n")
             f.write(json.dumps({"m": 1, "t": "b", "x": 15, "y": 25}) + "\n")
 
-        blocked_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
-        water_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
-        trees_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
-        mines_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
+        blocked_by_map: dict[int, Coordinates] = {}
+        water_by_map: dict[int, Coordinates] = {}
+        trees_by_map: dict[int, Coordinates] = {}
+        mines_by_map: dict[int, Coordinates] = {}
 
         process_blocked_file(blocked_path, blocked_by_map, water_by_map, trees_by_map, mines_by_map)
 
@@ -151,10 +154,10 @@ class TestProcessBlockedFilePerFile:
     def test_process_blocked_file_per_file_nonexistent(self):
         """Test procesamiento con archivo inexistente."""
         nonexistent_path = Path("/nonexistent/blocked.json")
-        blocked_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
-        water_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
-        trees_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
-        mines_by_map: dict[int, set[tuple[int, int]]] = defaultdict(set)
+        blocked_by_map: dict[int, Coordinates] = {}
+        water_by_map: dict[int, Coordinates] = {}
+        trees_by_map: dict[int, Coordinates] = {}
+        mines_by_map: dict[int, Coordinates] = {}
 
         process_blocked_file(
             nonexistent_path, blocked_by_map, water_by_map, trees_by_map, mines_by_map
@@ -173,14 +176,14 @@ class TestProcessObjectsFilePerFile:
         with objects_path.open("w", encoding="utf-8") as f:
             f.write(json.dumps({"m": 1, "t": "tree", "x": 30, "y": 30}) + "\n")
 
-        trees_by_map: dict[int, set[tuple[int, int]]] = {}
-        mines_by_map: dict[int, set[tuple[int, int]]] = {}
-        blocked_by_map: dict[int, set[tuple[int, int]]] = {}
+        trees_by_map: dict[int, Coordinates] = {}
+        mines_by_map: dict[int, Coordinates] = {}
+        blocked_by_map: dict[int, Coordinates] = {}
         signs_by_map: dict[int, dict[tuple[int, int], int]] = {}
         doors_by_map: dict[int, dict[tuple[int, int], int]] = {}
-        water_by_map: dict[int, set[tuple[int, int]]] = {}
-        anvils_by_map: dict[int, set[tuple[int, int]]] = {}
-        forges_by_map: dict[int, set[tuple[int, int]]] = {}
+        water_by_map: dict[int, Coordinates] = {}
+        anvils_by_map: dict[int, Coordinates] = {}
+        forges_by_map: dict[int, Coordinates] = {}
 
         process_objects_file(
             objects_path,
@@ -204,14 +207,14 @@ class TestProcessObjectsFilePerFile:
             f.write(json.dumps({"m": 1, "t": "anvil", "x": 50, "y": 50}) + "\n")
             f.write(json.dumps({"m": 1, "t": "forge", "x": 60, "y": 60}) + "\n")
 
-        trees_by_map: dict[int, set[tuple[int, int]]] = {}
-        mines_by_map: dict[int, set[tuple[int, int]]] = {}
-        blocked_by_map: dict[int, set[tuple[int, int]]] = {}
+        trees_by_map: dict[int, Coordinates] = {}
+        mines_by_map: dict[int, Coordinates] = {}
+        blocked_by_map: dict[int, Coordinates] = {}
         signs_by_map: dict[int, dict[tuple[int, int], int]] = {}
         doors_by_map: dict[int, dict[tuple[int, int], int]] = {}
-        water_by_map: dict[int, set[tuple[int, int]]] = {}
-        anvils_by_map: dict[int, set[tuple[int, int]]] = {}
-        forges_by_map: dict[int, set[tuple[int, int]]] = {}
+        water_by_map: dict[int, Coordinates] = {}
+        anvils_by_map: dict[int, Coordinates] = {}
+        forges_by_map: dict[int, Coordinates] = {}
 
         process_objects_file(
             objects_path,
@@ -236,14 +239,14 @@ class TestProcessObjectsFilePerFile:
         with objects_path.open("w", encoding="utf-8") as f:
             f.write(json.dumps({"m": 1, "t": "water", "x": 5, "y": 5}) + "\n")
 
-        trees_by_map: dict[int, set[tuple[int, int]]] = {}
-        mines_by_map: dict[int, set[tuple[int, int]]] = {}
-        blocked_by_map: dict[int, set[tuple[int, int]]] = {}
+        trees_by_map: dict[int, Coordinates] = {}
+        mines_by_map: dict[int, Coordinates] = {}
+        blocked_by_map: dict[int, Coordinates] = {}
         signs_by_map: dict[int, dict[tuple[int, int], int]] = {}
         doors_by_map: dict[int, dict[tuple[int, int], int]] = {}
-        water_by_map: dict[int, set[tuple[int, int]]] = {}
-        anvils_by_map: dict[int, set[tuple[int, int]]] = {}
-        forges_by_map: dict[int, set[tuple[int, int]]] = {}
+        water_by_map: dict[int, Coordinates] = {}
+        anvils_by_map: dict[int, Coordinates] = {}
+        forges_by_map: dict[int, Coordinates] = {}
 
         process_objects_file(
             objects_path,
@@ -269,14 +272,14 @@ class TestProcessObjectsFilePerFile:
             f.write(json.dumps({"m": 1, "t": "sign", "x": 70, "y": 70, "g": 1001}) + "\n")
             f.write(json.dumps({"m": 1, "t": "door", "x": 80, "y": 80, "g": 2001}) + "\n")
 
-        trees_by_map: dict[int, set[tuple[int, int]]] = {}
-        mines_by_map: dict[int, set[tuple[int, int]]] = {}
-        blocked_by_map: dict[int, set[tuple[int, int]]] = {}
+        trees_by_map: dict[int, Coordinates] = {}
+        mines_by_map: dict[int, Coordinates] = {}
+        blocked_by_map: dict[int, Coordinates] = {}
         signs_by_map: dict[int, dict[tuple[int, int], int]] = {}
         doors_by_map: dict[int, dict[tuple[int, int], int]] = {}
-        water_by_map: dict[int, set[tuple[int, int]]] = {}
-        anvils_by_map: dict[int, set[tuple[int, int]]] = {}
-        forges_by_map: dict[int, set[tuple[int, int]]] = {}
+        water_by_map: dict[int, Coordinates] = {}
+        anvils_by_map: dict[int, Coordinates] = {}
+        forges_by_map: dict[int, Coordinates] = {}
 
         process_objects_file(
             objects_path,
@@ -302,14 +305,14 @@ class TestProcessObjectsFilePerFile:
             f.write(json.dumps({"m": 1, "t": "sign", "x": 70, "y": 70, "g": "invalid"}) + "\n")
             f.write(json.dumps({"m": 1, "t": "sign", "x": 75, "y": 75, "g": 1001}) + "\n")
 
-        trees_by_map: dict[int, set[tuple[int, int]]] = {}
-        mines_by_map: dict[int, set[tuple[int, int]]] = {}
-        blocked_by_map: dict[int, set[tuple[int, int]]] = {}
+        trees_by_map: dict[int, Coordinates] = {}
+        mines_by_map: dict[int, Coordinates] = {}
+        blocked_by_map: dict[int, Coordinates] = {}
         signs_by_map: dict[int, dict[tuple[int, int], int]] = {}
         doors_by_map: dict[int, dict[tuple[int, int], int]] = {}
-        water_by_map: dict[int, set[tuple[int, int]]] = {}
-        anvils_by_map: dict[int, set[tuple[int, int]]] = {}
-        forges_by_map: dict[int, set[tuple[int, int]]] = {}
+        water_by_map: dict[int, Coordinates] = {}
+        anvils_by_map: dict[int, Coordinates] = {}
+        forges_by_map: dict[int, Coordinates] = {}
 
         process_objects_file(
             objects_path,

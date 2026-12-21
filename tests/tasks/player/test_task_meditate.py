@@ -1,5 +1,6 @@
 """Tests para TaskMeditate."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -7,6 +8,9 @@ import pytest
 from src.commands.base import CommandResult
 from src.commands.meditate_command import MeditateCommand
 from src.tasks.player.task_meditate import TaskMeditate
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 @pytest.mark.asyncio
@@ -29,7 +33,7 @@ class TestTaskMeditate:
 
         # Packet: MEDITATE (79)
         data = bytes([79])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskMeditate(
             data, message_sender, meditate_handler=meditate_handler, session_data=session_data
@@ -59,7 +63,7 @@ class TestTaskMeditate:
         )
 
         data = bytes([79])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         task = TaskMeditate(
             data, message_sender, meditate_handler=meditate_handler, session_data=session_data
@@ -84,7 +88,7 @@ class TestTaskMeditate:
         meditate_handler.handle = AsyncMock()
 
         data = bytes([79])
-        session_data = {}  # Sin user_id
+        session_data: SessionState = {}  # Sin user_id
 
         task = TaskMeditate(
             data, message_sender, meditate_handler=meditate_handler, session_data=session_data
@@ -102,7 +106,7 @@ class TestTaskMeditate:
         message_sender = MagicMock()
 
         data = bytes([79])
-        session_data = {"user_id": 1}
+        session_data: SessionState = {"user_id": 1}
 
         # Sin handler
         task = TaskMeditate(data, message_sender, meditate_handler=None, session_data=session_data)

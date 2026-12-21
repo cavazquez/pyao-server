@@ -1,19 +1,25 @@
 """Gestor de sesiones de usuario."""
 
 import logging
-from typing import Any
+from collections.abc import Mapping
+from typing import TypedDict, cast
 
 logger = logging.getLogger(__name__)
 
-# Tipo para datos de sesión
-SessionData = dict[str, Any]
+
+class SessionState(TypedDict, total=False):
+    """Una conexión puede existir antes del login y conservar una tirada para el alta."""
+
+    user_id: int
+    username: str
+    dice_attributes: dict[str, int]
 
 
 class SessionManager:
     """Gestor estático para operaciones de sesión de usuario."""
 
     @staticmethod
-    def get_user_id(session_data: dict[str, Any] | None) -> int | None:
+    def get_user_id(session_data: Mapping[str, object] | None) -> int | None:
         """Obtiene el user_id de la sesión.
 
         Args:
@@ -26,13 +32,13 @@ class SessionManager:
             return None
 
         user_id = session_data.get("user_id")
-        if not user_id or not isinstance(user_id, int):
+        if not isinstance(user_id, int) or isinstance(user_id, bool) or user_id <= 0:
             return None
 
-        return int(user_id)
+        return user_id
 
     @staticmethod
-    def get_username(session_data: dict[str, Any] | None) -> str | None:
+    def get_username(session_data: Mapping[str, object] | None) -> str | None:
         """Obtiene el username de la sesión.
 
         Args:
@@ -52,7 +58,7 @@ class SessionManager:
 
     @staticmethod
     def set_user_session(
-        session_data: dict[str, Any],
+        session_data: SessionState,
         user_id: int,
         username: str,
     ) -> None:
@@ -68,7 +74,7 @@ class SessionManager:
         logger.info("User ID %d y username %s guardados en sesión", user_id, username)
 
     @staticmethod
-    def clear_session(session_data: dict[str, Any] | None) -> None:
+    def clear_session(session_data: SessionState | None) -> None:
         """Limpia los datos de la sesión.
 
         Args:
@@ -78,11 +84,13 @@ class SessionManager:
             return
 
         user_id = session_data.get("user_id")
-        session_data.clear()
+        # Todas las claves son opcionales. El cierre también quita datos adicionales
+        # y debe vaciar el mismo diccionario que conservan las tareas del jugador.
+        cast("dict[str, object]", session_data).clear()
         logger.info("Sesión limpiada para user_id %s", user_id)
 
     @staticmethod
-    def is_logged_in(session_data: dict[str, Any] | None) -> bool:
+    def is_logged_in(session_data: Mapping[str, object] | None) -> bool:
         """Verifica si hay un usuario logueado en la sesión.
 
         Args:

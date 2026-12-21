@@ -10,6 +10,7 @@ from src.tasks.task import Task
 if TYPE_CHECKING:
     from src.command_handlers.request_attributes_handler import RequestAttributesCommandHandler
     from src.messaging.message_sender import MessageSender
+    from src.network.session_manager import SessionState
 
 logger = logging.getLogger(__name__)
 
@@ -25,7 +26,7 @@ class TaskRequestAttributes(Task):
         data: bytes,
         message_sender: MessageSender,
         request_attributes_handler: RequestAttributesCommandHandler | None = None,
-        session_data: dict[str, dict[str, int]] | None = None,
+        session_data: SessionState | None = None,
     ) -> None:
         """Inicializa la tarea de solicitud de atributos.
 
@@ -70,14 +71,6 @@ class TaskRequestAttributes(Task):
                 )
                 await self.message_sender.send_attributes(0, 0, 0, 0, 0)
                 return
-
-            # Convertir user_id a int
-            if isinstance(user_id, dict):
-                logger.error("user_id en sesión es un dict, esperaba int")
-                await self.message_sender.send_attributes(0, 0, 0, 0, 0)
-                return
-
-            user_id = int(user_id)
 
         # Crear comando (solo datos)
         command = RequestAttributesCommand(user_id=user_id, dice_attributes=dice_attributes)

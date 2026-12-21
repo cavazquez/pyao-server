@@ -1,11 +1,15 @@
 """Tests para TaskRequestClanDetails."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
 from src.commands.base import CommandResult
 from src.tasks.clan.task_request_clan_details import TaskRequestClanDetails
+
+if TYPE_CHECKING:
+    from src.network.session_manager import SessionState
 
 
 @pytest.fixture
@@ -33,7 +37,7 @@ async def test_request_clan_details_success(
     mock_handler: MagicMock,
 ) -> None:
     """Test solicitar detalles del clan exitosamente."""
-    session = {"user_id": 1}
+    session: SessionState = {"user_id": 1}
 
     task = TaskRequestClanDetails(b"\x00", mock_message_sender, mock_handler, session)
     await task.execute()
@@ -54,7 +58,7 @@ async def test_request_clan_details_no_user_id(
     mock_handler: MagicMock,
 ) -> None:
     """Test solicitar detalles sin user_id en sesión."""
-    session: dict[str, int] = {}
+    session: SessionState = {}
 
     task = TaskRequestClanDetails(b"\x00", mock_message_sender, mock_handler, session)
     await task.execute()
@@ -73,7 +77,7 @@ async def test_request_clan_details_no_handler(
     mock_message_sender: MagicMock,
 ) -> None:
     """Test solicitar detalles sin handler disponible."""
-    session = {"user_id": 1}
+    session: SessionState = {"user_id": 1}
 
     task = TaskRequestClanDetails(b"\x00", mock_message_sender, None, session)
     await task.execute()
@@ -93,7 +97,7 @@ async def test_request_clan_details_handler_error(
     mock_handler.handle = AsyncMock(
         return_value=CommandResult(success=False, error_message="No tienes un clan")
     )
-    session = {"user_id": 1}
+    session: SessionState = {"user_id": 1}
 
     task = TaskRequestClanDetails(b"\x00", mock_message_sender, mock_handler, session)
     await task.execute()
@@ -111,7 +115,7 @@ async def test_request_clan_details_error_no_message(
 ) -> None:
     """Test error sin mensaje específico."""
     mock_handler.handle = AsyncMock(return_value=CommandResult(success=False, error_message=None))
-    session = {"user_id": 1}
+    session: SessionState = {"user_id": 1}
 
     task = TaskRequestClanDetails(b"\x00", mock_message_sender, mock_handler, session)
     await task.execute()
