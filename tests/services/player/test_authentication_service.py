@@ -1,5 +1,6 @@
 """Tests para AuthenticationService."""
 
+from typing import cast
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -121,7 +122,7 @@ async def test_authenticate_repo_not_available():
     message_sender = MessageSender(connection)
 
     # Crear servicio con repo None
-    auth_service = AuthenticationService(None, message_sender)  # type: ignore[arg-type]
+    auth_service = AuthenticationService(cast("AccountRepository", None), message_sender)
 
     result = await auth_service.authenticate("testuser", "password123")
 

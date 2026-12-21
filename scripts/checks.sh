@@ -149,7 +149,7 @@ if [[ "$SKIP_TY" == false ]]; then
     echo -e "${YELLOW}🔬 Verificando tipos (ty)...${NC}"
     uv run --locked python scripts/check_annotations.py
     uv run --locked ty check
-    uv run --locked ty check tests --config 'src.include=["tests"]' --baseline tests/ty-baseline.json
+    uv run --locked ty check tests --config 'src.include=["tests"]'
     echo -e "${GREEN}   ✓ Sin errores de tipos${NC} ($(elapsed $t))"
     echo ""
 fi

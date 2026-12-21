@@ -200,7 +200,9 @@ def test_validate_drop_packet_success() -> None:
 
 def test_validate_drop_packet_invalid_slot() -> None:
     """Verifica que validate_drop_packet retorna error con slot inválido."""
-    invalid_slot = max(config.get("game.inventory.max_slots", 30) + 1, 32)
+    limit = config.get("game.inventory.max_slots", 30)
+    assert isinstance(limit, int)
+    invalid_slot = max(limit + 1, 32)
     data = bytes([ClientPacketID.DROP, invalid_slot]) + struct.pack("<H", 10)
     reader = PacketReader(data)
     validator = PacketValidator(reader)

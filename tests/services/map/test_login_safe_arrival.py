@@ -2,6 +2,7 @@
 
 import asyncio
 from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -9,6 +10,9 @@ import pytest
 from src.command_handlers.login_handler import LoginCommandHandler
 from src.game.coordinate_mask import CoordinateMask
 from src.game.map_manager import MapManager
+
+if TYPE_CHECKING:
+    from src.services.map.player_map_service import PlayerMapService
 
 
 @pytest.fixture
@@ -45,7 +49,7 @@ def login_world():
             None,
             None,
             None,
-            SimpleNamespace(map_resources=resources),
+            cast("PlayerMapService", SimpleNamespace(map_resources=resources)),
             sender,
             {},
         )

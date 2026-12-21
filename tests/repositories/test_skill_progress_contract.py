@@ -13,6 +13,7 @@ from src.network.msg_skills import build_skill_catalog_response
 from src.operations.redis_schema import apply_ordered_steps
 from src.repositories.player_repository import PlayerRepository
 from src.utils.redis_config import RedisKeys
+from tests.typed_helpers import require_value
 
 LEGACY = {
     "magia": "10",
@@ -78,7 +79,7 @@ async def test_experience_updates_do_not_overwrite_levels_or_lose_concurrent_gai
     await repository.set_skills(123, magia=10, talar=0)
     required = skill_threshold(10)
     assert await repository.add_skill_experience(123, "magia", required) == (required, True)
-    assert (await repository.get_skills(123))["magia"] == 11
+    assert require_value(await repository.get_skills(123))["magia"] == 11
     await redis_client.hset(
         RedisKeys.player_skills(123), mapping={"xp:talar": "99", "partial:talar": "199"}
     )

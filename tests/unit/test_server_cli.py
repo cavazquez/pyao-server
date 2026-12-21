@@ -203,6 +203,7 @@ class TestServerCLI:
         cli = ServerCLI()
 
         # Verificar que tiene descripción
+        assert cli.parser.description is not None
         assert "PyAO Server" in cli.parser.description
 
         # Verificar que tiene epilog con ejemplos

@@ -4,11 +4,15 @@ import itertools
 import json
 from pathlib import Path
 from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
 from src.services.fishing_zones import FishingZones
 from src.services.gathering import gather
+
+if TYPE_CHECKING:
+    from src.services.map.map_resources_service import MapResourcesService
 
 
 @pytest.fixture
@@ -41,7 +45,7 @@ def sea(tmp_path, monkeypatch):
 
     terrain = SimpleNamespace(has_water=water, maps_dir=tmp_path)
     monkeypatch.setattr("src.services.fishing_zones.data_dir", lambda: data)
-    return FishingZones(terrain, rules)
+    return FishingZones(cast("MapResourcesService", terrain), rules)
 
 
 def test_island_is_a_real_coast_and_distance_is_cached(sea):

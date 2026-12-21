@@ -157,7 +157,7 @@ class TestMapManagerBuildBlockedData:
 
     def test_build_blocked_data_with_exits(self) -> None:
         """Test _build_blocked_data con tiles de exit."""
-        blocked_tiles = [
+        blocked_tiles: list[dict[str, object]] = [
             {"x": 10, "y": 20, "type": "building"},
             {"x": 50, "y": 1, "type": "exit", "to_map": 2, "to_x": 50, "to_y": 99},
             {"x": 1, "y": 50, "type": "exit", "to_map": 3, "to_x": 99, "to_y": 50},
@@ -179,7 +179,7 @@ class TestMapManagerBuildBlockedData:
 
     def test_build_blocked_data_no_exits(self) -> None:
         """Test _build_blocked_data sin tiles de exit."""
-        blocked_tiles = [
+        blocked_tiles: list[dict[str, object]] = [
             {"x": 10, "y": 20, "type": "building"},
             {"x": 15, "y": 25, "type": "wall"},
         ]
@@ -200,7 +200,7 @@ class TestMapManagerBuildBlockedData:
 
     def test_build_blocked_data_invalid_coords(self) -> None:
         """Test _build_blocked_data con coordenadas inválidas."""
-        blocked_tiles = [
+        blocked_tiles: list[dict[str, object]] = [
             {"x": "invalid", "y": 20},  # x inválido
             {"x": 10, "y": "invalid"},  # y inválido
             {"x": 10, "y": 20},  # Válido

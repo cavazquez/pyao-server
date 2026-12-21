@@ -25,7 +25,7 @@ async def test_batches_preserve_position_defaults_and_health_semantics(
         (4, {"level": "1"}),
     ]:
         await redis.hset(RedisKeys.player_position(user), mapping={"x": str(user)})
-        await redis.hset(RedisKeys.player_user_stats(user), mapping=stats)
+        await redis_client.hset(RedisKeys.player_user_stats(user), mapping=stats)
     await redis.hset(RedisKeys.player_position(5), mapping={"x": "5"})
     repo = PlayerRepository(redis_client)
     assert await repo.get_positions([]) == {}

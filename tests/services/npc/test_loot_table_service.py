@@ -237,6 +237,7 @@ def test_every_npc_has_a_valid_profile_and_level(policy):
         profile = item.get("loot_profile", "none")
         assert profile in policy.rules["profiles"]
         if profile != "none":
+            assert isinstance(item["nivel"], int)
             assert 1 <= item["nivel"] <= 255
     for npc_id in (1, 4, 7, 10):
         assert policy.get_loot_for_npc(npc_id) == []

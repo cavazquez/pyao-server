@@ -41,23 +41,31 @@ def test_stop_is_graceful_and_only_signals_own_process(tmp_path, monkeypatch):
     original = subprocess.Popen
     supervisor = ServerProcess([])
 
-    def start_owned(_command, **kwargs: object):
-        return original([sys.executable, "-c", script], **kwargs)
+    def start_owned(_command, *, stdout, stderr, start_new_session: bool, creationflags: int):
+        return original(
+            [sys.executable, "-c", script],
+            stdout=stdout,
+            stderr=stderr,
+            start_new_session=start_new_session,
+            creationflags=creationflags,
+        )
 
     with original([sys.executable, "-c", "import time; time.sleep(30)"]) as unrelated:
         try:
             with patch("src.desktop.indicator.subprocess.Popen", side_effect=start_owned):
                 supervisor.start()
-            wait_ready(supervisor.process, supervisor.log)
+            process = supervisor.process
+            assert process is not None
+            wait_ready(process, supervisor.log)
             assert supervisor.log.stat().st_mode & 0o777 == 0o600
             supervisor.stop()
-            supervisor.process.wait(timeout=5)
+            process.wait(timeout=5)
             assert done.read_text() == "closed"
             assert unrelated.poll() is None
             assert "detenido (0)" in supervisor.title()
             supervisor.stop()  # Repetir tras terminar no señaliza otro PID.
         finally:
-            if supervisor.process.poll() is None:
+            if supervisor.process is not None and supervisor.process.poll() is None:
                 supervisor.process.kill()
                 supervisor.process.wait()
             unrelated.terminate()
@@ -85,15 +93,32 @@ def test_closing_indicator_detaches_instead_of_stopping_own_server(
     original = subprocess.Popen
     bridges = []
 
-    def start(command, **kwargs: object):
+    def start(
+        command,
+        *,
+        stdin=None,
+        stdout=None,
+        stderr=None,
+        text: bool = False,
+        bufsize: int = -1,
+        start_new_session: bool = False,
+        creationflags: int = 0,
+    ):
         if command[:3] == [sys.executable, "-m", "src.run_server"]:
             command = [
                 sys.executable,
                 "-c",
                 "import time; print('READY',flush=True); time.sleep(30)",
             ]
-            return original(command, **kwargs)
-        process = original(command, **kwargs)
+            return original(
+                command,
+                stdout=stdout,
+                stderr=stderr,
+                start_new_session=start_new_session,
+                creationflags=creationflags,
+            )
+        assert text
+        process = original(command, stdin=stdin, stdout=stdout, text=True, bufsize=bufsize)
         bridges.append(process)
         return process
 

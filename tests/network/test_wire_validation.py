@@ -7,6 +7,7 @@ import operator
 import struct
 from pathlib import Path
 from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
@@ -16,6 +17,9 @@ from src.network.capabilities import CAPABILITIES_VERSION, NEGOTIATION_WINDOW_SE
 from src.network.packet_framer import CONTRACT, FramingError, PacketFramer, validate_packet
 from src.network.packet_id import ClientPacketID
 from src.server import ArgentumServer
+
+if TYPE_CHECKING:
+    from src.network.client_connection import ClientConnection
 
 FIXTURES = json.loads(
     (Path(__file__).parents[2] / "src/network/protocol/fixtures.json").read_text()
@@ -128,9 +132,13 @@ def test_authenticated_state_and_extension_gates():
     connection = SimpleNamespace(
         is_authenticated=False, capabilities=SimpleNamespace(enabled=Capability.NONE)
     )
-    server._validate_packet_state(bytes([ClientPacketID.PING]), connection)
+    server._validate_packet_state(
+        bytes([ClientPacketID.PING]), cast("ClientConnection", connection)
+    )
     with pytest.raises(FramingError):
-        server._validate_packet_state(bytes([ClientPacketID.ATTACK]), connection)
+        server._validate_packet_state(
+            bytes([ClientPacketID.ATTACK]), cast("ClientConnection", connection)
+        )
     connection.is_authenticated = True
     for packet_id in (
         ClientPacketID.LOGIN,
@@ -138,6 +146,8 @@ def test_authenticated_state_and_extension_gates():
         ClientPacketID.TRADE_ACTION,
     ):
         with pytest.raises(FramingError):
-            server._validate_packet_state(bytes([packet_id]), connection)
+            server._validate_packet_state(bytes([packet_id]), cast("ClientConnection", connection))
     connection.capabilities.enabled = Capability.TRADE_STATE
-    server._validate_packet_state(bytes([ClientPacketID.TRADE_ACTION]), connection)
+    server._validate_packet_state(
+        bytes([ClientPacketID.TRADE_ACTION]), cast("ClientConnection", connection)
+    )

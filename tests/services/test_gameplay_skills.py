@@ -32,6 +32,7 @@ from src.services.personal_skills import hide, steal, survival, tame
 from src.utils.gold_atomic import operation_id
 from src.utils.inventory_slot import InventorySlot
 from src.utils.redis_config import RedisKeys
+from tests.typed_helpers import require_value
 
 
 @pytest.mark.asyncio
@@ -112,8 +113,8 @@ async def test_crafting_confirms_actual_materials_product_and_training(
     iid = ""
     if individual:
         await migrate_items(world.redis.redis)
-        iid = InventorySlot.parse(
-            await world.redis.hget(RedisKeys.player_inventory(1), "slot_1")
+        iid = require_value(
+            InventorySlot.parse(await world.redis.hget(RedisKeys.player_inventory(1), "slot_1"))
         ).instance_ids[0]
     identity = operation_id()
     with patch("src.services.crafting.random.random", return_value=0.0 if success else 0.999):
@@ -213,8 +214,8 @@ async def test_physical_attack_uses_real_weapon_and_consumes_ammo_once(
     if individual:
         await migrate_items(world.redis.redis)
         if weapon:
-            iid = InventorySlot.parse(
-                await world.redis.hget(RedisKeys.player_inventory(1), "slot_1")
+            iid = require_value(
+                InventorySlot.parse(await world.redis.hget(RedisKeys.player_inventory(1), "slot_1"))
             ).instance_ids[0]
     with patch(
         "src.services.combat.physical_plan.random.random",

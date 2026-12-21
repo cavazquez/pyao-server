@@ -3,6 +3,7 @@
 import asyncio
 import time
 from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -16,6 +17,10 @@ from src.services.map.door_service import DoorService
 from src.services.map.door_world import DoorWorld
 from src.utils.redis_config import RedisKeys
 from src.utils.resource_transaction import transact
+
+if TYPE_CHECKING:
+    from src.repositories.player_repository import PlayerRepository
+    from src.services.map.map_resources_service import MapResourcesService
 
 
 async def make_world(redis):
@@ -37,7 +42,9 @@ async def make_world(redis):
         },
         has_water=lambda *_: False,
     )
-    doors = DoorWorld(maps, terrain, DoorRepository(redis), DoorService())
+    doors = DoorWorld(
+        maps, cast("MapResourcesService", terrain), DoorRepository(redis), DoorService()
+    )
     await doors.restore()
     senders = [AsyncMock(), AsyncMock()]
     for user, sender in enumerate(senders, 1):
@@ -62,7 +69,15 @@ async def make_player_click_world(redis, *, on_door=True):
         redis=redis, get_position=AsyncMock(return_value={"map": 1, "x": 45, "y": 62})
     )
     handler = LeftClickCommandHandler(
-        player_repo, maps, terrain, None, None, doors.catalog, doors.repository, redis, senders[1]
+        cast("PlayerRepository", player_repo),
+        maps,
+        terrain,
+        None,
+        None,
+        doors.catalog,
+        doors.repository,
+        redis,
+        senders[1],
     )
     return handler, doors, maps, senders
 

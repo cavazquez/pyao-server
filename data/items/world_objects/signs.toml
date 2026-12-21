@@ -689,19 +689,19 @@ VGrande = 514
 [[item]]
 id = 987
 Name = "Estatua de Otto Wallace"
-GrhIndex = 0
+GrhIndex = 18995
 ObjType = 8
 Agarrable = 1
-Texto = ""
+Texto = "Homenaje a Otto Wallace."
 VGrande = 18996
 
 [[item]]
 id = 989
 Name = "Estatua del Panda"
-GrhIndex = 0
+GrhIndex = 19714
 ObjType = 8
 Agarrable = 1
-Texto = ""
+Texto = "Homenaje al Oso Panda."
 VGrande = 19715
 
 [[item]]

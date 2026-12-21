@@ -1,5 +1,6 @@
 """Tests para UseItemCommandHandler."""
 
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -10,6 +11,9 @@ from src.commands.walk_command import WalkCommand
 from src.models.item_constants import BOAT_ITEM_ID
 from src.models.item_types import ObjType, TipoPocion
 from src.models.player_stats import PlayerAttributes
+
+if TYPE_CHECKING:
+    from src.repositories.player_repository import PlayerRepository
 
 
 @pytest.fixture
@@ -96,7 +100,7 @@ async def test_handle_no_player_repo(
 ) -> None:
     """Test usar item sin PlayerRepository."""
     handler = UseItemCommandHandler(
-        player_repo=None,  # type: ignore[arg-type]
+        player_repo=cast("PlayerRepository", None),
         map_resources=None,
         account_repo=None,
         message_sender=mock_message_sender,

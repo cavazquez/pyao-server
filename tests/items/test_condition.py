@@ -17,10 +17,12 @@ def test_policy_preserves_graphics_and_only_scales_stats(item_id):
     """Un ejemplar conserva su tipo, gráficos, y estadísticas base sin mutarlas."""
     state = new_state("a" * 32, item_id, "player:1:inventory|slot_1", 100)
     state["uses_spent"] = str(int(state["max_uses"]) // 2)
-    base = {"MinHit": 10, "MaxDef": 20, "Anim": 3, "Name": "Ejemplar"}
+    base: dict[str, object] = {"MinHit": 10, "MaxDef": 20, "Anim": 3, "Name": "Ejemplar"}
     assert effective(base, state, 100)["Anim"] == 3
     assert base == {"MinHit": 10, "MaxDef": 20, "Anim": 3, "Name": "Ejemplar"}
-    assert 0 <= effective(base, state, 100)["MinHit"] <= 10
+    min_hit = effective(base, state, 100)["MinHit"]
+    assert isinstance(min_hit, int)
+    assert 0 <= min_hit <= 10
     assert individual(item_id)
 
 

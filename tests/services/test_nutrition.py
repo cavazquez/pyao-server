@@ -14,12 +14,13 @@ from src.repositories.player_repository import PlayerRepository
 from src.services.nutrition import NutritionRule, consume_nutrition
 from src.utils.gold_atomic import operation_id
 from src.utils.redis_config import RedisKeys
+from tests.typed_helpers import require_value
 
 CATALOG = ItemCatalog()
 CONSUMABLES = [
     i
     for i in CATALOG.get_all_item_ids()
-    if CATALOG.get_item_data(i)["ObjType"]
+    if require_value(CATALOG.get_item_data(i))["ObjType"]
     in {ObjType.COMIDA, ObjType.BEBIDA, ObjType.BOTELLAS_LLENAS}
 ]
 
@@ -53,7 +54,7 @@ async def test_all_catalog_food_and_drinks_use_their_real_effects(
     monkeypatch.setattr("src.services.nutrition.require_durable", AsyncMock())
     await seed(redis_client, item_id)
     raw = CATALOG.get_item_data(item_id)
-    rule = NutritionRule.from_item(item_id, raw)
+    rule = NutritionRule.from_item(item_id, require_value(raw))
     identity = operation_id()
     first = await consume_nutrition(redis_client.redis, 1, 1, identity, rule, 30, 20)
     assert first["applied"]
@@ -76,7 +77,7 @@ async def test_two_uses_of_last_food_do_not_duplicate_effects(redis_client, monk
     """Dos comandos nuevos que compiten por el mismo pez sólo restauran una vez."""
     monkeypatch.setattr("src.services.nutrition.require_durable", AsyncMock())
     await seed(redis_client, 139, quantity=1)
-    rule = NutritionRule.from_item(139, CATALOG.get_item_data(139))
+    rule = NutritionRule.from_item(139, require_value(CATALOG.get_item_data(139)))
     results = await asyncio.gather(
         *(
             consume_nutrition(redis_client.redis, 1, 1, operation_id(), rule, 30, 20)
@@ -104,7 +105,7 @@ async def test_invalid_consumption_does_not_lose_the_item(redis_client, monkeypa
         1,
         1,
         operation_id(),
-        NutritionRule.from_item(item_id, CATALOG.get_item_data(item_id)),
+        NutritionRule.from_item(item_id, require_value(CATALOG.get_item_data(item_id))),
         1 if kind == "full_waterskin" else 30,
         20,
     )
@@ -123,9 +124,9 @@ async def test_use_item_routes_a_fish_through_real_inventory_and_updates(redis_c
     handler = UseItemCommandHandler(player, None, None, sender, item_catalog=CATALOG)
     result = await handler.handle(UseItemCommand(1, 1))
     assert result.success
-    assert result.data["handled"]
+    assert require_value(result.data)["handled"]
     assert await InventoryRepository(redis_client).get_slot(1, 1) is None
-    assert (await player.get_hunger_thirst(1))["min_hunger"] == 75
+    assert require_value(await player.get_hunger_thirst(1))["min_hunger"] == 75
     sender.send_update_hunger_and_thirst.assert_awaited_once_with(
         max_water=100, min_water=0, max_hunger=100, min_hunger=75
     )

@@ -257,7 +257,19 @@ class DatasetValidator:
         for entry in self.items.values():
             self.integer(entry, "ObjType", 1)
             self.integer(entry, "GrhIndex", 0, 2147483647)
-            if entry.data.get("GrhIndex") == 0:
+            invisible = entry.data.get("invisible_marker", False)
+            if invisible is not False and (
+                invisible is not True
+                or entry.data.get("ObjType") != ObjType.TELEPORT
+                or entry.data.get("Agarrable") != 1
+                or entry.data.get("GrhIndex") != 0
+            ):
+                self.problem(
+                    entry,
+                    "invisible_marker",
+                    "Se requiere un marcador de mapa fijo de tipo teleport sin gráfico",
+                )
+            elif entry.data.get("GrhIndex") == 0 and invisible is not True:
                 self.problem(
                     entry,
                     "GrhIndex",

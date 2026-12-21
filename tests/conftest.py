@@ -1,5 +1,6 @@
 """Configuración de fixtures para tests."""
 
+import json
 import socket
 import time
 from unittest.mock import AsyncMock, MagicMock
@@ -11,6 +12,7 @@ from fakeredis import aioredis
 from src.items import ledger, migration
 from src.utils import resource_transaction
 from src.utils.redis_client import RedisClient
+from src.utils.resource_transaction import Decision
 
 
 def pytest_sessionstart() -> None:
@@ -111,12 +113,33 @@ def fake_item_ledger_reader(monkeypatch):
     """Reproduce el lector Lua únicamente en fakeredis; la integración usa Redis real."""
     original = ledger.read_states
     original_enqueue = migration._enqueue_migration
+    original_merchant = migration._migrate_new_merchant
 
     def enqueue(pipe, resources, snapshot, writes):
         if pipe.connection_pool.connection_class.__module__.startswith("fakeredis"):
             resource_transaction._enqueue_writes(pipe, {r.key: r for r in resources}, writes)
         else:
             original_enqueue(pipe, resources, snapshot, writes)
+
+    async def merchant(pipe, resource, backup, snapshot, original, epoch):
+        if not pipe.connection_pool.connection_class.__module__.startswith("fakeredis"):
+            await original_merchant(pipe, resource, backup, snapshot, original, epoch)
+            return
+        # fakeredis sin Lua usa la misma proyección y WATCH de todas las altas;
+        # el script de producción se prueba además contra Redis real.
+        decision, resources = await ledger.finish(
+            pipe,
+            snapshot,
+            (resource,),
+            f"migration-v1:{resource.key}",
+            Decision({"applied": True}, {resource.key: original}),
+            epoch,
+            {},
+        )
+        pipe.multi()
+        pipe.set(backup, json.dumps(original, sort_keys=True))
+        resource_transaction._enqueue_writes(pipe, {r.key: r for r in resources}, decision.writes)
+        await pipe.execute()
 
     async def read(pipe, keys):
         if not pipe.connection_pool.connection_class.__module__.startswith("fakeredis"):
@@ -133,3 +156,4 @@ def fake_item_ledger_reader(monkeypatch):
 
     monkeypatch.setattr(ledger, "read_states", read)
     monkeypatch.setattr(migration, "_enqueue_migration", enqueue)
+    monkeypatch.setattr(migration, "_migrate_new_merchant", merchant)

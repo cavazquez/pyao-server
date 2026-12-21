@@ -78,9 +78,9 @@ def test_lost_ack_after_commit_is_recoverable_without_duplicate_step():
     execute = pipeline_type.execute
     already_failed = False
 
-    def lose_ack(self, *args: object, **kwargs: object):
+    def lose_ack(self, raise_on_error: bool = True):
         nonlocal already_failed
-        result = execute(self, *args, **kwargs)
+        result = execute(self, raise_on_error=raise_on_error)
         if not already_failed:
             already_failed = True
             msg = "Respuesta perdida después de EXEC"

@@ -1,6 +1,7 @@
 """Tests adicionales para NPCAIService - m?todos no cubiertos."""
 
 import time
+from typing import cast
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -493,7 +494,9 @@ class TestTryMoveTowards:
         assert result is True
         assert sample_npc.x == 51
         assert sample_npc.y == 50
-        ai_service.npc_service.move_npc.assert_awaited_once_with(sample_npc, 51, 50, 2)
+        cast("AsyncMock", ai_service.npc_service.move_npc).assert_awaited_once_with(
+            sample_npc, 51, 50, 2
+        )
 
     @pytest.mark.asyncio
     async def test_try_move_towards_pathfinding_tile_occupied(
@@ -547,7 +550,9 @@ class TestTryMoveTowards:
         assert result is True
         assert sample_npc.x == 51  # Se movi? al Este
         assert sample_npc.y == 50
-        ai_service.npc_service.move_npc.assert_awaited_once_with(sample_npc, 51, 50, 2)
+        cast("AsyncMock", ai_service.npc_service.move_npc).assert_awaited_once_with(
+            sample_npc, 51, 50, 2
+        )
 
     @pytest.mark.asyncio
     async def test_try_move_towards_simple_movement_blocked(

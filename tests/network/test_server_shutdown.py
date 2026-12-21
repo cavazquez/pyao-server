@@ -4,11 +4,15 @@ import asyncio
 import logging
 import ssl
 from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
 from src.server import ArgentumServer
+
+if TYPE_CHECKING:
+    from src.core.dependency_container import DependencyContainer
 
 
 @pytest.mark.asyncio
@@ -36,7 +40,7 @@ async def test_reader_failure_releases_session_and_classifies_error(
         increment_connections=AsyncMock(),
         decrement_connections=AsyncMock(),
     )
-    server.deps = SimpleNamespace(redis_client=database)
+    server.deps = cast("DependencyContainer", SimpleNamespace(redis_client=database))
     caplog.set_level(logging.INFO, logger="src.server")
     with patch.object(server, "_cleanup_player", new_callable=AsyncMock) as cleanup:
         handling = asyncio.create_task(server.handle_client(reader, writer))
@@ -79,10 +83,10 @@ async def test_stop_closes_tls_handshake_before_handler_is_created() -> None:
     try:
         await asyncio.sleep(0.01)
         assert not server._client_tasks
-        assert len(server.server._clients) == 1
+        assert len(vars(server.server)["_clients"]) == 1
         with patch("src.server.close_password_executor", new=AsyncMock()):
             await asyncio.wait_for(server.stop(), 2.2)
-        assert not server.server._clients
+        assert not vars(server.server)["_clients"]
         assert await asyncio.wait_for(reader.read(), 0.2) == b""
     finally:
         server.server.abort_clients()
@@ -169,12 +173,15 @@ async def test_stop_drains_active_operation_and_cleanup_before_redis() -> None: 
 
     trades.close.side_effect = trade_close
     deaths.close.side_effect = death_close
-    server.deps = SimpleNamespace(
-        redis_client=database,
-        game_tick=tick,
-        trade_service=trades,
-        player_death_service=deaths,
-        world_state=None,
+    server.deps = cast(
+        "DependencyContainer",
+        SimpleNamespace(
+            redis_client=database,
+            game_tick=tick,
+            trade_service=trades,
+            player_death_service=deaths,
+            world_state=None,
+        ),
     )
 
     def create(_packet, sender, _session):

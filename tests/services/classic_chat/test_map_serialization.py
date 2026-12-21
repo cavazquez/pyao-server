@@ -2,13 +2,19 @@
 
 import asyncio
 import json
+from collections.abc import Callable
 from contextlib import suppress
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
 from src.services.classic_chat import admin_world
 
 from .test_world_commands import select_tile
+
+if TYPE_CHECKING:
+    from src.services.classic_chat.context import ChatContext
+    from src.utils.resource_transaction import Decision, Resource, Snapshot
 
 
 @pytest.mark.asyncio
@@ -21,8 +27,13 @@ async def test_two_gm_toggles_preserve_redis_and_memory_order(chat_world, monkey
     committed, resume = asyncio.Event(), asyncio.Event()
     original = admin_world.audited
 
-    async def delayed(ctx, *args: object, **kwargs: object):
-        result = await original(ctx, *args, **kwargs)
+    async def delayed(
+        ctx: ChatContext,
+        resources: tuple[Resource, ...],
+        details: dict[str, Any],
+        decide: Callable[[Snapshot], Decision],
+    ):
+        result = await original(ctx, resources, details, decide)
         if ctx.user == 1:
             committed.set()
             await resume.wait()

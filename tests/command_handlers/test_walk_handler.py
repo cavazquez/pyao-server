@@ -2,6 +2,7 @@
 
 import asyncio
 import time
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -11,6 +12,9 @@ from src.commands.use_item_command import UseItemCommand
 from src.commands.walk_command import WalkCommand
 from src.models.item_constants import BOAT_ITEM_ID
 from src.services.action_cadence import ActionCadence
+
+if TYPE_CHECKING:
+    from src.repositories.player_repository import PlayerRepository
 
 
 @pytest.fixture
@@ -138,7 +142,7 @@ async def test_handle_no_player_repo(
 ) -> None:
     """Test sin PlayerRepository."""
     handler = WalkCommandHandler(
-        player_repo=None,  # type: ignore[arg-type]
+        player_repo=cast("PlayerRepository", None),
         map_manager=mock_map_manager,
         broadcast_service=mock_broadcast_service,
         stamina_service=mock_stamina_service,

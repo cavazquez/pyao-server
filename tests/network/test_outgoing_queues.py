@@ -11,13 +11,18 @@ from src.network.client_connection import ClientConnection
 from src.services.multiplayer_broadcast_service import MultiplayerBroadcastService
 
 
-def peer(**limits: object):
+def peer(*, max_outgoing_packets: int = 128, max_outgoing_bytes: int = 262144):
     """Crea un transporte con awaitables controlables y una conexión real."""
     writer = MagicMock()
     writer.get_extra_info.return_value = ("127.0.0.1", 1234)
     writer.drain = AsyncMock()
     writer.wait_closed = AsyncMock()
-    return ClientConnection(MagicMock(), writer, **limits)
+    return ClientConnection(
+        MagicMock(),
+        writer,
+        max_outgoing_packets=max_outgoing_packets,
+        max_outgoing_bytes=max_outgoing_bytes,
+    )
 
 
 @pytest.mark.asyncio

@@ -5,6 +5,7 @@ from copy import deepcopy
 from dataclasses import fields
 from functools import cache
 from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest_asyncio
@@ -42,6 +43,9 @@ from src.services.world.world_state import WorldStateService
 from src.utils import durability
 from src.utils.redis_config import RedisKeys
 
+if TYPE_CHECKING:
+    from src.network.client_connection import ClientConnection
+
 
 @cache
 def password_hash(user):
@@ -66,16 +70,16 @@ class CapturingSender(MessageSender):
             session_redis=None,
             session_user_id=user,
         )
-        super().__init__(peer)
+        super().__init__(cast("ClientConnection", peer))
         self.lines = []
 
-    async def send_console_msg(self, message, *args: object, **kwargs: object):
+    async def send_console_msg(self, message: str, font_color: int = 7) -> None:
         self.lines.append(message)
-        await super().send_console_msg(message, *args, **kwargs)
+        await super().send_console_msg(message, font_color)
 
-    async def send_multiline_console_msg(self, message):
+    async def send_multiline_console_msg(self, message: str, font_color: int = 7) -> None:
         self.lines.append(message)
-        await super().send_multiline_console_msg(message)
+        await super().send_multiline_console_msg(message, font_color)
 
 
 class ChatWorld:
@@ -240,7 +244,7 @@ async def chat_world(mechanics_world, monkeypatch):
     stops = []
     deps.admin_control = stops.append
     deps.npc_death_service = SimpleNamespace(quest_service=None)
-    deps.world_state = WorldStateService(deps)
+    deps.world_state = WorldStateService(cast("DependencyContainer", deps))
     # Política comercial real usada por RESETINV; no se relee ningún TOML al reponer.
     await client.hset(
         catalog_key(2),

@@ -1,6 +1,7 @@
 """Extensiones optativas aisladas, posteriores al login y sin alterar legacy."""
 
 import struct
+from typing import cast
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -57,7 +58,10 @@ async def test_slow_login_keeps_opt_in_bounded_and_authenticated(elapsed) -> Non
     await TaskCapabilities(struct.pack("<BBi", 250, 1, 3), MagicMock(connection=peer)).execute()
     await peer.flush()
     expected = struct.pack("<BBi", 250, 1, 3) if elapsed < 30 else b""
-    assert b"".join(call.args[0] for call in peer.writer.write.call_args_list) == expected
+    assert (
+        b"".join(call.args[0] for call in cast("MagicMock", peer.writer.write).call_args_list)
+        == expected
+    )
     assert peer.capabilities.enabled == (3 if elapsed < 30 else 0)
     peer.close()
     await peer.wait_closed()
@@ -75,9 +79,12 @@ async def test_legacy_and_extended_connections_keep_separate_streams() -> None:
     await TaskCapabilities(b"\xfa\x01\xff\x00\x00\x00", MagicMock(connection=extended)).execute()
     for peer in [legacy, extended]:
         await peer.flush()
-    assert b"".join(call.args[0] for call in legacy.writer.write.call_args_list) == baseline
+    assert (
+        b"".join(call.args[0] for call in cast("MagicMock", legacy.writer.write).call_args_list)
+        == baseline
+    )
     assert b"".join(
-        call.args[0] for call in extended.writer.write.call_args_list
+        call.args[0] for call in cast("MagicMock", extended.writer.write).call_args_list
     ) == baseline + struct.pack("<BBi", 250, 1, 1)
     assert legacy.capabilities.enabled == 0
     assert extended.capabilities.enabled == 1
@@ -106,7 +113,7 @@ async def test_invalid_negotiation_never_emits_or_changes_login(
         struct.pack("<BBi", 250, version, requested), MagicMock(connection=peer)
     ).execute()
     await peer.flush()
-    peer.writer.write.assert_not_called()
+    cast("MagicMock", peer.writer.write).assert_not_called()
     assert peer.is_authenticated == authenticated
     assert peer.capabilities.enabled == 0
     peer.close()

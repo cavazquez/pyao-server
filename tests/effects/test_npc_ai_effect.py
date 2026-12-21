@@ -70,7 +70,7 @@ class TestNPCAIEffect:
         assert ai_service.process_hostile_npc.await_count == 2
         failure = next(record for record in caplog.records if record.levelname == "ERROR")
         assert "instance_id=murcielago-1" in failure.getMessage()
-        assert failure.exc_info is not None
+        assert isinstance(failure.exc_info, tuple)
         assert str(failure.exc_info[1]) == "causa real"
 
 

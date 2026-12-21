@@ -11,6 +11,7 @@ from src.repositories.player_repository import PlayerRepository
 from src.services.skill_allocation import allocate_skill_points
 from src.utils.gold_atomic import operation_id
 from src.utils.redis_config import RedisKeys
+from tests.typed_helpers import require_value
 
 
 def deltas(skill_id=1, amount=5):
@@ -40,7 +41,7 @@ async def test_two_concurrent_requests_cannot_overspend_and_replay_is_once(redis
     assert saved["points"] == "3"
     assert saved["level:magia"] == "15"
     assert saved["xp:magia"] == "77"
-    assert (await PlayerRepository(redis_client).get_skills(1))["magia"] == 15
+    assert require_value(await PlayerRepository(redis_client).get_skills(1))["magia"] == 15
 
 
 @pytest.mark.asyncio

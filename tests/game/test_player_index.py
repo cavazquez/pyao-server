@@ -1,14 +1,15 @@
 """Tests unitarios para PlayerIndex (jugadores por mapa y ocupación)."""
 
-from types import SimpleNamespace
+from unittest.mock import MagicMock
 
 from src.game.player_index import PlayerIndex
 from src.game.tile_occupation import TileOccupation
+from src.messaging.message_sender import MessageSender
 
 
-def make_sender(name: str) -> SimpleNamespace:
+def make_sender(name: str) -> MessageSender:
     """Crea un sender liviano para pruebas."""
-    return SimpleNamespace(name=name)
+    return MessageSender(MagicMock(name=name))
 
 
 def test_add_and_remove_player_updates_occupation() -> None:

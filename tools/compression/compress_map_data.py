@@ -15,8 +15,11 @@ def _iter_files(base_dir: Path) -> Iterable[Path]:
     Yields:
         Path: Rutas absolutas de cada archivo localizado.
     """
-    for root, _dirs, files in os.walk(base_dir):
+    for root, directories, files in os.walk(base_dir):
+        directories.sort()
         for filename in sorted(files):
+            if filename == ".map_sync_metadata.json":
+                continue
             yield Path(root, filename)
 
 

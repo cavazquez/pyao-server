@@ -50,17 +50,20 @@ class RuntimeProfile:
     def __init__(self, limit=4096, threshold_ms=5.0):
         self.events = deque(maxlen=limit)
         self.counts = Counter()
+        self.errors = Counter()
         self.maximum_ms = {}
         self.samples = {}
         self.threshold_ms = threshold_ms
         self.event_count = 0
 
-    def record(self, stage, started, elapsed_ms=None):
+    def record(self, stage, started, elapsed_ms=None, *, error=None):
         elapsed = (time.monotonic() - started) * 1000 if elapsed_ms is None else elapsed_ms
         self.counts[stage] += 1
         self.samples.setdefault(stage, deque(maxlen=4096)).append(elapsed)
         self.maximum_ms[stage] = max(elapsed, self.maximum_ms.get(stage, 0))
-        if elapsed >= self.threshold_ms:
+        if error is not None:
+            self.errors[stage + ":" + error] += 1
+        if error is not None or elapsed >= self.threshold_ms:
             self.event_count += 1
             self.events.append(
                 {
@@ -68,6 +71,7 @@ class RuntimeProfile:
                     "packet": _packet.get(),
                     "started_monotonic": started,
                     "elapsed_ms": elapsed,
+                    "error": error,
                 }
             )
 
@@ -80,10 +84,14 @@ class RuntimeProfile:
                 name = args[1] if len(args) > 1 else "other"
                 label += ":" + (name if isinstance(name, str) and name in COMMANDS else "other")
             started = time.monotonic()
+            error = None
             try:
                 return await method(*args, **kwargs)
+            except Exception as failure:
+                error = type(failure).__name__
+                raise
             finally:
-                self.record(label, started)
+                self.record(label, started, error=error)
 
         return measured
 
@@ -103,6 +111,7 @@ class RuntimeProfile:
         return {
             "latency_ms": summaries,
             "counts": dict(self.counts),
+            "errors": dict(self.errors),
             "maximum_ms": self.maximum_ms,
             "events": list(self.events),
             "event_limit": self.events.maxlen,
@@ -114,6 +123,7 @@ class RuntimeProfile:
 
 def install(profile):
     from redis.asyncio.client import Redis, Pipeline
+    from redis.asyncio.connection import AbstractConnection, BlockingConnectionPool, ConnectionPool
     from src.server import ArgentumServer
     from src.utils import durability
     from src.security.password_executor import PasswordExecutor
@@ -122,6 +132,13 @@ def install(profile):
     from src.command_handlers.login_spawn_handler import LoginSpawnHandler
 
     Redis.execute_command = profile.wrap(Redis.execute_command, "redis", command=True)
+    ConnectionPool.get_connection = profile.wrap(ConnectionPool.get_connection, "redis-pool")
+    BlockingConnectionPool.get_connection = profile.wrap(
+        BlockingConnectionPool.get_connection, "redis-blocking-pool"
+    )
+    AbstractConnection.read_response = profile.wrap(
+        AbstractConnection.read_response, "redis-read-response"
+    )
     Pipeline.immediate_execute_command = profile.wrap(
         Pipeline.immediate_execute_command, "redis-watch", command=True
     )

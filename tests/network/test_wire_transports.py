@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 import pytest
 from websockets.asyncio.client import connect
+from websockets.typing import Origin
 
 from src.network.websocket_transport import start_websocket
 from src.security.ssl_manager import SSLManager
@@ -98,14 +99,16 @@ async def test_real_transports_fragment_coalesce_and_reject_without_dispatch(
             if transport == "wss":
                 async with connect(
                     f"wss://localhost:{port}",
-                    origin="https://example.invalid",
+                    origin=Origin("https://example.invalid"),
                     ssl=client_context,
                 ) as peer:
                     await peer.send(b"\x77")
                     await peer.send(b"\x77" + ending[:1])
                     replies = b""
                     while len(replies) < 2:
-                        replies += await asyncio.wait_for(peer.recv(), 2)
+                        chunk = await asyncio.wait_for(peer.recv(), 2)
+                        assert isinstance(chunk, bytes)
+                        replies += chunk
                     assert replies == b"\x58\x58"
                     if len(ending) > 1:
                         await peer.send(ending[1:])

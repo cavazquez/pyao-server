@@ -4,6 +4,7 @@ import json
 import operator
 import struct
 from pathlib import Path
+from typing import TypedDict
 
 import pytest
 
@@ -31,8 +32,17 @@ def test_supported_handlers_and_enum_ids_are_explicit() -> None:
     assert CONTRACT["string_encoding"] == "iso-8859-1"
 
 
+class GoldenPacket(TypedDict):
+    """Vector serializado con campos escalares o una versión compuesta."""
+
+    name: str
+    hex: str
+    direction: str
+    values: dict[str, int | float | str | list[int]]
+
+
 @pytest.mark.parametrize("fixture", FIXTURES, ids=operator.itemgetter("name"))
-def test_golden_fields_consume_exactly_the_packet(fixture: dict) -> None:
+def test_golden_fields_consume_exactly_the_packet(fixture: GoldenPacket) -> None:
     """Decodifica bytes fijos sin invocar writers que puedan repetir el mismo error."""
     data = bytes.fromhex(fixture["hex"])
     entry = CONTRACT["directions"][fixture["direction"]][str(data[0])]
@@ -56,8 +66,10 @@ def test_golden_fields_consume_exactly_the_packet(fixture: dict) -> None:
         decoded[field["name"]] = value
     assert offset == len(data)
     expected = dict(fixture["values"])
-    if isinstance(expected.get("version"), list) and fixture["direction"] == "client":
-        expected.update(zip(["major", "minor", "patch"], expected.pop("version"), strict=True))
+    version = expected.get("version")
+    if isinstance(version, list) and fixture["direction"] == "client":
+        expected.pop("version")
+        expected.update(zip(["major", "minor", "patch"], version, strict=True))
     for name, value in expected.items():
         assert decoded[name] == value
 

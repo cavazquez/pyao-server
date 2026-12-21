@@ -49,7 +49,7 @@ class EconomyMaintenance:
 
     async def _sweep(self, pattern: str, action: Callable[[Redis, int], Awaitable[object]]) -> None:
         """Aísla registros inválidos para que no bloqueen los recursos siguientes."""
-        async for key in self.redis.scan_iter(match=pattern, count=128):
+        async for key in self.redis.scan_iter(match=pattern, count=2048):
             name = key.decode() if isinstance(key, bytes) else key
             try:
                 await action(self.redis, int(name.split(":")[1]))

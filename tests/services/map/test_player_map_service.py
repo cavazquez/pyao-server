@@ -70,6 +70,12 @@ def mock_message_sender():
     return sender
 
 
+class StubbedMapService(PlayerMapService):
+    """Expone el mock de la barrera transaccional a las aserciones del escenario."""
+
+    atomic_commit: AsyncMock
+
+
 @pytest.fixture
 def player_map_service(
     mock_player_repo, mock_account_repo, mock_map_manager, mock_broadcast_service
@@ -79,7 +85,7 @@ def player_map_service(
     Yields:
         Servicio para comprobar exclusivamente la secuencia de paquetes.
     """
-    service = PlayerMapService(
+    service = StubbedMapService(
         player_repo=mock_player_repo,
         account_repo=mock_account_repo,
         map_manager=mock_map_manager,

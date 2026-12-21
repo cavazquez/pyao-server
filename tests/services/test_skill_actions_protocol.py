@@ -4,6 +4,7 @@ import asyncio
 import json
 import struct
 from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -39,6 +40,13 @@ from src.tasks.task_skill_action import TaskSkillAction
 from src.utils.gold_atomic import operation_id
 from src.utils.redis_config import RedisKeys
 
+if TYPE_CHECKING:
+    from src.network.client_connection import ClientConnection
+    from src.services.map.pathfinding_service import PathfindingService
+    from src.services.npc.npc_death_service import NPCDeathService
+    from src.services.npc.npc_service import NPCService
+    from src.services.player.player_death_service import PlayerDeathService
+
 
 @pytest_asyncio.fixture
 async def action_world(mechanics_world):
@@ -61,7 +69,7 @@ async def action_world(mechanics_world):
             session_redis=None,
             session_user_id=uid,
         )
-        sender = MessageSender(connection)
+        sender = MessageSender(cast("ClientConnection", connection))
         world.senders[uid] = sender
         maps.add_player(2, uid, sender, f"Prueba{uid}")
         maps.update_player_tile(uid, 2, 0, 0, 50, 49 + uid)
@@ -73,9 +81,12 @@ async def action_world(mechanics_world):
         world.terrain,
         maps,
         world.catalog,
-        SimpleNamespace(npc_repository=world.npcs),
-        SimpleNamespace(handle_npc_death=AsyncMock()),
-        SimpleNamespace(publish_state=AsyncMock(), schedule_death=MagicMock()),
+        cast("NPCService", SimpleNamespace(npc_repository=world.npcs)),
+        cast("NPCDeathService", SimpleNamespace(handle_npc_death=AsyncMock())),
+        cast(
+            "PlayerDeathService",
+            SimpleNamespace(publish_state=AsyncMock(), schedule_death=MagicMock()),
+        ),
         ActionCadence(clock=lambda: clock[0]),
     )
     world.maps, world.actions, world.clock = maps, service, clock
@@ -192,7 +203,12 @@ async def test_real_npc_ai_routes_damage_and_training_through_atomic_defense(act
     combat = CombatService(world.player, world.npcs, None, world.inventory, world.catalog)
     broadcast = MultiplayerBroadcastService(world.maps, world.player, AsyncMock())
     ai = NPCAIService(
-        SimpleNamespace(), world.maps, world.player, combat, broadcast, SimpleNamespace()
+        cast("NPCService", SimpleNamespace()),
+        world.maps,
+        world.player,
+        combat,
+        broadcast,
+        cast("PathfindingService", SimpleNamespace()),
     )
     with patch("src.services.combat.physical_plan.random.random", return_value=0.99):
         assert await ai.try_attack_player(world.npc, 1) is True

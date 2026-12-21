@@ -147,10 +147,10 @@ async def test_cancelling_set_in_flight_releases_only_its_reservation():
     raw = FakeRedis(decode_responses=True)
     entered, release = asyncio.Event(), asyncio.Event()
 
-    async def delayed_set(*args: object, **kwargs: object):
+    async def delayed_set(key: str, value: str, *, nx: bool, ex: int):
         entered.set()
         await release.wait()
-        return await raw.set(*args, **kwargs)
+        return await raw.set(key, value, nx=nx, ex=ex)
 
     store = MagicMock()
     store.set = AsyncMock(side_effect=delayed_set)

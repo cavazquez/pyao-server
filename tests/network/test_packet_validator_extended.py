@@ -9,6 +9,7 @@ from src.network.packet_id import ClientPacketID
 from src.network.packet_reader import PacketReader
 from src.network.packet_validator import PacketValidator
 from tests.network.validator_helpers import validate_registered_packet
+from tests.typed_helpers import require_value
 
 if TYPE_CHECKING:
     import pytest
@@ -87,7 +88,7 @@ class TestValidateCreateAccountPacket:
 
         assert result.success is False
         assert result.data is None
-        assert "muy corto" in result.error_message.lower()
+        assert "muy corto" in require_value(result.error_message).lower()
 
 
 class TestValidateThrowDicesPacket:

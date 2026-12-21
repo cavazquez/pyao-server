@@ -1,6 +1,6 @@
 """Tests para TaskAttack."""
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -11,6 +11,7 @@ from src.models.npc import NPC
 from src.tasks.player.task_attack import TaskAttack
 
 if TYPE_CHECKING:
+    from src.game.map_manager import MapManager
     from src.network.session_manager import SessionState
 
 
@@ -684,7 +685,7 @@ class TestTaskAttackFindFreePosition:
         attack_handler = AttackCommandHandler(
             player_repo=MagicMock(),
             combat_service=MagicMock(),
-            map_manager=None,  # Sin MapManager
+            map_manager=cast("MapManager", None),  # Sin MapManager
             npc_service=MagicMock(),
             broadcast_service=None,
             npc_death_service=None,

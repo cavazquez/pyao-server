@@ -7,6 +7,7 @@ import pytest
 
 from src.repositories.account_repository import USER_ACCOUNT_INDEX, AccountRepository
 from src.utils.redis_config import RedisKeys
+from tests.typed_helpers import require_value
 
 
 @pytest.mark.asyncio
@@ -16,6 +17,7 @@ async def test_new_account_lookup_never_scans(redis_client):
     user = await repo.create_account("indexed", "synthetic-test-hash", "test@example.invalid")
     with patch.object(redis_client, "keys", side_effect=AssertionError("KEYS prohibido")):
         account = await repo.get_account_by_user_id(user)
+    assert account is not None
     assert account["username"] == "indexed"
     assert not await repo.is_gm_by_user_id(user)
 
@@ -32,7 +34,7 @@ async def test_legacy_backfill_is_repeatable_and_keeps_identity(redis_client):
     await repo.backfill_user_index(batch_size=1)
     await repo.backfill_user_index(batch_size=1)
     assert await repo.is_gm_by_user_id(42)
-    assert (await repo.get_account_by_user_id(42))["username"] == "legacy"
+    assert require_value(await repo.get_account_by_user_id(42))["username"] == "legacy"
 
 
 @pytest.mark.asyncio
@@ -62,7 +64,7 @@ async def test_racing_account_creations_do_not_duplicate_identity(redis_client):
     assert sum(type(result) is int for result in results) == 1
     assert sum(isinstance(result, ValueError) for result in results) == 1
     assert await redis_client.get(RedisKeys.ACCOUNTS_COUNTER) == "1"
-    assert (await repo.get_account_by_user_id(1))["username"] == "racing"
+    assert require_value(await repo.get_account_by_user_id(1))["username"] == "racing"
 
 
 @pytest.mark.asyncio

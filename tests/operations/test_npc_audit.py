@@ -2,6 +2,7 @@
 
 import asyncio
 from dataclasses import replace
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock
 
 import pytest
@@ -16,6 +17,9 @@ from src.repositories.npc_repository import NPCRepository
 from src.repositories.player_repository import PlayerRepository
 from src.services.multiplayer_broadcast_service import MultiplayerBroadcastService
 from src.services.npc.npc_service import NPCService
+
+if TYPE_CHECKING:
+    from src.services.combat.combat_service import CombatService
 
 
 @pytest.fixture
@@ -239,7 +243,7 @@ async def test_specific_npc_voice_reaches_both_real_packet_serializers(
         for user_id, recorder in enumerate(recorders, 1):
             manager.add_player(1, user_id, recorder.sender(), "Synthetic")
         if event == "attack":
-            ai = NPCAIService(service, manager, player, None, broadcast)
+            ai = NPCAIService(service, manager, player, cast("CombatService", None), broadcast)
             await ai._send_attack_effects(npc, 1, 1)
         elif event == "hurt":
             combat = AsyncMock()
@@ -290,9 +294,30 @@ async def test_overlapping_areas_use_origin_instead_of_geometric_double_count(
     service = NPCService(NPCRepository(redis_client), catalog, manager, broadcast)
     original = service.spawn_npc
 
-    async def interleave(*args: int, **kwargs: int):
+    async def interleave(
+        npc_id: int,
+        map_id: int,
+        x: int,
+        y: int,
+        heading: int = 3,
+        *,
+        reservation: str = "",
+        role: str | None = None,
+        respawn_seconds: int | None = None,
+        respawn_max_seconds: int | None = None,
+    ):
         await asyncio.sleep(0)
-        return await original(*args, **kwargs)
+        return await original(
+            npc_id,
+            map_id,
+            x,
+            y,
+            heading,
+            reservation=reservation,
+            role=role,
+            respawn_seconds=respawn_seconds,
+            respawn_max_seconds=respawn_max_seconds,
+        )
 
     monkeypatch.setattr(service, "spawn_npc", interleave)
     try:

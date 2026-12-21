@@ -3,6 +3,7 @@
 import asyncio
 import json
 import time
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -28,6 +29,10 @@ from src.utils.gold_atomic import operation_id
 from src.utils.redis_config import RedisKeys
 from tests.services.test_world_state import world
 
+if TYPE_CHECKING:
+    from src.models.npc_catalog import NPCCatalog
+    from src.services.combat.combat_service import CombatService
+
 __all__ = ["world"]
 
 
@@ -39,12 +44,12 @@ async def test_chase_keeps_redis_live_actor_and_tile_index_in_sync(world):
     broadcast = AsyncMock()
     NPCService.reset_instance()
     try:
-        service = NPCService(deps.npc_repo, None, deps.map_manager, broadcast)
+        service = NPCService(deps.npc_repo, cast("NPCCatalog", None), deps.map_manager, broadcast)
         ai = NPCAIService(
             service,
             deps.map_manager,
             deps.player_repo,
-            None,
+            cast("CombatService", None),
             broadcast,
             PathfindingService(deps.map_manager),
         )

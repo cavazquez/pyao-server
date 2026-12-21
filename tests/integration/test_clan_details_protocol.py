@@ -1,6 +1,7 @@
 """Petición real de detalles: repositorio, permiso, builder y siguiente paquete alineado."""
 
 from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -15,6 +16,10 @@ from src.network.packet_framer import PacketFramer, packet_length
 from src.repositories.clan_repository import ClanRepository
 from src.tasks.clan.task_request_clan_details import TaskRequestClanDetails
 from src.tasks.task_ping import TaskPing
+from tests.typed_helpers import require_value
+
+if TYPE_CHECKING:
+    from src.services.clan.clan_service import ClanService
 
 
 @pytest.mark.asyncio
@@ -41,14 +46,18 @@ async def test_clan_request_response_and_following_ping(redis_client, member):
     connection = ClientConnection(MagicMock(), writer)
     connection.mark_authenticated()
     sender = MessageSender(connection)
-    handler = RequestClanDetailsCommandHandler(SimpleNamespace(clan_repo=repository), sender, 0)
+    handler = RequestClanDetailsCommandHandler(
+        cast("ClanService", SimpleNamespace(clan_repo=repository)), sender, 0
+    )
     framer = PacketFramer()
     framer.feed(bytes([69, 119]))
     try:
         await TaskRequestClanDetails(
-            framer.next_packet(), sender, handler, {"user_id": user_id}
+            require_value(framer.next_packet()), sender, handler, {"user_id": user_id}
         ).execute()
-        await TaskPing(framer.next_packet(), sender, PingCommandHandler(sender)).execute()
+        await TaskPing(
+            require_value(framer.next_packet()), sender, PingCommandHandler(sender)
+        ).execute()
         await connection.flush()
         pending = b"".join(call.args[0] for call in writer.write.call_args_list)
         packets = []

@@ -51,6 +51,8 @@ async def test_read_only_diagnostic_reports_missing_dependencies(monkeypatch, tm
         redis.ping.assert_awaited_once_with()
         redis.aclose.assert_awaited_once_with()
     if failure:
-        check = next(row for row in result["checks"] if row["name"] == failure)
+        checks = result["checks"]
+        assert isinstance(checks, list)
+        check = next(row for row in checks if row["name"] == failure)
         assert check["ok"] is False
         assert "Revisar" in check["message"]

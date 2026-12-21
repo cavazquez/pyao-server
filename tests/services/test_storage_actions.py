@@ -6,12 +6,15 @@ import os
 from contextlib import ExitStack
 from hashlib import sha256
 from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock, patch
 
 import pytest
 import pytest_asyncio
 
 from src.config.game_config import RedisConfig
+from src.items.ledger import PREFIX
+from src.items.migration import migrate
 from src.models.clan import Clan, ClanMember, ClanRank
 from src.operations.redis_sandbox import RedisSandbox, docker
 from src.repositories.bank_repository import BankRepository
@@ -19,8 +22,13 @@ from src.repositories.clan_repository import ClanRepository
 from src.services.bank_item_transfer import transfer_bank_item
 from src.services.world.bank import BankState
 from src.services.world.clan_profile import update_profile
+from src.utils.durability import require_durable
 from src.utils.gold_atomic import operation_id
+from src.utils.inventory_slot import InventorySlot
 from src.utils.slot_plan import SlotPlan
+
+if TYPE_CHECKING:
+    from src.core.dependency_container import DependencyContainer
 
 
 @pytest.fixture(scope="module")
@@ -89,7 +97,7 @@ async def storage(redis_client, storage_sandbox):
         yield SimpleNamespace(
             deps=deps,
             sender=sender,
-            bank=BankState(deps),
+            bank=BankState(cast("DependencyContainer", deps)),
             client=redis_client,
             redis=redis,
             sandbox=storage_sandbox,
@@ -345,7 +353,7 @@ async def test_aof_restart_and_ack_loss_do_not_repeat_physical_combat(storage, m
     if storage.sandbox is None:
         pytest.skip("Requiere PYAO_RUN_STORAGE_REDIS=1")
     from src.services.combat.physical_plan import PhysicalPlan, PhysicalRequest, commit_physical  # ruff: ignore[import-outside-top-level]
-    from src.utils.durability import ensure_aof, require_durable  # ruff: ignore[import-outside-top-level]
+    from src.utils.durability import ensure_aof  # ruff: ignore[import-outside-top-level]
 
     world = mechanics_world
     identity = operation_id()
@@ -378,3 +386,50 @@ async def test_aof_restart_and_ack_loss_do_not_repeat_physical_combat(storage, m
         )
         assert await commit_physical(storage.client.redis, plan(), identity) == first
         assert [await storage.client.hgetall(key) for key in keys] == after
+
+
+@pytest.mark.asyncio
+async def test_merchant_migration_lua_collision_and_aof_recovery(storage):
+    """Ejecuta el Lua real: el conflicto es de lote entero y el EXEC sobrevive SIGKILL."""
+    if storage.sandbox is None:
+        pytest.skip("Requiere PYAO_RUN_STORAGE_REDIS=1")
+    key = "merchant:7:inventory"
+    original = {"slot_1": "2:3", "slot_2": "15:4"}
+    await storage.redis.hset(key, mapping=original)
+    ids = [
+        sha256(f"migration-v1:{key}|{key}|slot_1|{i}".encode()).hexdigest()[:32] for i in range(3)
+    ]
+    conflict = PREFIX + ids[-1]
+    await storage.redis.hset(conflict, mapping={"id": ids[-1], "location": "otro"})
+    with pytest.raises(ValueError, match="Identidad individual ya utilizada"):
+        await migrate(storage.redis)
+    assert await storage.redis.hgetall(key) == original
+    assert not await storage.redis.exists(*(PREFIX + iid for iid in ids[:-1]))
+    assert not await storage.redis.exists("items:migration:backup:" + key, "items:format_version")
+    assert await storage.redis.hget(conflict, "location") == "otro"
+    await storage.redis.delete(conflict)
+    await migrate(storage.redis)
+    epoch = await storage.redis.get("items:migration:epoch")
+    before = await storage.redis.hgetall(key)
+    await require_durable(storage.redis)
+    await storage.client.disconnect()
+    await asyncio.to_thread(docker, "kill", "--signal", "KILL", storage.sandbox.name)
+    await asyncio.to_thread(docker, "start", storage.sandbox.name)
+    with storage.sandbox.client() as client:
+        assert client.ping()
+    await storage.client.connect(
+        RedisConfig(
+            host="127.0.0.1", port=storage.sandbox.port, password_file=storage.sandbox.password_file
+        ),
+        seed_defaults=False,
+    )
+    redis = storage.client.redis
+    assert await redis.hgetall(key) == before
+    slot = InventorySlot.parse(before["slot_1"])
+    assert slot is not None
+    assert slot.instance_ids == tuple(ids)
+    for iid in ids:
+        assert await redis.hget(PREFIX + iid, "created_at") == epoch
+        assert await redis.hget(PREFIX + iid, "location") == key + "|slot_1"
+    assert json.loads(await redis.get("items:migration:backup:" + key)) == original
+    assert await migrate(redis) == 0

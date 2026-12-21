@@ -2,8 +2,8 @@
   "schema_version": 1,
   "issue": "https://github.com/cavazquez/pyao-server/issues/583",
   "baseline_commits": {
-    "server": "02bd15dc232a9f1b53c68a612423287a8234ba43",
-    "client": "43110ee5accf4de5f7fd44ddca656a824ca62918"
+    "server": "e03d795c958e1c29235d2d9b3e16ff60da2af68a",
+    "client": "a959fe1bd31b83ed113d4a09076037f6c30f89df"
   },
   "original_reference": {
     "repository": "Comunidad-Winter/Argentum-Online",
@@ -1522,7 +1522,7 @@
     {
       "repository": "server",
       "path": "src/items/migration.py",
-      "sha256": "8c1d3c342807458d1fa62bb5fea3aea484bc9e3f170de42b7db4cf703a52bf17"
+      "sha256": "f0a16426f136a5058ac86ef3c784cc923df47b6a105f0b7abd27c918e1c8d24d"
     },
     {
       "repository": "server",
@@ -2398,7 +2398,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_wire_validation.py",
-          "line": 136,
+          "line": 144,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -2560,7 +2560,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 101,
+          "line": 102,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -2847,13 +2847,13 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 48,
+          "line": 49,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/network/test_wire_validation.py",
-          "line": 137,
+          "line": 145,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -3046,7 +3046,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_chat_budget.py",
-          "line": 29,
+          "line": 30,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -3207,7 +3207,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_chat_budget.py",
-          "line": 30,
+          "line": 31,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -3371,7 +3371,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_chat_budget.py",
-          "line": 17,
+          "line": 18,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -3531,7 +3531,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 324,
+          "line": 325,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -3543,7 +3543,7 @@
         {
           "repository": "server",
           "path": "tests/services/map/test_safe_arrivals.py",
-          "line": 51,
+          "line": 57,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -3705,7 +3705,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 157,
+          "line": 158,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -3849,13 +3849,13 @@
         {
           "repository": "server",
           "path": "tests/network/test_wire_validation.py",
-          "line": 133,
+          "line": 140,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/tasks/player/test_task_attack.py",
-          "line": 88,
+          "line": 89,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -3867,7 +3867,7 @@
         {
           "repository": "client",
           "path": "tests/r10_client.gd",
-          "line": 449,
+          "line": 486,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -3993,7 +3993,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_complete.py",
-          "line": 233,
+          "line": 235,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -4397,7 +4397,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 115,
+          "line": 116,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -5014,7 +5014,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 129,
+          "line": 130,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -5699,7 +5699,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 143,
+          "line": 144,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -6305,7 +6305,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 495,
+          "line": 496,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -6474,7 +6474,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 481,
+          "line": 482,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -6654,7 +6654,7 @@
         {
           "repository": "client",
           "path": "tests/r10_client.gd",
-          "line": 480,
+          "line": 517,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -6856,7 +6856,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 532,
+          "line": 533,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -7546,7 +7546,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 518,
+          "line": 519,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -7706,7 +7706,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 458,
+          "line": 459,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -8350,7 +8350,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 384,
+          "line": 385,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -8513,7 +8513,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 435,
+          "line": 436,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -8676,7 +8676,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 407,
+          "line": 408,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -8839,7 +8839,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 421,
+          "line": 422,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -9080,7 +9080,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_scroll_learning.py",
-          "line": 109,
+          "line": 111,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -11069,7 +11069,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 272,
+          "line": 273,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -11220,13 +11220,13 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 286,
+          "line": 287,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/services/test_chat_budget.py",
-          "line": 56,
+          "line": 57,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -12106,7 +12106,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 202,
+          "line": 203,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -12443,7 +12443,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 314,
+          "line": 315,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -12589,7 +12589,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 216,
+          "line": 217,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -13038,7 +13038,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 230,
+          "line": 231,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -13271,7 +13271,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 244,
+          "line": 245,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -13403,7 +13403,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 258,
+          "line": 259,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -14177,7 +14177,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_chat_budget.py",
-          "line": 32,
+          "line": 33,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -16874,19 +16874,19 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 300,
+          "line": 301,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/network/test_wire_transports.py",
-          "line": 70,
+          "line": 71,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/network/test_wire_validation.py",
-          "line": 131,
+          "line": 136,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -16898,7 +16898,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_chat_budget.py",
-          "line": 56,
+          "line": 57,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -21911,7 +21911,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 172,
+          "line": 173,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -22935,7 +22935,7 @@
         {
           "repository": "client",
           "path": "tests/r10_client.gd",
-          "line": 219,
+          "line": 223,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -23061,7 +23061,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_chat_budget.py",
-          "line": 56,
+          "line": 57,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -23358,7 +23358,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_wire_validation.py",
-          "line": 138,
+          "line": 146,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -23676,7 +23676,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_capabilities.py",
-          "line": 11,
+          "line": 12,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -24005,19 +24005,19 @@
         {
           "repository": "server",
           "path": "tests/command_handlers/test_use_item_handler.py",
-          "line": 208,
+          "line": 212,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/services/map/test_safe_arrivals.py",
-          "line": 199,
+          "line": 226,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 168,
+          "line": 179,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -24391,7 +24391,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 129,
+          "line": 130,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -24673,7 +24673,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_packet_validator_extended.py",
-          "line": 143,
+          "line": 144,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -24802,7 +24802,7 @@
         {
           "repository": "client",
           "path": "tests/r10_client.gd",
-          "line": 419,
+          "line": 456,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -25950,7 +25950,7 @@
         {
           "repository": "server",
           "path": "tests/repositories/test_mana_contract.py",
-          "line": 11,
+          "line": 12,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -26693,7 +26693,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_capabilities.py",
-          "line": 10,
+          "line": 11,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -26705,7 +26705,7 @@
         {
           "repository": "server",
           "path": "tests/services/map/test_player_map_service.py",
-          "line": 355,
+          "line": 361,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -26871,7 +26871,7 @@
         {
           "repository": "server",
           "path": "tests/services/map/test_player_map_service.py",
-          "line": 367,
+          "line": 373,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -27940,7 +27940,7 @@
         {
           "repository": "server",
           "path": "tests/services/map/test_player_map_service.py",
-          "line": 334,
+          "line": 340,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -27952,13 +27952,13 @@
         {
           "repository": "server",
           "path": "tests/services/test_multiplayer_broadcast_service.py",
-          "line": 140,
+          "line": 145,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/test_npc_message_sender.py",
-          "line": 87,
+          "line": 91,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -28112,19 +28112,19 @@
         {
           "repository": "server",
           "path": "tests/services/map/test_player_map_service.py",
-          "line": 375,
+          "line": 381,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/services/test_multiplayer_broadcast_service.py",
-          "line": 598,
+          "line": 603,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/test_npc_message_sender.py",
-          "line": 143,
+          "line": 147,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -28399,7 +28399,7 @@
         {
           "repository": "server",
           "path": "tests/test_npc_message_sender.py",
-          "line": 158,
+          "line": 162,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -28763,13 +28763,13 @@
         {
           "repository": "server",
           "path": "tests/services/player/test_equipment_appearance.py",
-          "line": 13,
+          "line": 14,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/test_npc_message_sender.py",
-          "line": 179,
+          "line": 183,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -28975,19 +28975,19 @@
         {
           "repository": "server",
           "path": "tests/services/map/test_player_map_service.py",
-          "line": 274,
+          "line": 280,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/services/test_multiplayer_broadcast_service.py",
-          "line": 679,
+          "line": 684,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 453,
+          "line": 469,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -29147,13 +29147,13 @@
         {
           "repository": "server",
           "path": "tests/services/test_multiplayer_broadcast_service.py",
-          "line": 717,
+          "line": 722,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 459,
+          "line": 475,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -29353,13 +29353,13 @@
         {
           "repository": "server",
           "path": "tests/services/map/test_player_map_service.py",
-          "line": 293,
+          "line": 299,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/services/test_multiplayer_broadcast_service.py",
-          "line": 639,
+          "line": 644,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -29699,7 +29699,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 403,
+          "line": 419,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -30202,13 +30202,13 @@
         {
           "repository": "server",
           "path": "tests/services/test_multiplayer_broadcast_service.py",
-          "line": 750,
+          "line": 755,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 23,
+          "line": 24,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -30484,13 +30484,13 @@
         {
           "repository": "server",
           "path": "tests/repositories/test_mana_contract.py",
-          "line": 12,
+          "line": 13,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 205,
+          "line": 221,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -30852,7 +30852,7 @@
         {
           "repository": "server",
           "path": "tests/services/player/test_equipment_appearance.py",
-          "line": 119,
+          "line": 123,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -33263,7 +33263,7 @@
         {
           "repository": "server",
           "path": "tests/network/test_wire_emitters.py",
-          "line": 15,
+          "line": 16,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -33670,7 +33670,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 427,
+          "line": 443,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -34086,7 +34086,7 @@
         {
           "repository": "server",
           "path": "tests/command_handlers/test_walk_handler.py",
-          "line": 90,
+          "line": 94,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -34110,7 +34110,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 499,
+          "line": 515,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -35652,7 +35652,7 @@
         {
           "repository": "server",
           "path": "tests/integration/test_clan_details_protocol.py",
-          "line": 13,
+          "line": 14,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -36460,6 +36460,12 @@
           "repository": "client",
           "path": "tests/protocol_smoke.gd",
           "line": 105,
+          "kind": "reference_only_not_execution_proof"
+        },
+        {
+          "repository": "client",
+          "path": "tests/r10_client.gd",
+          "line": 298,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -38242,7 +38248,7 @@
         {
           "repository": "server",
           "path": "tests/command_handlers/test_use_item_handler.py",
-          "line": 134,
+          "line": 138,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -38260,7 +38266,7 @@
         {
           "repository": "server",
           "path": "tests/services/npc/test_npc_ai_service_additional.py",
-          "line": 393,
+          "line": 394,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -38559,7 +38565,7 @@
         {
           "repository": "server",
           "path": "tests/combat/test_combat_damage_calculator.py",
-          "line": 33,
+          "line": 35,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -38571,13 +38577,13 @@
         {
           "repository": "server",
           "path": "tests/network/test_wire_emitters.py",
-          "line": 100,
+          "line": 112,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/operations/test_npc_audit.py",
-          "line": 247,
+          "line": 251,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -38601,7 +38607,7 @@
         {
           "repository": "server",
           "path": "tests/services/npc/test_npc_ai_service_additional.py",
-          "line": 385,
+          "line": 386,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -38619,7 +38625,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_gameplay_skills.py",
-          "line": 255,
+          "line": 256,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -38631,25 +38637,25 @@
         {
           "repository": "server",
           "path": "tests/services/test_phase50_transactions.py",
-          "line": 206,
+          "line": 211,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 252,
+          "line": 268,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/services/test_visual_events.py",
-          "line": 18,
+          "line": 22,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/tasks/player/test_task_attack.py",
-          "line": 331,
+          "line": 332,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -38813,13 +38819,13 @@
         {
           "repository": "server",
           "path": "tests/network/test_wire_emitters.py",
-          "line": 102,
+          "line": 114,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/services/test_visual_events.py",
-          "line": 55,
+          "line": 59,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -38988,13 +38994,13 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 564,
+          "line": 580,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/services/test_world_state.py",
-          "line": 45,
+          "line": 50,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -39099,8 +39105,15 @@
         {
           "repository": "server",
           "path": "src/items/migration.py",
-          "line": 120,
-          "end_line": 151,
+          "line": 88,
+          "end_line": 129,
+          "symbol": "_migrate_new_merchant"
+        },
+        {
+          "repository": "server",
+          "path": "src/items/migration.py",
+          "line": 200,
+          "end_line": 234,
           "symbol": "_container"
         },
         {
@@ -39435,7 +39448,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_chat_budget.py",
-          "line": 56,
+          "line": 57,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -39964,7 +39977,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 366,
+          "line": 382,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -40107,19 +40120,19 @@
         {
           "repository": "server",
           "path": "tests/network/test_wire_emitters.py",
-          "line": 122,
+          "line": 141,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/network/test_wire_validation.py",
-          "line": 142,
+          "line": 150,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "server",
           "path": "tests/services/test_world_state.py",
-          "line": 45,
+          "line": 50,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -40897,7 +40910,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 296,
+          "line": 312,
           "kind": "reference_only_not_execution_proof"
         }
       ],

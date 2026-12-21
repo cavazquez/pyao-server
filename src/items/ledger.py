@@ -164,7 +164,7 @@ async def prepare(
     return now, refs
 
 
-def _normalize(
+def normalize_creations(
     snapshot: Snapshot, resources: tuple[Resource, ...], identity: str, writes: dict[str, Any]
 ) -> None:
     """Da identidad a creaciones; nunca sustituye una identidad transferida explícitamente.
@@ -245,7 +245,7 @@ async def finish(  # ruff: ignore[too-many-locals] - una sola proyección de tod
     writes = dict(decision.writes)
     result = decision.result.copy()
     uses = result.pop("_item_uses", {})
-    _normalize(snapshot, resources, identity, writes)
+    normalize_creations(snapshot, resources, identity, writes)
     after_snapshot = snapshot.copy()
     for key, value in writes.items():
         previous = snapshot.get(key)

@@ -4,6 +4,7 @@ import json
 import operator
 from pathlib import Path
 from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -17,6 +18,13 @@ from src.services.trade_service import TradeService, TradeSession, TradeState
 from src.services.visual_events import VisualEvents
 from src.tasks.task_capabilities import TaskCapabilities
 from src.tasks.task_skill_action import TaskSkillAction
+
+if TYPE_CHECKING:
+    from src.game.map_manager import MapManager
+    from src.network.client_connection import ClientConnection
+    from src.repositories.account_repository import AccountRepository
+    from src.repositories.inventory_repository import InventoryRepository
+    from src.repositories.player_repository import PlayerRepository
 
 FIXTURES = json.loads(
     (Path(__file__).parents[2] / "src/network/protocol/fixtures.json").read_text()
@@ -53,7 +61,7 @@ async def test_real_emitter_matches_shared_golden(fixture):
         state_epoch="a" * 32,
         state_sequence=0,
     )
-    sender = MessageSender(connection)
+    sender = MessageSender(cast("ClientConnection", connection))
     maps = SimpleNamespace(
         get_players_in_map=lambda _map: [1],
         get_player_message_sender=lambda user: sender if user == 1 else None,
@@ -83,7 +91,11 @@ async def test_real_emitter_matches_shared_golden(fixture):
             get_account_by_user_id=AsyncMock(return_value={"char_job": str(values["class"])})
         )
         with patch("src.services.player.lifetime_stats.remaining_days", return_value=2):
-            await connection.send(await mini_stats_packet(player, account, 1))
+            await connection.send(
+                await mini_stats_packet(
+                    cast("PlayerRepository", player), cast("AccountRepository", account), 1
+                )
+            )
     elif kind == "capabilities":
         connection.capabilities = ConnectionCapabilities()
         connection.capabilities.after_login()
@@ -98,13 +110,20 @@ async def test_real_emitter_matches_shared_golden(fixture):
             sender, state["kind"], state["data"], identity=state["id"], revision=state["revision"]
         )
     elif kind == "damage":
-        await VisualEvents(maps).damage("fixture-visual", 2, 7, 50, 51, 20, 4)
+        await VisualEvents(cast("MapManager", maps)).damage("fixture-visual", 2, 7, 50, 51, 20, 4)
     elif kind == "projectile":
-        await VisualEvents(maps).projectile("fixture-visual", 2, 7, 8, 50, 51, 52, 51, 1, 7, 2)
+        await VisualEvents(cast("MapManager", maps)).projectile(
+            "fixture-visual", 2, 7, 8, 50, 51, 52, 51, 1, 7, 2
+        )
     elif kind == "trade":
         from src.services.trade_service import TradeOfferItem  # ruff: ignore[import-outside-top-level]
 
-        service = TradeService(SimpleNamespace(), SimpleNamespace(), maps, monitor=False)
+        service = TradeService(
+            cast("PlayerRepository", SimpleNamespace()),
+            cast("InventoryRepository", SimpleNamespace()),
+            cast("MapManager", maps),
+            monitor=False,
+        )
         session = TradeSession(
             1,
             "Alice",

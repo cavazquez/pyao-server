@@ -138,5 +138,6 @@ class TestInventorySlot:
         slot = InventorySlot(item_id=10, quantity=5)
 
         # Intentar modificar debería fallar (frozen=True)
+        field = "quantity"
         with pytest.raises(AttributeError):
-            slot.quantity = 10  # type: ignore[misc]
+            setattr(slot, field, 10)

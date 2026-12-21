@@ -81,7 +81,9 @@ base_critical_chance = 0.20
         """Test el método get() para compatibilidad."""
         config = GameConfig()
         assert config.get("server.port") == 7666
-        assert math.isclose(config.get("game.combat.base_critical_chance"), 0.15)
+        value = config.get("game.combat.base_critical_chance")
+        assert isinstance(value, (int, float))
+        assert math.isclose(value, 0.15)
         assert config.get("nonexistent.key", "default") == "default"
 
     def test_env_variables(self) -> None:

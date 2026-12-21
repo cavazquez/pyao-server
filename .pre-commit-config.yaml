@@ -31,7 +31,7 @@ repos:
       - id: ty-tests
         name: ty (pruebas)
         entry: >-
-          uv run --locked ty check tests --config 'src.include=["tests"]' --baseline tests/ty-baseline.json
+          uv run --locked ty check tests --config 'src.include=["tests"]'
         language: system
-        files: '(^pyproject\.toml$|^uv\.lock$|^tests/ty-baseline\.json$|\.pyi?$)'
+        files: '(^pyproject\.toml$|^uv\.lock$|\.pyi?$)'
         pass_filenames: false
