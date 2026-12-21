@@ -12,9 +12,12 @@ no se interpretan como un mensaje válido sin payload.
 
 ## Fuentes y reproducción
 
-La línea base estática del servidor es `5a8614272e2032a3de4cacb32ba2be6cd373687d`
-(índices #577/#578 y lotería #571–#576) y la del cliente
-`bbea62b2851918cd57da8fc77996873a629cd830` (diálogo #217).
+El inventario usa el servidor
+`02bd15dc232a9f1b53c68a612423287a8234ba43` y el cliente
+`43110ee5accf4de5f7fd44ddca656a824ca62918`. Los enlaces de las tablas apuntan
+a estas revisiones. El control comprueba las 251 entradas y los 232 subtipos
+después de ajustar la cadencia de WORLD_ACTION en el cliente.
+
 La muestra nativa conservada se ejecutó sobre el servidor
 `9dd5467707118905e60720a897a4a4089fd3d2d4`: ahora es evidencia histórica y no
 acredita automáticamente el runtime modificado. Las pruebas gráficas actuales de
