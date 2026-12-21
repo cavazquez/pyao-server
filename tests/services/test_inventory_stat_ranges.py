@@ -1,5 +1,6 @@
 """La defensa máxima no se pierde al pasar del catálogo al inventario/banco/UI."""
 
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock
 
 import pytest
@@ -15,12 +16,16 @@ from src.services.inventory_notifications import notify_bank, notify_inventory
 from src.services.player.player_service import PlayerService
 from src.utils.redis_config import RedisKeys
 
+if TYPE_CHECKING:
+    from src.utils.resource_transaction import Snapshot
+
 
 def test_entire_catalog_preserves_distinct_defense_limits():
     """Contrasta todos los IDs con los valores originales, no con otro valor derivado."""
     catalog = ItemCatalog()
     for item_id in catalog.get_all_item_ids():
         raw = catalog.get_item_data(item_id)
+        assert raw is not None, item_id
         item = ITEMS_CATALOG[item_id]
         assert (item.defense or 0) == raw.get(
             "DefensaMagicaMin" if raw["ObjType"] == 18 else "MinDef", 0
@@ -42,6 +47,7 @@ def test_hand_created_items_keep_their_single_defense_value():
 async def test_pickup_login_and_bank_publish_the_real_defense_range(redis_client, item_id):
     """La armadura o escudo conserva MinDef/MaxDef tras recoger y volver a entrar."""
     raw = ItemCatalog().get_item_data(item_id)
+    assert raw is not None, item_id
     inventory = InventoryRepository(redis_client)
     await inventory.set_slot(1, 1, item_id, 1)
     sender = AsyncMock()
@@ -66,7 +72,7 @@ async def test_pickup_login_and_bank_publish_the_real_defense_range(redis_client
 @pytest.mark.parametrize(("item_id", "expected"), [(30, 78), (481, 50)])
 def test_looted_armor_reduces_actual_physical_damage(item_id, expected):
     """La armadura superior del catálogo reduce efectivamente más un golpe idéntico."""
-    snapshot = {
+    snapshot: Snapshot = {
         RedisKeys.player_equipment(1): {"armor": "1"},
         RedisKeys.player_inventory(1): {"slot_1": f"{item_id}:1"},
         RedisKeys.player_skills(1): {},
@@ -81,7 +87,7 @@ def test_looted_armor_reduces_actual_physical_damage(item_id, expected):
 
 def test_better_shield_and_equipped_helmet_change_real_defense():
     """Los stats no se limitan a la etiqueta: mejor escudo bloquea y el casco mitiga."""
-    snapshot = {
+    snapshot: Snapshot = {
         RedisKeys.player_equipment(1): {"shield": "1"},
         RedisKeys.player_inventory(1): {"slot_1": "404:1", "slot_2": "405:1"},
         RedisKeys.player_skills(1): {},
@@ -90,7 +96,9 @@ def test_better_shield_and_equipped_helmet_change_real_defense():
     }
     catalog = ItemCatalog()
     weak = defense(snapshot, 1, catalog, 100, 1.0, 0.05, {})
-    snapshot[RedisKeys.player_inventory(1)]["slot_1"] = "1082:1"
+    inventory = snapshot[RedisKeys.player_inventory(1)]
+    assert isinstance(inventory, dict)
+    inventory["slot_1"] = "1082:1"
     strong = defense(snapshot, 1, catalog, 100, 1.0, 0.05, {})
     assert not weak[2]
     assert strong[2]

@@ -9,7 +9,7 @@ todos esos grupos. No produce wheels, sdists ni Snaps en esos eventos.
 release; revisa nuevas dependencias vulnerables en los PR y audita todas las
 versiones de uv.lock, incluidas herramientas de desarrollo, con pip-audit.
 Las revisiones programadas corren el 1 de diciembre de cada año a las 10:00 de Argentina (13:00 UTC). CodeQL y secret scanning siguen activos.
-Dependabot revisa uv, Actions y el validador de enlaces npm sólo ese día. Los enlaces usan Node 24 y npm ci con lockfile; npm audit rechaza vulnerabilidades altas y críticas.
+Dependabot revisa uv, Actions y el validador de enlaces npm sólo ese día. Para los enlaces, Node 24 instala las versiones fijadas con `npm ci`. La auditoría de npm rechaza alertas moderadas, altas y críticas.
 
 ## Crear una nueva entrega, cuando esté autorizada
 

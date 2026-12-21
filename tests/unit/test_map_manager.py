@@ -3,6 +3,7 @@
 import json
 import tempfile
 from pathlib import Path
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -12,6 +13,9 @@ from src.game.map_metadata_loader import MapMetadataLoader
 from src.messaging.message_sender import MessageSender
 from src.models.npc import NPC
 from src.network.client_connection import ClientConnection
+
+if TYPE_CHECKING:
+    from src.utils.ground_state import GroundItem
 
 
 @pytest.fixture
@@ -499,7 +503,7 @@ def test_remove_npc_nonexistent(map_manager: MapManager) -> None:
 # Tests para Ground Items
 def test_add_ground_item(map_manager: MapManager) -> None:
     """Test add_ground_item agrega item correctamente."""
-    item = {"item_id": 1, "quantity": 5, "grh_index": 100}
+    item: GroundItem = {"item_id": 1, "quantity": 5, "grh_index": 100}
     map_manager.add_ground_item(1, 10, 20, item)
 
     items = map_manager.get_ground_items(1, 10, 20)
@@ -509,7 +513,7 @@ def test_add_ground_item(map_manager: MapManager) -> None:
 
 def test_add_ground_item_max_limit(map_manager: MapManager) -> None:
     """Test add_ground_item respeta límite de items por tile."""
-    item = {"item_id": 1, "quantity": 1, "grh_index": 100}
+    item: GroundItem = {"item_id": 1, "quantity": 1, "grh_index": 100}
 
     # Agregar 10 items (límite)
     for _i in range(10):
@@ -526,8 +530,8 @@ def test_add_ground_item_max_limit(map_manager: MapManager) -> None:
 
 def test_remove_ground_item(map_manager: MapManager) -> None:
     """Test remove_ground_item remueve item correctamente."""
-    item1 = {"item_id": 1, "quantity": 1, "grh_index": 100}
-    item2 = {"item_id": 2, "quantity": 2, "grh_index": 200}
+    item1: GroundItem = {"item_id": 1, "quantity": 1, "grh_index": 100}
+    item2: GroundItem = {"item_id": 2, "quantity": 2, "grh_index": 200}
 
     map_manager.add_ground_item(1, 10, 20, item1)
     map_manager.add_ground_item(1, 10, 20, item2)
@@ -549,7 +553,7 @@ def test_remove_ground_item_nonexistent(map_manager: MapManager) -> None:
 
 def test_remove_ground_item_invalid_index(map_manager: MapManager) -> None:
     """Test remove_ground_item con índice inválido."""
-    item = {"item_id": 1, "quantity": 1, "grh_index": 100}
+    item: GroundItem = {"item_id": 1, "quantity": 1, "grh_index": 100}
     map_manager.add_ground_item(1, 10, 20, item)
 
     # Intentar remover índice 10 cuando solo hay 1 item
@@ -559,7 +563,7 @@ def test_remove_ground_item_invalid_index(map_manager: MapManager) -> None:
 
 def test_clear_ground_items(map_manager: MapManager) -> None:
     """Test clear_ground_items limpia todos los items de un mapa."""
-    item = {"item_id": 1, "quantity": 1, "grh_index": 100}
+    item: GroundItem = {"item_id": 1, "quantity": 1, "grh_index": 100}
 
     # Agregar items en diferentes posiciones
     map_manager.add_ground_item(1, 10, 20, item)
@@ -589,7 +593,7 @@ def test_clear_ground_items_empty_map(map_manager: MapManager) -> None:
 
 def test_get_ground_items_count(map_manager: MapManager) -> None:
     """Test get_ground_items_count cuenta items correctamente."""
-    item = {"item_id": 1, "quantity": 1, "grh_index": 100}
+    item: GroundItem = {"item_id": 1, "quantity": 1, "grh_index": 100}
 
     # Agregar items en diferentes posiciones del mapa 1
     map_manager.add_ground_item(1, 10, 20, item)
@@ -665,7 +669,7 @@ async def test_persist_ground_items_no_repo(map_manager: MapManager) -> None:
     """Test _persist_ground_items sin repositorio no falla."""
     map_manager.ground_items_repo = None
 
-    item = {"item_id": 1, "quantity": 1, "grh_index": 100}
+    item: GroundItem = {"item_id": 1, "quantity": 1, "grh_index": 100}
     map_manager.add_ground_item(1, 10, 20, item)
 
     await map_manager._persist_ground_items(1)
@@ -759,7 +763,7 @@ def test_remove_player_from_all_maps_multiple_maps(
 
 def test_remove_ground_item_clears_when_empty(map_manager: MapManager) -> None:
     """Test remove_ground_item limpia la posición cuando es el último item."""
-    item = {"item_id": 1, "quantity": 1, "grh_index": 100}
+    item: GroundItem = {"item_id": 1, "quantity": 1, "grh_index": 100}
     map_manager.add_ground_item(1, 10, 20, item)
 
     # Remover el único item
@@ -773,7 +777,7 @@ def test_remove_ground_item_clears_when_empty(map_manager: MapManager) -> None:
 @pytest.mark.asyncio
 async def test_remove_ground_item_persists_when_repo_exists(map_manager: MapManager) -> None:
     """Un claim síncrono no retira nada antes de confirmar suelo e ingreso juntos."""
-    item = {"item_id": 1, "quantity": 1, "grh_index": 100}
+    item: GroundItem = {"item_id": 1, "quantity": 1, "grh_index": 100}
     map_manager.add_ground_item(1, 10, 20, item)
     map_manager.ground_items_repo = MagicMock()
     with pytest.raises(RuntimeError, match="commit"):

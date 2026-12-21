@@ -369,10 +369,13 @@ async def test_cancel_races_commit_without_compensation(setup_trade, commit_firs
 
     async def delayed(current):
         if commit_first:
-            result = await original(current)
+            committed = await original(current)
+            entered.set()
+            await resume.wait()
+            return committed
         entered.set()
         await resume.wait()
-        return result if commit_first else await original(current)
+        return await original(current)
 
     with patch.object(service, "_perform_trade", delayed):
         task = asyncio.create_task(service.apply_action(2, session.session_id, 2, 3, 0, 0))
