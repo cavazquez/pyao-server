@@ -44,3 +44,19 @@ async def test_profile_retains_fast_failures_without_their_messages() -> None:
     assert report["errors"] == {"redis-read-response:TimeoutError": 1}
     assert report["events"][0]["error"] == "TimeoutError"
     assert "private-canary" not in json.dumps(report)
+
+
+def test_native_capacity_preserves_snapshot_after_later_activity() -> None:
+    """El registro ampliado conserva los eventos de la copia al completar las sondas."""
+    profile = RuntimeProfile(limit=65536, threshold_ms=5)
+    profile.record("redis", 100.0, 15.0)
+    profile.record("event-loop-lag", 101.0, 300.0, process_cpu_ms=15.0)
+    for i in range(20000):
+        profile.record("redis", 102.0 + i / 1000, 6.0)
+    report = profile.report()
+    assert report["event_limit"] == 65536
+    assert report["dropped_events"] == 0
+    assert report["events"][0]["started_monotonic"] == 100
+    assert report["events"][1]["started_monotonic"] == 101
+    assert report["events"][1]["elapsed_ms"] == 300
+    assert report["events"][1]["process_cpu_ms"] == 15

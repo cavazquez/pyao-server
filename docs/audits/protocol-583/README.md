@@ -13,7 +13,7 @@ no se interpretan como un mensaje válido sin payload.
 ## Fuentes y reproducción
 
 El inventario usa el servidor
-`e03d795c958e1c29235d2d9b3e16ff60da2af68a` y el cliente
+`36cbafb454d88b1c46f9f9ad69081e277fcaec7b` y el cliente
 `a959fe1bd31b83ed113d4a09076037f6c30f89df`. Los enlaces de las tablas apuntan
 a estas revisiones. El control comprueba las 251 entradas y los 232 subtipos
 después de ajustar la cadencia de WORLD_ACTION en el cliente.

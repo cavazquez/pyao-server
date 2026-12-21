@@ -1,7 +1,10 @@
 """Tests para el sistema de tick genérico del juego."""
 
 import asyncio
-from unittest.mock import AsyncMock, MagicMock
+import json
+import threading
+from pathlib import Path
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
@@ -56,6 +59,46 @@ def game_tick(mock_player_repo: AsyncMock, mock_map_manager: MagicMock) -> GameT
         map_manager=mock_map_manager,
         tick_interval=0.1,  # Intervalo corto para tests
     )
+
+
+@pytest.mark.asyncio
+async def test_metrics_write_yields_to_sessions_and_finishes_on_stop(
+    game_tick: GameTick,
+    mock_map_manager: MagicMock,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Una escritura lenta no impide recibir paquetes ni deja medias escrituras al detener."""
+    target = tmp_path / "metrics.json"
+    monkeypatch.setenv("PYAO_METRICS_FILE", str(target))
+    mock_map_manager.get_all_connected_user_ids.return_value = [1]
+    write_started, release_write = threading.Event(), threading.Event()
+
+    original_write = Path.write_text
+
+    def delayed_write(path: Path, content: str) -> int:
+        write_started.set()
+        if not release_write.wait(timeout=5):
+            message = "No se liberó la E/S de métricas"
+            raise TimeoutError(message)
+        return original_write(path, content)
+
+    with patch.object(Path, "write_text", delayed_write):
+        game_tick.start()
+        try:
+            assert await asyncio.wait_for(asyncio.to_thread(write_started.wait, 2), 3)
+            # Se puede ejecutar otra tarea de la aplicación mientras el archivo espera.
+            assert not target.exists()
+            stopping = asyncio.create_task(game_tick.stop())
+            await asyncio.sleep(0)
+            assert not stopping.done()
+            release_write.set()
+            await asyncio.wait_for(stopping, 3)
+        finally:
+            release_write.set()
+            await game_tick.stop()
+    assert json.loads(target.read_text())["total_ticks"] == 1
+    assert not target.with_suffix(".pending").exists()
 
 
 @pytest.mark.asyncio
