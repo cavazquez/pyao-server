@@ -190,7 +190,9 @@ class TestParty:
         success = party.update_member_level(1, 25)
 
         assert success is True
-        assert party.get_member(1).level == 25
+        member = party.get_member(1)
+        assert member is not None
+        assert member.level == 25
         assert party.sum_elevated_levels > initial_sum
 
     def test_update_nonexistent_member_level(self):
@@ -208,12 +210,16 @@ class TestParty:
         success = party.set_member_online_status(1, is_online=False)
 
         assert success is True
-        assert party.get_member(1).is_online is False
+        member = party.get_member(1)
+        assert member is not None
+        assert member.is_online is False
 
         # Set back online
         success = party.set_member_online_status(1, is_online=True)
         assert success is True
-        assert party.get_member(1).is_online is True
+        member = party.get_member(1)
+        assert member is not None
+        assert member.is_online is True
 
     @pytest.mark.asyncio
     async def test_distribute_experience(self):

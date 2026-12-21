@@ -24,6 +24,14 @@ from src.utils.redis_config import RedisKeys
 from src.utils.resource_transaction import Decision, Resource, transact
 
 
+def require_slot(value: str | bytes | None) -> InventorySlot:
+    """Comprueba que Redis devolvió una ranura existente y que se puede interpretar."""
+    assert value is not None
+    slot = InventorySlot.parse(value)
+    assert slot is not None
+    return slot
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize(("socket_limit", "expected"), [(5, 60.0), (120, 120.0), (None, None)])
 async def test_bootstrap_timeout_owns_a_separate_pool(socket_limit, expected):
@@ -31,6 +39,7 @@ async def test_bootstrap_timeout_owns_a_separate_pool(socket_limit, expected):
     async with aioredis.FakeRedis(decode_responses=True, socket_timeout=socket_limit) as redis:
         with patch("src.items.migration._migrate", new=AsyncMock(return_value=0)) as run:
             assert await migrate(redis) == 0
+        assert run.await_args is not None
         bootstrap = run.await_args.args[0]
         assert bootstrap.connection_pool is not redis.connection_pool
         assert bootstrap.connection_pool.connection_kwargs["socket_timeout"] == expected
@@ -47,8 +56,8 @@ async def test_migration_bank_and_retry_keep_identity_and_age(redis_client):
     await redis.hset(key, mapping={"slot_1": "2:2"})
     await migrate(redis)
     assert json.loads(await redis.get("items:migration:backup:" + key)) == {"slot_1": "2:2"}
-    first = InventorySlot.parse(await redis.hget(key, "slot_1"))
-    second = InventorySlot.parse(await redis.hget(key, "slot_2"))
+    first = require_slot(await redis.hget(key, "slot_1"))
+    second = require_slot(await redis.hget(key, "slot_2"))
     assert first.quantity == second.quantity == 1
     assert first.instance_ids != second.instance_ids
     iid = first.instance_ids[0]
@@ -59,7 +68,7 @@ async def test_migration_bank_and_retry_keep_identity_and_age(redis_client):
         result = await transfer_bank_item(redis, 1, 1, 1, "deposit", identity)
         assert result["applied"]
         assert await transfer_bank_item(redis, 1, 1, 1, "deposit", identity) == result
-    assert InventorySlot.parse(await redis.hget(bank, "slot_1")).instance_ids == (iid,)
+    assert require_slot(await redis.hget(bank, "slot_1")).instance_ids == (iid,)
     state = await redis.hgetall(PREFIX + iid)
     assert state["created_at"] == original["created_at"]
     assert state["expires_at"] == original["expires_at"]
@@ -74,7 +83,7 @@ async def test_wear_is_atomic_and_retry_does_not_spend_twice(redis_client):
     key = RedisKeys.player_inventory(1)
     await redis.hset(key, "slot_1", "2:1")
     await migrate(redis)
-    iid = InventorySlot.parse(await redis.hget(key, "slot_1")).instance_ids[0]
+    iid = require_slot(await redis.hget(key, "slot_1")).instance_ids[0]
     identity = operation_id()
 
     def decide(_snapshot):
@@ -115,7 +124,7 @@ async def test_ground_cycle_preserves_spent_uses_and_age(redis_client):
     await redis.hset(RedisKeys.player_position(1), mapping={"map": 1, "x": 50, "y": 50})
     await redis.hset(RedisKeys.player_user_stats(1), mapping={"min_hp": 100, "gold": 100})
     await migrate(redis)
-    iid = InventorySlot.parse(await redis.hget(key, "slot_1")).instance_ids[0]
+    iid = require_slot(await redis.hget(key, "slot_1")).instance_ids[0]
     await redis.hset(PREFIX + iid, "uses_spent", "10000")
     original = await redis.hgetall(PREFIX + iid)
     with patch("src.services.ground_transfer.require_durable", new=AsyncMock()):
@@ -127,10 +136,12 @@ async def test_ground_cycle_preserves_spent_uses_and_age(redis_client):
         assert result["applied"]
         tile = (await read_ground(redis, 1)).tile(50, 50)
         assert tile[0]["instance_ids"] == [iid]
+        stack = tile[0]["stack_id"]
+        assert isinstance(stack, str)
         assert await redis.zscore(QUEUE_KEY, iid) is not None
         result = await transfer_ground(
             redis,
-            GroundRequest(1, 1, 50, 50, "pickup", expected_stack=tile[0]["stack_id"]),
+            GroundRequest(1, 1, 50, 50, "pickup", expected_stack=stack),
             operation_id(),
         )
         assert result["applied"]
@@ -139,7 +150,7 @@ async def test_ground_cycle_preserves_spent_uses_and_age(redis_client):
     assert restored["created_at"] == original["created_at"]
     assert restored["expires_at"] == original["expires_at"]
     assert restored["uses_spent"] == "10000"
-    assert InventorySlot.parse(await redis.hget(key, "slot_1")).instance_ids == (iid,)
+    assert require_slot(await redis.hget(key, "slot_1")).instance_ids == (iid,)
 
 
 @pytest.mark.asyncio
@@ -150,25 +161,24 @@ async def test_trade_same_type_swaps_the_actual_instances(redis_client):
         await redis.hset(RedisKeys.player_inventory(user), "slot_1", "2:1")
     await migrate(redis)
     original = [
-        InventorySlot.parse(
-            await redis.hget(RedisKeys.player_inventory(user), "slot_1")
-        ).instance_ids
+        require_slot(await redis.hget(RedisKeys.player_inventory(user), "slot_1")).instance_ids
         for user in (1, 2)
     ]
     with patch("src.services.trade_settlement.require_durable", new=AsyncMock()):
         result = await settle_trade(
             redis,
             operation_id(),
-            tuple(ParticipantOffer(user, 0, (OfferedItem(1, 2, 1),)) for user in (1, 2)),
+            (
+                ParticipantOffer(1, 0, (OfferedItem(1, 2, 1),)),
+                ParticipantOffer(2, 0, (OfferedItem(1, 2, 1),)),
+            ),
             30,
             20,
         )
     assert result["applied"]
     for user in (1, 2):
         assert (
-            InventorySlot.parse(
-                await redis.hget(RedisKeys.player_inventory(user), "slot_1")
-            ).instance_ids
+            require_slot(await redis.hget(RedisKeys.player_inventory(user), "slot_1")).instance_ids
             == original[2 - user]
         )
 
@@ -180,7 +190,7 @@ async def test_view_distinguishes_two_worn_instances_and_expiry(redis_client):
     key = RedisKeys.player_inventory(1)
     await redis.hset(key, "slot_1", "2:2")
     await migrate(redis)
-    second = InventorySlot.parse(await redis.hget(key, "slot_2")).instance_ids[0]
+    second = require_slot(await redis.hget(key, "slot_2")).instance_ids[0]
     await redis.hset(
         PREFIX + second, mapping={"uses_spent": "10000", "expires_at": str(int(time.time()) - 1)}
     )
@@ -209,8 +219,8 @@ async def test_full_legacy_bag_stops_migration_without_losing_units(redis_client
     assert not await redis.exists("items:format_version")
     await redis.hset(key, "slot_2", "")
     await migrate(redis)
-    first = InventorySlot.parse(await redis.hget(key, "slot_1"))
-    second = InventorySlot.parse(await redis.hget(key, "slot_2"))
+    first = require_slot(await redis.hget(key, "slot_1"))
+    second = require_slot(await redis.hget(key, "slot_2"))
     assert first.quantity == second.quantity == 1
     assert await redis.hget(PREFIX + first.instance_ids[0], "created_at") == epoch
     assert await redis.hget(PREFIX + second.instance_ids[0], "created_at") == epoch
@@ -225,7 +235,7 @@ async def test_merchant_sale_buyback_and_restock_keep_old_instances(redis_client
     await redis.hset(RedisKeys.player_user_stats(1), "gold", "1000000")
     await seed_merchant(redis, 7, (StockEntry(2, 3, 1),), now=100)
     await migrate(redis)
-    iid = InventorySlot.parse(await redis.hget(key, "slot_1")).instance_ids[0]
+    iid = require_slot(await redis.hget(key, "slot_1")).instance_ids[0]
     await redis.hset(PREFIX + iid, "uses_spent", "5000")
     resources = (
         Resource(key, "hash"),
@@ -247,7 +257,7 @@ async def test_merchant_sale_buyback_and_restock_keep_old_instances(redis_client
         assert result["applied"]
 
     await trade("sell", 1)
-    ids = InventorySlot.parse(await redis.hget(stock, "slot_1")).instance_ids
+    ids = require_slot(await redis.hget(stock, "slot_1")).instance_ids
     assert iid in ids
     # Comprar los ejemplares previos y luego el mismo revendido.
     for _ in range(4):
@@ -260,7 +270,7 @@ async def test_merchant_sale_buyback_and_restock_keep_old_instances(redis_client
     }
     assert await redis.hget(PREFIX + iid, "uses_spent") == "5000"
     await restock_merchant(redis, 7, now=3700)
-    fresh = InventorySlot.parse(await redis.hget(stock, "slot_1"))
+    fresh = require_slot(await redis.hget(stock, "slot_1"))
     assert fresh.quantity == 1
     assert iid not in fresh.instance_ids
 

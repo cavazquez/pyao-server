@@ -11,6 +11,8 @@ from src.repositories.equipment_repository import EquipmentRepository
 from src.utils.equipment_slot import EquipmentSlot
 
 if TYPE_CHECKING:
+    from collections.abc import AsyncIterator
+
     from src.utils.redis_client import RedisClient
 
 
@@ -24,7 +26,7 @@ async def equipment_repo(redis_client: RedisClient) -> EquipmentRepository:
 
 
 @pytest_asyncio.fixture(autouse=True)
-async def cleanup_redis(redis_client: RedisClient) -> None:
+async def cleanup_redis(redis_client: RedisClient) -> AsyncIterator[None]:
     """Limpia Redis antes y después de cada test.
 
     Yields:

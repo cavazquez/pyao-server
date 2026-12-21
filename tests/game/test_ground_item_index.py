@@ -1,11 +1,16 @@
 """Tests unitarios para GroundItemIndex."""
 
 import asyncio
-from unittest.mock import AsyncMock
+from typing import TYPE_CHECKING
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
 from src.game.ground_item_index import GroundItemIndex
+from src.repositories.ground_items_repository import GroundItemsRepository
+
+if TYPE_CHECKING:
+    from src.utils.ground_state import GroundItem
 
 
 @pytest.mark.asyncio
@@ -29,8 +34,8 @@ async def test_snapshot_orders_concurrent_load_or_commit_after_visible_objects(u
     snapshot = asyncio.create_task(index.send_snapshot(1, send_object))
     await started.wait()
     if update == "load":
-        repository = DummyRepo()
-        repository.to_load[1] = {(3, 3): [{"grh_index": 102}]}
+        repository = MagicMock(spec=GroundItemsRepository)
+        repository.load_ground_items.return_value = {(3, 3): [{"grh_index": 102}]}
         index.ground_items_repo = repository
         changed = asyncio.create_task(index.load_ground_items(1))
     else:
@@ -69,28 +74,7 @@ async def test_cancelled_snapshot_does_not_keep_map_locked():
     assert await index.send_snapshot(2, AsyncMock()) == 0
 
 
-class DummyRepo:
-    """Repo simulada para validar persistencia."""
-
-    def __init__(self) -> None:
-        """Inicializa el almacenamiento simulado."""
-        self.saved: list[tuple[int, dict[tuple[int, int], list[dict[str, int | str | None]]]]] = []
-        self.to_load: dict[int, dict[tuple[int, int], list[dict[str, int | str | None]]]] = {}
-
-    async def save_ground_items(
-        self, map_id: int, items: dict[tuple[int, int], list[dict[str, int | str | None]]]
-    ) -> None:
-        """Guarda items simuladamente."""
-        self.saved.append((map_id, items))
-
-    async def load_ground_items(
-        self, map_id: int
-    ) -> dict[tuple[int, int], list[dict[str, int | str | None]]]:
-        """Carga items simuladamente."""
-        return self.to_load.get(map_id, {})
-
-
-def make_item(idx: int) -> dict[str, int]:
+def make_item(idx: int) -> GroundItem:
     """Crea un item simple de prueba."""
     return {"item_id": idx, "quantity": 1}
 
@@ -103,7 +87,9 @@ async def test_memory_api_respects_capacity_and_rejects_persistent_snapshots() -
     index.add_ground_item(1, 1, 1, make_item(2))
     index.add_ground_item(1, 1, 1, make_item(3))
     assert index.get_ground_items(1, 1, 1) == [make_item(1), make_item(2)]
-    persistent = GroundItemIndex(max_items_per_tile=2, ground_items_repo=DummyRepo())
+    persistent = GroundItemIndex(
+        max_items_per_tile=2, ground_items_repo=MagicMock(spec=GroundItemsRepository)
+    )
     with pytest.raises(RuntimeError, match="commit"):
         persistent.add_ground_item(1, 1, 1, make_item(1))
     with pytest.raises(RuntimeError, match="commit"):
@@ -129,8 +115,11 @@ async def test_remove_and_clear() -> None:
 @pytest.mark.asyncio
 async def test_load_ground_items() -> None:
     """Carga items desde repo simulado."""
-    repo = DummyRepo()
-    repo.to_load[1] = {(1, 1): [make_item(1)], (2, 2): [make_item(2), make_item(3)]}
+    repo = MagicMock(spec=GroundItemsRepository)
+    repo.load_ground_items.return_value = {
+        (1, 1): [make_item(1)],
+        (2, 2): [make_item(2), make_item(3)],
+    }
     index = GroundItemIndex(max_items_per_tile=3, ground_items_repo=repo)
 
     await index.load_ground_items(1)

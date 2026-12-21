@@ -38601,7 +38601,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_inventory_stat_ranges.py",
-          "line": 76,
+          "line": 82,
           "kind": "reference_only_not_execution_proof"
         },
         {
