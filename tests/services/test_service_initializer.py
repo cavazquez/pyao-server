@@ -24,7 +24,7 @@ def reward_recovery(monkeypatch):
 
 
 @pytest.fixture
-def mock_repositories() -> dict:
+def mock_repositories() -> dict[str, Mock]:
     """Crea un diccionario con mocks de repositorios."""
     party_repo = Mock()
     party_repo.initialize = AsyncMock()
@@ -51,7 +51,7 @@ def mock_map_manager() -> Mock:
 
 @pytest.mark.asyncio
 async def test_service_initializer_creates_all_services(
-    mock_repositories: dict, mock_map_manager: Mock, reward_recovery
+    mock_repositories: dict[str, Mock], mock_map_manager: Mock, reward_recovery
 ) -> None:
     """Verifica que ServiceInitializer crea todos los servicios."""
     # Mock para initialize_world_npcs
@@ -101,7 +101,7 @@ async def test_service_initializer_creates_all_services(
 
 @pytest.mark.asyncio
 async def test_service_initializer_returns_dict(
-    mock_repositories: dict, mock_map_manager: Mock, reward_recovery
+    mock_repositories: dict[str, Mock], mock_map_manager: Mock, reward_recovery
 ) -> None:
     """Verifica que ServiceInitializer retorna un diccionario."""
     mock_npc_service = Mock()

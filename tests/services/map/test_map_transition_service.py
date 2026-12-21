@@ -187,18 +187,22 @@ class TestMapTransitionService:
 
         # Norte: debería entrar por el sur del nuevo mapa (y alto)
         north = service.get_transition(1, "north")
+        assert north is not None
         assert north.to_y == 99
 
         # Sur: debería entrar por el norte del nuevo mapa (y bajo)
         south = service.get_transition(1, "south")
+        assert south is not None
         assert south.to_y == 2
 
         # Este: debería entrar por el oeste del nuevo mapa (x bajo)
         east = service.get_transition(1, "east")
+        assert east is not None
         assert east.to_x == 2
 
         # Oeste: debería entrar por el este del nuevo mapa (x alto)
         west = service.get_transition(1, "west")
+        assert west is not None
         assert west.to_x == 99
 
     def test_empty_toml_file(self):
@@ -301,6 +305,7 @@ to_y = 88
 
             transition = service.get_transition(1, "north")
             # Debe tener los valores de la segunda definición
+            assert transition is not None
             assert transition.to_map == 3
             assert transition.to_x == 60
             assert transition.to_y == 88

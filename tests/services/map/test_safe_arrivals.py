@@ -3,6 +3,7 @@
 import asyncio
 import time
 from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -12,6 +13,11 @@ from src.game.map_manager import MapManager
 from src.services.map.player_map_service import PlayerMapService
 from src.services.map.transfer import commit_transfer
 from src.utils.redis_config import RedisKeys
+
+if TYPE_CHECKING:
+    from src.models.item_catalog import ItemCatalog
+    from src.repositories.player_repository import PlayerRepository
+    from src.services.map.map_resources_service import MapResourcesService
 
 
 @pytest.fixture
@@ -42,7 +48,7 @@ def arrivals(mechanics_world):
         AsyncMock(get_account_by_user_id=AsyncMock(return_value={"username": "Prueba1"})),
         world.maps,
         AsyncMock(),
-        map_resources=terrain,
+        map_resources=cast("MapResourcesService", terrain),
     )
     return world
 
@@ -92,10 +98,31 @@ async def test_reservation_survives_redis_await_and_blocks_other_arrival(arrival
     await w.redis.hset(RedisKeys.player_position(2), mapping={"map": 2, "x": 50, "y": 50})
     entered, resume = asyncio.Event(), asyncio.Event()
 
-    async def delayed(*args: object, **kwargs: object):
+    async def delayed(
+        player: PlayerRepository,
+        catalog: ItemCatalog,
+        user: int,
+        origin: tuple[int, int, int],
+        destination: tuple[int, int, int],
+        heading: int,
+        water: bool,
+        identity: str,
+        *,
+        home_deadline: float | None = None,
+    ):
         entered.set()
         await resume.wait()
-        return await commit_transfer(*args, **kwargs)
+        return await commit_transfer(
+            player,
+            catalog,
+            user,
+            origin,
+            destination,
+            heading,
+            water,
+            identity,
+            home_deadline=home_deadline,
+        )
 
     with patch("src.services.map.player_map_service.commit_transfer", delayed):
         first = asyncio.create_task(cross(w))

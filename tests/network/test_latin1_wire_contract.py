@@ -4,6 +4,7 @@ import json
 import operator
 import struct
 from pathlib import Path
+from typing import TypedDict
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -15,6 +16,7 @@ from src.network.validators.chat import TalkPacketValidator, WhisperPacketValida
 from src.tasks.player.task_account import TaskCreateAccount
 from src.tasks.player.task_login import TaskLogin
 from src.tasks.task_party_join import TaskPartyJoin
+from tests.typed_helpers import require_value
 
 FIXTURES = {
     fixture["name"]: bytes.fromhex(fixture["hex"])
@@ -91,12 +93,21 @@ async def test_party_join_invalid_payload_never_invites(payload: bytes) -> None:
     handler.handle.assert_not_called()
 
 
+class CredentialVector(TypedDict):
+    """Campos del JSON compartido con el cliente."""
+
+    name: str
+    username: str
+    password: str
+    accepted: bool
+
+
 @pytest.mark.parametrize(
     "vector",
     json.loads((Path(__file__).parents[2] / "src/network/protocol/credentials.json").read_text()),
     ids=operator.itemgetter("name"),
 )
-def test_shared_credential_boundary_vectors(vector: dict) -> None:
+def test_shared_credential_boundary_vectors(vector: CredentialVector) -> None:
     """Login y alta comparten límites por bytes y representación estricta."""
     from src.network.validators.auth import (  # ruff: ignore[import-outside-top-level]
         CreateAccountPacketValidator,
@@ -123,5 +134,5 @@ def test_shared_credential_boundary_vectors(vector: dict) -> None:
         result = validator.validate(ValidationContext(PacketReader(packet), []))
         assert result.success == vector["accepted"]
         if result.success:
-            assert result.data["username"] == vector["username"]
-            assert result.data["password"] == vector["password"]
+            assert require_value(result.data)["username"] == vector["username"]
+            assert require_value(result.data)["password"] == vector["password"]

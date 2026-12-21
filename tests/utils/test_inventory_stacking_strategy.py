@@ -1,6 +1,7 @@
 """Apilamiento con Redis concreto: totalidad, concurrencia y conservación de cantidades."""
 
 import asyncio
+from typing import cast
 
 import pytest
 
@@ -19,7 +20,7 @@ async def test_work_resource_enums_can_be_added_and_removed(redis_client, item_i
     assert await repo.remove_item_by_item_id(1, item_id, 2)
     assert await repo.get_slot(1, 1) == (int(item_id), 3)
     for invalid_id in [True, str(item_id.value), float(item_id.value)]:
-        assert await repo.add_item(1, invalid_id, 1) == []
+        assert await repo.add_item(1, cast("int", invalid_id), 1) == []
     assert await repo.get_slot(1, 1) == (int(item_id), 3)
 
 
@@ -49,7 +50,7 @@ async def test_partial_capacity_does_not_write_initial_stacks(redis_client):
     assert await repo.get_slot(1, 30) == (10, 19)
     assert await repo.add_item(1, 10, 1) == [(30, 20)]
     for invalid in [0, -1, True, 1.5, "1"]:
-        assert await repo.add_item(1, 10, invalid) == []
+        assert await repo.add_item(1, 10, cast("int", invalid)) == []
     assert await repo.remove_item(1, 1, -1) is False
 
 
@@ -71,6 +72,7 @@ async def test_swap_moves_equipment_reference_atomically(redis_client):
     await repo.set_slot(1, 1, 2, 1)
     await redis_client.hset(RedisKeys.player_equipment(1), mapping={"weapon": "1"})
     result = await repo.swap_slots(1, 1, 30)
+    assert result is not None
     assert result.success
     assert result.old_slot_data is None
     assert result.new_slot_data == (2, 1)

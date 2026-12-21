@@ -4,6 +4,7 @@
 import asyncio
 import json
 from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -13,6 +14,9 @@ from src.models.item_constants import MAX_PLAYER_GOLD
 from src.repositories.inventory_repository import InventoryRepository
 from src.repositories.player_repository import PlayerRepository
 from src.services.trade_service import TradeService
+
+if TYPE_CHECKING:
+    from src.game.map_manager import MapManager
 
 
 class DummySender:
@@ -85,7 +89,7 @@ async def setup_trade(redis_client):
     await player.set_position(2, 51, 50, 1)
     for user in [1, 2]:
         await player.redis.hset(f"player:{user}:user_stats", mapping={"min_hp": "100"})
-    service = TradeService(player, inventory, manager, monitor=False)
+    service = TradeService(player, inventory, cast("MapManager", manager), monitor=False)
     with patch("src.services.trade_settlement.require_durable", new=AsyncMock()):
         yield service, manager, player, inventory
 

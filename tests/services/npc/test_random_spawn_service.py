@@ -2,6 +2,7 @@
 
 import time
 from pathlib import Path
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -69,7 +70,7 @@ def sample_npc() -> NPC:
 
 
 @pytest.fixture
-def sample_spawn_config() -> dict:
+def sample_spawn_config() -> dict[str, Any]:
     """Fixture para configuración de spawn."""
     return {
         "npc_type": "hostile",
@@ -147,7 +148,7 @@ class TestSpawnRandomNPCsForPlayer:
         self,
         random_spawn_service: RandomSpawnService,
         sample_npc: NPC,
-        sample_spawn_config: dict,
+        sample_spawn_config: dict[str, Any],
         mock_npc_service: MagicMock,
         mock_map_manager: MagicMock,
     ) -> None:
@@ -174,7 +175,7 @@ class TestSpawnRandomNPCsForPlayer:
     async def test_no_spawn_when_player_far_from_area(
         self,
         random_spawn_service: RandomSpawnService,
-        sample_spawn_config: dict,
+        sample_spawn_config: dict[str, Any],
     ) -> None:
         """Test que no spawneea NPCs cuando jugador está lejos del área."""
         random_spawn_service._random_spawn_configs[1] = [sample_spawn_config]
@@ -192,7 +193,7 @@ class TestSpawnRandomNPCsForPlayer:
         self,
         random_spawn_service: RandomSpawnService,
         sample_npc: NPC,
-        sample_spawn_config: dict,
+        sample_spawn_config: dict[str, Any],
         mock_npc_service: MagicMock,
         mock_map_manager: MagicMock,
     ) -> None:
@@ -224,7 +225,7 @@ class TestSpawnRandomNPCsForPlayer:
     async def test_respect_cooldown(
         self,
         random_spawn_service: RandomSpawnService,
-        sample_spawn_config: dict,
+        sample_spawn_config: dict[str, Any],
     ) -> None:
         """Test que respeta el cooldown de respawn."""
         random_spawn_service._random_spawn_configs[1] = [sample_spawn_config]
@@ -282,7 +283,7 @@ class TestTrySpawnRandomNPC:
         self,
         random_spawn_service: RandomSpawnService,
         sample_npc: NPC,
-        sample_spawn_config: dict,
+        sample_spawn_config: dict[str, Any],
         mock_npc_service: MagicMock,
         mock_map_manager: MagicMock,
     ) -> None:
@@ -310,7 +311,7 @@ class TestTrySpawnRandomNPC:
     async def test_spawn_fails_no_free_tiles(
         self,
         random_spawn_service: RandomSpawnService,
-        sample_spawn_config: dict,
+        sample_spawn_config: dict[str, Any],
         mock_map_manager: MagicMock,
     ) -> None:
         """Test que falla cuando no hay tiles libres."""
@@ -334,7 +335,7 @@ class TestTrySpawnRandomNPC:
     async def test_spawn_fails_no_npc_ids(
         self,
         random_spawn_service: RandomSpawnService,
-        sample_spawn_config: dict,
+        sample_spawn_config: dict[str, Any],
         mock_npc_service: MagicMock,
         mock_map_manager: MagicMock,
     ) -> None:

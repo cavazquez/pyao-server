@@ -231,7 +231,9 @@ def test_versioned_dataset(tmp_path: Path):
     assert report.errors == 0, report.to_dict()
     assert report.counts["maps"] == 290
     assert report.counts["items"] == 1078
-    assert report.to_dict()["warnings"] == 0, report.to_dict()
+    assert [(f.severity, f.field) for f in report.findings] == [("warning", "client_assets")], (
+        report.to_dict()
+    )
     objects = maps / "objects_251-290.json"
     expected = {(49, 51, 18995), (35, 23, 19714)}
     for line in objects.open(encoding="utf-8"):

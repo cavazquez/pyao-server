@@ -1,10 +1,15 @@
 """Tests para MultiplayerBroadcastService."""
 
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
 from src.services.multiplayer_broadcast_service import MultiplayerBroadcastService
+
+if TYPE_CHECKING:
+    from src.game.map_manager import MapManager
+    from src.repositories.account_repository import AccountRepository
 
 
 @pytest.fixture
@@ -292,7 +297,7 @@ class TestBroadcastNewPlayerToOthers:
     ) -> None:
         """Test broadcast sin account_repo (usa valores por defecto)."""
         # Setup
-        broadcast_service.account_repo = None
+        broadcast_service.account_repo = cast("AccountRepository", None)
         sender = MagicMock(send_character_create=AsyncMock())
 
         mock_map_manager.get_all_message_senders_in_map.return_value = [sender]
@@ -732,7 +737,7 @@ class TestBroadcastObjectDelete:
     ) -> None:
         """Test broadcast de OBJECT_DELETE sin map_manager."""
         # Setup
-        broadcast_service.map_manager = None
+        broadcast_service.map_manager = cast("MapManager", None)
 
         # Execute - No debe crashear
         await broadcast_service.broadcast_object_delete(1, 10, 20)
@@ -765,7 +770,7 @@ class TestBroadcastCreateFx:
     ) -> None:
         """Test broadcast de CREATE_FX sin map_manager."""
         # Setup
-        broadcast_service.map_manager = None
+        broadcast_service.map_manager = cast("MapManager", None)
 
         # Execute - No debe crashear
         await broadcast_service.broadcast_create_fx(1, 10001, 5, 1)

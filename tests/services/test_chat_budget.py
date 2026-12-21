@@ -10,6 +10,7 @@ from src.operations.two_client_smoke import minimum_dependencies
 from src.services.chat_budget import ChatBudget
 from src.tasks.task_chat_limited import TaskChatLimited
 from src.tasks.task_factory import TaskFactory
+from tests.typed_helpers import require_value
 
 
 def packet(packet_id, message="hola"):
@@ -52,7 +53,7 @@ def test_essential_commands_and_control_packets_survive_chat_limit():
     for command in ["/METRICS", "/SALIRCLAN", "/RECHAZARCLAN", "/LIBERAR"]:
         assert budget.gate(1, packet(ClientPacketID.TALK, command)) == (True, False)
     for command in ["/METRICSotra", " /METRICS", "/inventado"]:
-        assert budget.gate(1, packet(ClientPacketID.TALK, command))[0] is False
+        assert require_value(budget.gate(1, packet(ClientPacketID.TALK, command)))[0] is False
     for control in [ClientPacketID.PING, ClientPacketID.QUIT, ClientPacketID.CAPABILITIES]:
         assert budget.gate(1, bytes([control])) is None
 
@@ -62,12 +63,12 @@ def test_oversize_messages_and_warning_flood_are_bounded():
     now = [100.0]
     budget = ChatBudget(clock=lambda: now[0])
     oversized = packet(ClientPacketID.TALK, "ñ" * 513)
-    assert sum(budget.gate(1, oversized)[1] for _ in range(100)) == 1
+    assert sum(require_value(budget.gate(1, oversized))[1] for _ in range(100)) == 1
     now[0] += 5.0
     assert budget.gate(1, oversized) == (False, True)
     now[0] += 301.0
-    assert budget.gate(2, packet(ClientPacketID.TALK))[0]
-    assert budget.gate(1, packet(ClientPacketID.TALK))[0]
+    assert require_value(budget.gate(2, packet(ClientPacketID.TALK)))[0]
+    assert require_value(budget.gate(1, packet(ClientPacketID.TALK)))[0]
 
 
 @pytest.mark.asyncio

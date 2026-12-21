@@ -4,6 +4,7 @@ import asyncio
 import os
 import time
 from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -21,6 +22,10 @@ from src.utils.gold_atomic import operation_id
 from src.utils.pet_index import owner_key
 from src.utils.redis_config import RedisKeys
 from src.utils.resource_transaction import Decision, Resource, transact
+
+if TYPE_CHECKING:
+    from src.messaging.message_sender import MessageSender
+    from src.services.npc.npc_service import NPCService
 
 
 @pytest.fixture(scope="module")
@@ -236,12 +241,13 @@ async def test_follow_uses_local_pet_index_without_npc_redis_reads(index_redis):
     repo, maps = NPCRepository(index_redis), MapManager()
     pet = await create_pet(repo)
     maps.add_npc(pet.map_id, pet)
-    maps.add_player(1, 1, object(), "Owner")
+    maps.add_player(1, 1, cast("MessageSender", object()), "Owner")
     players = PlayerRepository(index_redis)
     await players.set_position(1, 60, 50, 1, 3)
     await index_redis.hset(RedisKeys.player_user_stats(1), mapping={"min_hp": "100"})
     effect = PetFollowEffect(
-        SimpleNamespace(map_manager=maps, npc_repository=repo), interval_seconds=0
+        cast("NPCService", SimpleNamespace(map_manager=maps, npc_repository=repo)),
+        interval_seconds=0,
     )
     with (
         patch.object(repo, "get_all_npcs", side_effect=AssertionError("global NPC scan")),

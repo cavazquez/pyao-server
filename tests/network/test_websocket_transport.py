@@ -5,6 +5,7 @@ import asyncio
 import pytest
 from websockets.asyncio.client import connect
 from websockets.exceptions import ConnectionClosedError, InvalidStatus
+from websockets.typing import Origin
 
 from src.network.websocket_transport import start_websocket
 
@@ -26,7 +27,9 @@ async def test_binary_messages_share_one_stream_and_close_cleanly():
     )
     try:
         port = listener.sockets[0].getsockname()[1]
-        async with connect(f"ws://127.0.0.1:{port}", origin="https://example.invalid") as peer:
+        async with connect(
+            f"ws://127.0.0.1:{port}", origin=Origin("https://example.invalid")
+        ) as peer:
             await peer.send(b"ab")
             await peer.send(b"cdef")
             assert await peer.recv() == b"reply"
@@ -49,9 +52,11 @@ async def test_rejects_wrong_origin_and_text_messages():
     try:
         port = listener.sockets[0].getsockname()[1]
         with pytest.raises(InvalidStatus, match="403"):
-            async with connect(f"ws://127.0.0.1:{port}", origin="https://other.invalid"):
+            async with connect(f"ws://127.0.0.1:{port}", origin=Origin("https://other.invalid")):
                 pass
-        async with connect(f"ws://127.0.0.1:{port}", origin="https://example.invalid") as peer:
+        async with connect(
+            f"ws://127.0.0.1:{port}", origin=Origin("https://example.invalid")
+        ) as peer:
             await peer.send("forbidden")
             with pytest.raises(ConnectionClosedError, match="1003"):
                 await peer.recv()

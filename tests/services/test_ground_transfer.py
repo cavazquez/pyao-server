@@ -30,6 +30,7 @@ async def test_fault_at_exec_and_identified_retry_keep_resources_together(
         RedisKeys.ground_items(1), mapping=encode_fields(GroundState(1, raw))
     )
     stack_id = GroundState(1, raw).tile(50, 50)[0]["stack_id"]
+    assert isinstance(stack_id, str)
     request = GroundRequest(
         1, 1, 50, 50, action, slot=30, quantity=2, expected_stack=stack_id, expected_item_id=1
     )
@@ -61,7 +62,9 @@ async def test_fault_at_exec_and_identified_retry_keep_resources_together(
     )
     assert await player.get_gold(1) == (98 if action == "drop_gold" else 100)
     rows = (await read_ground(redis_client.redis, 1)).tile(50, 50)
-    assert sum(item["quantity"] for item in rows) == (0 if action == "pickup" else 4)
+    quantities = [item["quantity"] for item in rows]
+    assert all(isinstance(q, int) for q in quantities)
+    assert sum(q for q in quantities if isinstance(q, int)) == (0 if action == "pickup" else 4)
 
 
 @pytest.mark.asyncio

@@ -9,7 +9,9 @@ def train(skills, volume, action="buy", now=10000):
     """Aplica sólo el presupuesto; no exige reglas de habilidades del dataset."""
     key = RedisKeys.player_skills(1)
     result = train_commerce(Decision({"total": volume}, {}), {key: skills}, 1, 15, action, now=now)
-    return {**skills, **result.writes[key]}
+    updated = result.writes[key]
+    assert isinstance(updated, dict)
+    return {**skills, **updated}
 
 
 def test_packet_splitting_preserves_volume_budget():

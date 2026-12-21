@@ -13,6 +13,7 @@ class TestDamageCalculator:
         """Test de inicialización con valores por defecto."""
         calculator = DamageCalculator()
 
+        assert isinstance(calculator.defense_per_level, (int, float))
         assert math.isclose(calculator.defense_per_level, 0.1)
         assert calculator.critical_calculator is not None
 
@@ -22,6 +23,7 @@ class TestDamageCalculator:
             defense_per_level=0.15,
         )
 
+        assert isinstance(calculator.defense_per_level, (int, float))
         assert math.isclose(calculator.defense_per_level, 0.15)
         assert calculator.critical_calculator is not None
 

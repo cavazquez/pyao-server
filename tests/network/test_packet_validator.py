@@ -285,6 +285,7 @@ def test_validate_slot_invalid() -> None:
 
     assert not result.success
     assert result.data is None
+    assert result.error_message is not None
     assert "Slot inválido: 25" in result.error_message
 
 
@@ -311,6 +312,7 @@ def test_validate_quantity_invalid() -> None:
 
     assert not result.success
     assert result.data is None
+    assert result.error_message is not None
     assert "Cantidad inválida: 12800" in result.error_message
 
 
@@ -337,6 +339,7 @@ def test_validate_coordinates_invalid() -> None:
 
     assert not result.success
     assert result.data is None
+    assert result.error_message is not None
     assert "Coordenadas inválidas: (150, 75)" in result.error_message
 
 
@@ -371,6 +374,7 @@ def test_validate_string_invalid_length() -> None:
 
     assert not result.success
     assert result.data is None
+    assert result.error_message is not None
     assert "Longitud de string inválida: 300" in result.error_message
 
 
@@ -397,4 +401,5 @@ def test_validate_slot_and_quantity_invalid_slot() -> None:
 
     assert not result.success
     assert result.data is None
+    assert result.error_message is not None
     assert "Slot inválido: 25" in result.error_message

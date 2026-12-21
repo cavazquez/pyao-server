@@ -24,6 +24,9 @@ def catalog_npc(template: int) -> NPC:
     """
     row = NPCCatalog().get_npc_data(template)
     assert row is not None
+    body, head = row["body_id"], row["head_id"]
+    assert isinstance(body, int)
+    assert isinstance(head, int)
     return NPC(
         npc_id=template,
         char_index=10001,
@@ -34,8 +37,8 @@ def catalog_npc(template: int) -> NPC:
         heading=3,
         name=str(row["nombre"]),
         description="",
-        body_id=int(row["body_id"]),
-        head_id=int(row["head_id"]),
+        body_id=body,
+        head_id=head,
         hp=100,
         max_hp=100,
         level=1,
@@ -114,9 +117,13 @@ async def test_spawn_and_reconnect_send_same_policy_to_two_observers(template: i
     )
     service = PlayerMapService(MagicMock(), MagicMock(), maps, broadcast)
     for sender in observers:
-        packet = sender.connection.send.await_args.args[0]
+        send = sender.connection.send
+        assert isinstance(send, AsyncMock)
+        assert send.await_args is not None
+        packet = send.await_args.args[0]
         assert packet[-3] == int(npc.show_name)
         assert npc.name.encode("latin1") in packet
-        sender.connection.send.reset_mock()
+        send.reset_mock()
         await service._send_npcs_in_map(1, sender)
-        assert sender.connection.send.await_args.args[0] == packet
+        assert send.await_args is not None
+        assert send.await_args.args[0] == packet

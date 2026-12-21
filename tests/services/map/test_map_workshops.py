@@ -3,6 +3,7 @@
 import struct
 from pathlib import Path
 from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock
 
 import pytest
@@ -12,10 +13,16 @@ from src.services.map.map_workshops import load_workshops
 from src.services.map.player_map_service import PlayerMapService
 from tools.extraction.extract_map_workshops import read_workshops
 
+if TYPE_CHECKING:
+    from src.game.coordinate_mask import ResourcesMap
+    from src.game.map_manager import MapManager
+    from src.messaging.message_sender import MessageSender
+    from src.services.map.map_resources_service import MapResourcesService
+
 
 def test_workshops_restore_inf_objects_over_legacy_cached_maps():
     """El catálogo repara cachés sin talleres, conservando los recursos anteriores."""
-    terrain = {f"map_{i}": {"blocked": {(99, 99)}} for i in range(1, 291)}
+    terrain: ResourcesMap = {f"map_{i}": {"blocked": {(99, 99)}} for i in range(1, 291)}
     workshops = load_workshops(data_dir() / "world/map_workshops.toml", terrain)
     assert sum(map(len, workshops.values())) == 20
     assert (36, 62) in terrain["map_1"]["anvils"]
@@ -58,11 +65,11 @@ async def test_map_entry_sends_workshop_graphic_and_block():
     player_map_service = PlayerMapService(
         AsyncMock(),
         AsyncMock(),
-        maps,
+        cast("MapManager", maps),
         AsyncMock(),
-        map_resources=SimpleNamespace(workshops={1: [(36, 62, 600)]}),
+        map_resources=cast("MapResourcesService", SimpleNamespace(workshops={1: [(36, 62, 600)]})),
     )
     sender = SimpleNamespace(send_object_create=AsyncMock(), send_block_position=AsyncMock())
-    assert await player_map_service._send_ground_items_in_map(1, sender) == 1
+    assert await player_map_service._send_ground_items_in_map(1, cast("MessageSender", sender)) == 1
     sender.send_object_create.assert_awaited_once_with(36, 62, 600)
     sender.send_block_position.assert_awaited_once_with(36, 62, blocked=True)

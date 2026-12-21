@@ -27,19 +27,21 @@ async def scroll_user(redis_client):
     return redis_client.redis
 
 
-def rule(**changes: object):
+def rule(
+    *,
+    item_id: int = 197,
+    spell_id: int = 6,
+    minimum_level: int = 1,
+    minimum_magic: int = 12,
+    allowed_classes: tuple[int, ...] = (1, 2, 3),
+):
     """Política mínima explícita del pergamino de Flecha Mágica."""
     return ScrollRule(
-        **(
-            {
-                "item_id": 197,
-                "spell_id": 6,
-                "minimum_level": 1,
-                "minimum_magic": 12,
-                "allowed_classes": (1, 2, 3),
-            }
-            | changes
-        )
+        item_id=item_id,
+        spell_id=spell_id,
+        minimum_level=minimum_level,
+        minimum_magic=minimum_magic,
+        allowed_classes=allowed_classes,
     )
 
 

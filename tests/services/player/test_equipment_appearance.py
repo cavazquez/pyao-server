@@ -1,6 +1,7 @@
 """Catálogo real, prioridad de estados y equipo publicado a los dos observadores."""
 
 from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -16,6 +17,9 @@ from src.repositories.equipment_repository import EquipmentRepository
 from src.repositories.inventory_repository import InventoryRepository
 from src.services.player.appearance import PlayerAppearance, resolve_appearance
 from src.services.player.player_death_service import PlayerDeathService
+
+if TYPE_CHECKING:
+    from src.network.client_connection import ClientConnection
 
 
 @pytest.mark.parametrize(
@@ -91,7 +95,7 @@ async def test_equipping_replacing_and_removing_publishes_both_observers(mechani
             capabilities=SimpleNamespace(enabled=0),
             session_user_id=user,
         )
-        world.senders[user] = MessageSender(connection)
+        world.senders[user] = MessageSender(cast("ClientConnection", connection))
         world.maps.add_player(2, user, world.senders[user], f"Prueba{user}")
     await world.redis.hset(
         "player:1:inventory", mapping={"slot_1": "30:1", "slot_2": "15:1", "slot_3": "563:1"}

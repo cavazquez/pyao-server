@@ -65,7 +65,7 @@ class TestCombatService:
         service = CombatService(player_repo, npc_repo, equipment_repo, inventory_repo)
 
         npc = NPC(
-            instance_id=1,
+            instance_id="1",
             npc_id=1,
             name="Goblin",
             body_id=58,
@@ -116,7 +116,7 @@ class TestCombatService:
         service = CombatService(player_repo, npc_repo, equipment_repo, inventory_repo)
 
         npc = NPC(
-            instance_id=1,
+            instance_id="1",
             npc_id=1,
             name="Goblin",
             body_id=58,
@@ -153,7 +153,7 @@ class TestCombatService:
         service = CombatService(player_repo, npc_repo)
 
         npc = NPC(
-            instance_id=1,
+            instance_id="1",
             npc_id=2,
             name="Comerciante",
             body_id=501,
@@ -185,7 +185,7 @@ class TestCombatService:
         service = CombatService(player_repo, npc_repo)
 
         npc = NPC(
-            instance_id=1,
+            instance_id="1",
             npc_id=1,
             name="Goblin",
             body_id=58,
@@ -228,7 +228,7 @@ class TestCombatService:
         service = CombatService(player_repo, npc_repo, equipment_repo, inventory_repo)
 
         npc = NPC(
-            instance_id=1,
+            instance_id="1",
             npc_id=1,
             name="Goblin",
             body_id=58,
@@ -278,7 +278,7 @@ class TestCombatService:
         service = CombatService(player_repo, npc_repo)
 
         npc = NPC(
-            instance_id=1,
+            instance_id="1",
             npc_id=1,
             name="Goblin",
             body_id=58,
@@ -336,7 +336,7 @@ class TestCombatService:
         service = CombatService(player_repo, npc_repo)
 
         npc = NPC(
-            instance_id=1,
+            instance_id="1",
             npc_id=1,
             name="Dragon",
             body_id=200,
@@ -377,7 +377,7 @@ class TestCombatService:
         service = CombatService(player_repo, npc_repo)
 
         npc = NPC(
-            instance_id=1,
+            instance_id="1",
             npc_id=1,
             name="Goblin",
             body_id=58,

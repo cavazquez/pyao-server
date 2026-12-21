@@ -9,13 +9,16 @@ from src.models.spell_catalog import SpellCatalog
 from src.services.combat.pvp_policy import PvpPolicy
 from src.services.combat.spell_plan import CastRequest, SpellPlan
 from src.utils.redis_config import RedisKeys
+from tests.typed_helpers import require_value
 
 
 @pytest.fixture
 def planned_cast():
     """Congela un dardo sobre otro jugador en un mapa PvP permitido."""
     plan = SpellPlan(
-        CastRequest(1, 2, 51, 50, 2, 2), dict(SpellCatalog().get_spell_data(2), id=2), PvpPolicy()
+        CastRequest(1, 2, 51, 50, 2, 2),
+        dict(require_value(SpellCatalog().get_spell_data(2)), id=2),
+        PvpPolicy(),
     )
     snapshot = {resource.key: {} for resource in plan.resources}
     for user in (1, 2):

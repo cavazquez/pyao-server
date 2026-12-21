@@ -3,6 +3,7 @@
 import asyncio
 import time
 from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
@@ -11,6 +12,9 @@ from src.effects.effect_npc_poison import NPCPoisonEffect
 from src.services.npc.rewards.poison import poison_tick
 from src.utils.redis_config import RedisKeys
 from tests.services.npc.test_npc_death_service import ground
+
+if TYPE_CHECKING:
+    from src.services.npc.npc_service import NPCService
 
 
 @pytest.mark.asyncio
@@ -21,7 +25,8 @@ async def test_npc_poison_uses_common_rewards_and_counts_once(rewards):
     npc.poisoned_by_user_id = 1
     await rewards.npcs.update_npc_poisoned_until(npc.instance_id, npc.poisoned_until, 1)
     effect = NPCPoisonEffect(
-        SimpleNamespace(npc_repository=rewards.npcs), npc_death_service=rewards.service
+        cast("NPCService", SimpleNamespace(npc_repository=rewards.npcs)),
+        npc_death_service=rewards.service,
     )
     await asyncio.gather(*(effect._process_poisoned_npc(npc, time.time()) for _ in range(2)))
     assert await rewards.npcs.get_npc(npc.instance_id) is None

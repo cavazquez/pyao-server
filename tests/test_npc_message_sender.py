@@ -3,11 +3,15 @@
 import asyncio
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
 
 # Agregar src al path para poder importar servicios
 sys.path.append(str(Path(__file__).parent.parent / "src"))
 
 from src.messaging.senders.message_npc_sender import NPCMessageSender
+
+if TYPE_CHECKING:
+    from src.network.client_connection import ClientConnection
 
 
 class MockClientConnection:
@@ -29,7 +33,7 @@ class TestNPCMessageSender:
     def setup_method(self) -> None:
         """Configurar método de prueba."""
         self.mock_connection = MockClientConnection()
-        self.sender = NPCMessageSender(self.mock_connection)
+        self.sender = NPCMessageSender(cast("ClientConnection", self.mock_connection))
 
     def test_sender_initialization(self) -> None:
         """Test inicialización del sender."""
@@ -308,7 +312,7 @@ class TestNPCMessageSenderIntegration:
     def setup_method(self) -> None:
         """Configurar método de prueba."""
         self.mock_connection = MockClientConnection()
-        self.sender = NPCMessageSender(self.mock_connection)
+        self.sender = NPCMessageSender(cast("ClientConnection", self.mock_connection))
 
     def test_complete_npc_lifecycle(self) -> None:
         """Test ciclo completo de vida de un NPC."""
@@ -347,7 +351,9 @@ class TestNPCMessageSenderIntegration:
             assert len(self.mock_connection.sent_packets) == 5
 
             # 6. Remover NPC
-            await self.sender.send_npc_remove(npc_data["instance_id"])
+            instance_id = npc_data["instance_id"]
+            assert isinstance(instance_id, str)
+            await self.sender.send_npc_remove(instance_id)
             assert len(self.mock_connection.sent_packets) == 6
 
         asyncio.run(test_lifecycle())

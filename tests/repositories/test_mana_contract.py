@@ -2,6 +2,7 @@
 
 import struct
 from pathlib import Path
+from typing import TypedDict
 
 import pytest
 
@@ -12,6 +13,22 @@ from src.network.msg_player_stats import (
     build_update_user_stats_response,
 )
 from src.repositories.player_repository import PlayerRepository
+from tests.typed_helpers import require_value
+
+
+class Stats(TypedDict):
+    """Parámetros comunes de repositorio y paquete de estadísticas."""
+
+    max_hp: int
+    min_hp: int
+    max_mana: int
+    min_mana: int
+    max_sta: int
+    min_sta: int
+    gold: int
+    level: int
+    elu: int
+    experience: int
 
 
 def test_corrected_balance_with_intelligence_ten() -> None:
@@ -25,11 +42,11 @@ def test_corrected_balance_with_intelligence_ten() -> None:
 @pytest.mark.asyncio
 @pytest.mark.parametrize("maximum", [32767, 32768])
 async def test_stats_validate_before_write_and_match_both_wire_messages(
-    redis_client, maximum
+    redis_client, maximum: int
 ) -> None:
     """32768 se rechaza antes de persistir; 32767 llega idéntico por ambos mensajes."""
     repository = PlayerRepository(redis_client)
-    stats = {
+    stats: Stats = {
         "max_hp": 100,
         "min_hp": 100,
         "max_mana": maximum,
@@ -48,6 +65,7 @@ async def test_stats_validate_before_write_and_match_both_wire_messages(
         return
     await repository.set_stats(111, **stats)
     stored = await repository.get_stats(111)
+    assert stored is not None
     assert stored["min_mana"] == stored["max_mana"] == maximum
     individual = build_update_mana_response(maximum)
     aggregate = build_update_user_stats_response(**stats)
@@ -58,4 +76,4 @@ async def test_stats_validate_before_write_and_match_both_wire_messages(
         await repository.update_mana(111, 32768)
     with pytest.raises(ValueError, match="Maná fuera de rango"):
         await repository.update_mana(111, -1)
-    assert (await repository.get_stats(111))["min_mana"] == maximum - 1
+    assert require_value(await repository.get_stats(111))["min_mana"] == maximum - 1

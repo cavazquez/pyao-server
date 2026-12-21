@@ -4,6 +4,7 @@ import json
 import struct
 import time
 from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -36,6 +37,10 @@ from src.services.world.world_state import WorldStateService
 from src.tasks.task_world_state import TaskWorldState
 from src.utils.gold_atomic import operation_id
 from src.utils.redis_config import RedisKeys
+
+if TYPE_CHECKING:
+    from src.core.dependency_container import DependencyContainer
+    from src.services.map.player_map_service import PlayerMapService
 
 
 def connection(index):
@@ -98,7 +103,7 @@ async def world(redis_client):
     deps.trade_service = TradeService(
         players, InventoryRepository(redis_client), maps, monitor=False
     )
-    state = WorldStateService(deps)
+    state = WorldStateService(cast("DependencyContainer", deps))
     with (
         patch("src.services.world.world_state.require_durable", new=AsyncMock()),
         patch("src.economy.tax_service.require_durable", new=AsyncMock()),
@@ -250,7 +255,11 @@ async def test_gm_warp_uses_target_connection_and_native_transition(world):
         teleport_in_same_map=AsyncMock(),
     )
     handler = GMCommandHandler(
-        deps.player_repo, deps.account_repo, maps, senders[1], ActionCadence()
+        deps.player_repo,
+        deps.account_repo,
+        cast("PlayerMapService", maps),
+        senders[1],
+        ActionCadence(),
     )
     result = await handler.handle(GMCommand(1, 1, "user2", 2, 20, 20))
     assert result.success
@@ -283,7 +292,9 @@ async def test_gm_warp_rejects_invalid_target_or_destination_without_changes(wor
         deps.map_manager.block_tile(2, 20, 20)
     elif case == "moving":
         assert cadence.claim(2, "walk")
-    handler = GMCommandHandler(deps.player_repo, deps.account_repo, maps, senders[1], cadence)
+    handler = GMCommandHandler(
+        deps.player_repo, deps.account_repo, cast("PlayerMapService", maps), senders[1], cadence
+    )
     before = await deps.player_repo.get_position(2)
     result = await handler.handle(
         GMCommand(

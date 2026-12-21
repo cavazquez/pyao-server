@@ -5,6 +5,7 @@ import tempfile
 from pathlib import Path
 
 from src.game.map_manager import MapManager
+from tests.typed_helpers import require_value
 
 
 class TestMapManagerExitTiles:
@@ -129,10 +130,10 @@ class TestMapManagerExitTiles:
             map_manager.load_map_data(1, temp_path)
 
             # Assert - Todos los exits cargados correctamente
-            assert map_manager.get_exit_tile(1, 50, 1)["to_map"] == 2
-            assert map_manager.get_exit_tile(1, 1, 50)["to_map"] == 3
-            assert map_manager.get_exit_tile(1, 100, 50)["to_map"] == 4
-            assert map_manager.get_exit_tile(1, 50, 100)["to_map"] == 5
+            assert require_value(map_manager.get_exit_tile(1, 50, 1))["to_map"] == 2
+            assert require_value(map_manager.get_exit_tile(1, 1, 50))["to_map"] == 3
+            assert require_value(map_manager.get_exit_tile(1, 100, 50))["to_map"] == 4
+            assert require_value(map_manager.get_exit_tile(1, 50, 100))["to_map"] == 5
 
         finally:
             # Cleanup

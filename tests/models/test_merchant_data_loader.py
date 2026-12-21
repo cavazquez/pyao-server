@@ -44,13 +44,13 @@ async def test_merchant_loader_load_preserves_existing_stock(
     loader._merchant_repo = mock_merchant_repo
     mock_merchant_repo.load_inventory_slots = AsyncMock(return_value=2)
     stock = {"slot_1": "15:1", "slot_2": "139:3"}
-    await redis_client.redis.hset(RedisKeys.merchant_inventory(7), mapping=stock)
+    await redis_client.hset(RedisKeys.merchant_inventory(7), mapping=stock)
 
     await loader.load()
 
     mock_merchant_repo.clear_merchant.assert_not_awaited()
     mock_merchant_repo.load_inventory_slots.assert_not_awaited()
-    assert await redis_client.redis.hgetall(RedisKeys.merchant_inventory(7)) == stock
+    assert await redis_client.hgetall(RedisKeys.merchant_inventory(7)) == stock
 
 
 @pytest.mark.asyncio
@@ -81,7 +81,7 @@ async def test_merchant_loader_load_correct_format(redis_client: RedisClient) ->
 
     await loader.load()
 
-    inventory = await redis_client.redis.hgetall(RedisKeys.merchant_inventory(7))
+    inventory = await redis_client.hgetall(RedisKeys.merchant_inventory(7))
     assert inventory
     for field, value in inventory.items():
         if not field.startswith("slot_") or not value:
@@ -151,10 +151,10 @@ async def test_merchant_loader_initialize_with_force_clear(
     """Sólo un restablecimiento explícito vuelve a usar la semilla."""
     loader = MerchantDataLoader(redis_client)
     await loader.load()
-    initial = await redis_client.redis.hgetall(RedisKeys.merchant_inventory(7))
+    initial = await redis_client.hgetall(RedisKeys.merchant_inventory(7))
     await redis_client.redis.hset(RedisKeys.merchant_inventory(7), "slot_1", "15:1")
     await loader.initialize(force_clear=True)
-    assert await redis_client.redis.hgetall(RedisKeys.merchant_inventory(7)) == initial
+    assert await redis_client.hgetall(RedisKeys.merchant_inventory(7)) == initial
 
 
 @pytest.mark.asyncio

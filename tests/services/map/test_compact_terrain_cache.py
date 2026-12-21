@@ -2,7 +2,7 @@
 
 import os
 
-from src.game.coordinate_mask import TERRAIN_LAYERS, CoordinateMask
+from src.game.coordinate_mask import TERRAIN_LAYERS, CoordinateMask, ResourcesMap
 from src.services.map import binary_cache
 from src.services.map.binary_cache import COMPACT_CACHE_NAME, MapBinaryCache
 from src.services.map.cache import MapCacheLoader
@@ -14,7 +14,9 @@ def test_json_fallback_cannot_resurrect_stale_terrain_with_unchanged_mtime(tmp_p
     source.mkdir()
     path = source / "blocked_1-50.json"
     path.write_text('{"m":1,"x":1,"y":1,"t":"b"}\n')
-    resources = {"map_1": {layer: CoordinateMask({(1, 1)}) for layer in TERRAIN_LAYERS}}
+    resources: ResourcesMap = {
+        "map_1": {layer: CoordinateMask({(1, 1)}) for layer in TERRAIN_LAYERS}
+    }
     loader = MapCacheLoader(source, tmp_path / "fallback")
     loader.save_cache(resources, {}, {})
     assert loader.try_load_from_cache({}, {}, {})
@@ -31,7 +33,9 @@ def test_compact_cache_preserves_flags_and_rejects_changed_source(tmp_path, monk
     data = source / "blocked_001-050.json"
     data.write_text('{"m":1,"x":1,"y":1,"t":"b"}\n')
     monkeypatch.setattr(binary_cache, "MAP_BINARY_DIR", tmp_path / "cache")
-    resources = {"map_1": {layer: CoordinateMask({(1, 1), (100, 100)}) for layer in TERRAIN_LAYERS}}
+    resources: ResourcesMap = {
+        "map_1": {layer: CoordinateMask({(1, 1), (100, 100)}) for layer in TERRAIN_LAYERS}
+    }
     signs, doors = {"map_1": {(5, 5): 123}}, {"map_1": {(6, 6): 456}}
     cache = MapBinaryCache(source, resources, signs, doors)
     assert cache.generate_binary_cache()
@@ -61,6 +65,6 @@ def test_partial_or_foreign_cache_never_populates_a_fixture(tmp_path, monkeypatc
     b.mkdir()
     for directory in (a, b):
         (directory / "blocked_001-050.json").write_text('{"m":1}\n')
-    values = {"map_1": {layer: CoordinateMask() for layer in TERRAIN_LAYERS}}
+    values: ResourcesMap = {"map_1": {layer: CoordinateMask() for layer in TERRAIN_LAYERS}}
     assert MapBinaryCache(a, values, {}, {}).generate_binary_cache()
     assert not MapBinaryCache(b, resources, {}, {}).try_load_from_binary()

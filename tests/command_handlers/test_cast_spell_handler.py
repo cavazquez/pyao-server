@@ -1,11 +1,17 @@
 """Tests para CastSpellCommandHandler."""
 
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
 from src.command_handlers.cast_spell_handler import CastSpellCommandHandler
 from src.commands.cast_spell_command import CastSpellCommand
+
+if TYPE_CHECKING:
+    from src.repositories.player_repository import PlayerRepository
+    from src.repositories.spellbook_repository import SpellbookRepository
+    from src.services.player.spell_service import SpellService
 
 
 @pytest.fixture
@@ -297,9 +303,9 @@ async def test_cast_spell_no_dependencies(
 ) -> None:
     """Test sin dependencias."""
     handler = CastSpellCommandHandler(
-        None,  # type: ignore[arg-type]
-        None,  # type: ignore[arg-type]
-        None,  # type: ignore[arg-type]
+        cast("PlayerRepository", None),
+        cast("SpellService", None),
+        cast("SpellbookRepository", None),
         None,
         mock_message_sender,
     )

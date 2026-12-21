@@ -8,16 +8,16 @@ Con Python 3.14 y las versiones fijadas en `uv.lock`, CI, pre-commit y `scripts/
 uv sync --locked --dev
 uv run --locked python scripts/check_annotations.py
 uv run --locked ty check
-uv run --locked ty check tests --config 'src.include=["tests"]' --baseline tests/ty-baseline.json
+uv run --locked ty check tests --config 'src.include=["tests"]'
 ```
 
 El primero aplica las reglas de anotaciones de Ruff, salvo la prohibición de `Any` explícito. El segundo verifica los tipos, incluidos los retornos y las asignaciones potencialmente inseguros. Los avisos hacen fallar el control. Los dos leen el alcance de `[tool.ty.src]` en [pyproject.toml](../pyproject.toml).
 
 Se incluyen `src` completo, todos los scripts, las herramientas de empaquetado y rutas enumeradas, los dos diagnósticos de la raíz y `tests/test_typed_boundaries.py`. Se conservan las 23 utilidades del control anterior. También se comprueban el cliente Redis, la lectura de paquetes y los mixins del jugador que antes tenían excepciones. En el indicador de escritorio se permiten las importaciones opcionales de `pystray` y `PIL` si falta el extra de escritorio.
 
-El tercer control revisa todo `tests/`. La configuración anterior ignoraba `tests.*`. La [lista de diagnósticos históricos](../tests/ty-baseline.json) sólo se aplica en esta ejecución. Los errores nuevos hacen fallar CI. Para ver los pendientes sin filtrar, omití `--baseline tests/ty-baseline.json` en el último comando.
+El tercer control revisa todo `tests/`, con las mismas reglas estrictas y sin excepciones por diagnósticos históricos. Las aserciones verifican las respuestas opcionales, los dobles de prueba declaran el tipo esperado en su frontera y los casos de entradas inválidas conservan su propósito.
 
-Después de corregir errores históricos, agregá `--update-baseline` al último comando y verificá que el diff sólo retire diagnósticos resueltos. CI nunca regenera la lista.
+Decisión de esta auditoría: los 232 diagnósticos históricos están corregidos y los dos controles de ty exigen cero diagnósticos.
 
 ## Auditoría anterior
 

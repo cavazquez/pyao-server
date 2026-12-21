@@ -8,6 +8,7 @@ import pytest
 
 from src.repositories.account_repository import AccountRepository
 from src.utils.redis_config import RedisKeys
+from tests.typed_helpers import require_value
 
 
 @pytest.mark.asyncio
@@ -25,6 +26,7 @@ async def test_twenty_parallel_signups_preserve_every_identity(redis_client):
     assert len(set(ids)) == 20
     for index, user_id in enumerate(ids):
         account = await accounts.get_account_by_user_id(user_id)
+        assert account is not None
         assert account["username"] == f"Concurrent{index}"
         assert account["password_hash"] == f"synthetic-hash-{index}"
         assert await redis_client.hget(f"tax:{user_id}:state", "version") == "1"
@@ -46,8 +48,8 @@ async def test_changed_counter_is_retried_before_claiming_corruption(redis_clien
             await self.inner.__aenter__()
             return self
 
-        async def __aexit__(self, *args: object) -> bool | None:
-            return await self.inner.__aexit__(*args)
+        async def __aexit__(self, *args: object) -> None:
+            await self.inner.__aexit__(*args)
 
         def __getattr__(self, name: str) -> object:
             return getattr(self.inner, name)
@@ -87,5 +89,5 @@ async def test_changed_counter_is_retried_before_claiming_corruption(redis_clien
             second_signup(),
         )
     assert (first, second) == (2, 1)
-    assert (await accounts.get_account_by_user_id(first))["username"] == "First"
-    assert (await accounts.get_account_by_user_id(second))["username"] == "Second"
+    assert require_value(await accounts.get_account_by_user_id(first))["username"] == "First"
+    assert require_value(await accounts.get_account_by_user_id(second))["username"] == "Second"

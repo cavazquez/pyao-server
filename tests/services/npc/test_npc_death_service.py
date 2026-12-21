@@ -11,6 +11,7 @@ from src.repositories.party_repository import PartyRepository
 from src.utils.ground_state import GroundState, stack_identity
 from src.utils.ground_storage import encode_fields, read_ground
 from src.utils.redis_config import RedisKeys
+from tests.typed_helpers import require_value
 
 
 async def ground(world):
@@ -76,12 +77,13 @@ async def test_party_formula_and_accounting_share_the_commit(rewards, excluded):
         assert (await rewards.player.get_experience(user))[0] == 116
     assert (await rewards.player.get_experience(3))[0] == 100
     saved = await PartyRepository(rewards.client).get_party(1)
+    assert saved is not None
     assert saved.total_exp_earned == 50
     assert saved.members[1].accumulated_exp == 16
     assert saved.members[2].accumulated_exp == 16
     assert saved.members[3].accumulated_exp == 0
     await rewards.service.handle_npc_death(npc, 1, 50, None)
-    assert (await PartyRepository(rewards.client).get_party(1)).total_exp_earned == 50
+    assert require_value(await PartyRepository(rewards.client).get_party(1)).total_exp_earned == 50
 
 
 @pytest.mark.asyncio

@@ -1,6 +1,7 @@
 """Los eventos visuales no cambian el estado ni se envían a clientes legacy."""
 
 from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock
 
 import pytest
@@ -8,6 +9,9 @@ import pytest
 from src.network.capabilities import Capability
 from src.network.packet_framer import packet_length
 from src.services.visual_events import VisualEvents
+
+if TYPE_CHECKING:
+    from src.game.map_manager import MapManager
 
 
 @pytest.mark.asyncio
@@ -28,7 +32,7 @@ async def test_only_negotiated_observers_receive_one_event_per_commit():
         get_players_in_map=lambda m: [1, 2] if m == 7 else [],
         get_player_message_sender=lambda u: {1: modern, 2: legacy}[u],
     )
-    events = VisualEvents(maps)
+    events = VisualEvents(cast("MapManager", maps))
     for _ in range(2):
         await events.damage("commit-a", 7, 2, 50, 51, 20, 4)
     modern.connection.send.assert_awaited_once()
@@ -51,7 +55,7 @@ async def test_simultaneous_casts_keep_source_and_identity_and_are_bounded():
     maps = SimpleNamespace(
         get_players_in_map=lambda _m: [1], get_player_message_sender=lambda _u: observer
     )
-    events = VisualEvents(maps)
+    events = VisualEvents(cast("MapManager", maps))
     await events.projectile("cast-a", 2, 1, 2, 10, 10, 11, 10, 1, 7, 2)
     await events.projectile("cast-b", 2, 2, 1, 11, 10, 10, 10, 1, 7, 2)
     assert len(frames) == 2

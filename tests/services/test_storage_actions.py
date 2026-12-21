@@ -6,6 +6,7 @@ import os
 from contextlib import ExitStack
 from hashlib import sha256
 from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -25,6 +26,9 @@ from src.utils.durability import require_durable
 from src.utils.gold_atomic import operation_id
 from src.utils.inventory_slot import InventorySlot
 from src.utils.slot_plan import SlotPlan
+
+if TYPE_CHECKING:
+    from src.core.dependency_container import DependencyContainer
 
 
 @pytest.fixture(scope="module")
@@ -93,7 +97,7 @@ async def storage(redis_client, storage_sandbox):
         yield SimpleNamespace(
             deps=deps,
             sender=sender,
-            bank=BankState(deps),
+            bank=BankState(cast("DependencyContainer", deps)),
             client=redis_client,
             redis=redis,
             sandbox=storage_sandbox,

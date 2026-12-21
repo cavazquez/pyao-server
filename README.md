@@ -185,7 +185,7 @@ uv run --locked ruff check src tests
 uv run --locked ruff format --check .
 uv run --locked python scripts/check_annotations.py
 uv run --locked ty check
-uv run --locked ty check tests --config 'src.include=["tests"]' --baseline tests/ty-baseline.json
+uv run --locked ty check tests --config 'src.include=["tests"]'
 uv run --locked pytest tests
 python3 -m unittest discover -s tools/tests
 ```
