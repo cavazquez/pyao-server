@@ -333,7 +333,7 @@ jobs:
       - name: Verify Markdown links (entry points)
         run: |
           npm ci --ignore-scripts --prefix .github/link-check
-          npm audit --audit-level=high --prefix .github/link-check
+          npm audit --audit-level=moderate --prefix .github/link-check
           for f in README.md Claude.md docs/README.md; do
             .github/link-check/node_modules/.bin/markdown-link-check -q -c .markdown-link-check.json "$f"
           done
