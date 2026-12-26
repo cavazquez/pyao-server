@@ -2,8 +2,8 @@
   "schema_version": 1,
   "issue": "https://github.com/cavazquez/pyao-server/issues/583",
   "baseline_commits": {
-    "server": "5bf56f78c0813051584f65676fb66ee148090282",
-    "client": "0b2571392757dc7862ef642acf75c07b8cb11f91"
+    "server": "d60737a09357f48d7736a4c087f9a2d6ec553682",
+    "client": "964d8d9f4eaf9e1db9417e4e1bfdc2299e53b44b"
   },
   "original_reference": {
     "repository": "Comunidad-Winter/Argentum-Online",
@@ -7736,7 +7736,7 @@
         {
           "repository": "client",
           "path": "tests/mechanics_client.gd",
-          "line": 338,
+          "line": 342,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -28447,7 +28447,7 @@
         {
           "repository": "client",
           "path": "tests/mechanics_smoke.gd",
-          "line": 170,
+          "line": 186,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -29753,7 +29753,7 @@
         {
           "repository": "client",
           "path": "tests/mechanics_smoke.gd",
-          "line": 211,
+          "line": 227,
           "kind": "reference_only_not_execution_proof"
         }
       ],
