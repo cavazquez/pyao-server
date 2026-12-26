@@ -28,8 +28,8 @@ class ReleaseTests(unittest.TestCase):
 
     def test_preflight_exports_the_exact_tagged_pair(self):
         tag = json.dumps({"object": {"type": "commit", "sha": self.peer}})
-        local = '[project]\nversion="1.0.0rc7"'
-        peer = b'config/version="1.0.0rc7"'
+        local = '[project]\nversion="1.0.0rc8"'
+        peer = b'config/version="1.0.0rc8"'
         contents = json.dumps({"content": base64.b64encode(peer).decode()})
         with tempfile.TemporaryDirectory() as temp:
             env, output = Path(temp) / "env", Path(temp) / "output"
@@ -38,9 +38,9 @@ class ReleaseTests(unittest.TestCase):
                 patch.object(release.subprocess, "run") as merge,
                 patch.object(release, "command", side_effect=[self.commit, local, tag, contents, self.peer]) as api,
             ):
-                release.preflight("v1.0.0rc7", "server")
+                release.preflight("v1.0.0rc8", "server")
             merge.assert_called_once_with(["git", "merge-base", "--is-ancestor", self.commit, "origin/main"], check=True)
-            self.assertIn("ArgentumOnlineGodot/git/ref/tags/v1.0.0rc7", api.call_args_list[2].args[-1])
+            self.assertIn("ArgentumOnlineGodot/git/ref/tags/v1.0.0rc8", api.call_args_list[2].args[-1])
             self.assertIn("RELEASE_COMMIT=" + self.commit, env.read_text().splitlines())
             self.assertIn("RELEASE_PEER_COMMIT=" + self.peer, env.read_text().splitlines())
             self.assertIn("peer_commit=" + self.peer, output.read_text().splitlines())
@@ -49,13 +49,13 @@ class ReleaseTests(unittest.TestCase):
         tag = json.dumps({"object": {"type": "tag", "sha": "c" * 40}})
         commit = json.dumps({"object": {"type": "commit", "sha": self.peer}})
         with patch.object(release, "command", side_effect=[tag, commit]) as api:
-            self.assertEqual(release.tagged_commit("peer", "v1.0.0rc7"), self.peer)
-        self.assertTrue(api.call_args_list[0].args[-1].endswith("/git/ref/tags/v1.0.0rc7"))
+            self.assertEqual(release.tagged_commit("peer", "v1.0.0rc8"), self.peer)
+        self.assertTrue(api.call_args_list[0].args[-1].endswith("/git/ref/tags/v1.0.0rc8"))
         self.assertTrue(api.call_args_list[1].args[-1].endswith("/git/tags/" + "c" * 40))
 
     def test_peer_must_be_merged_and_read_by_sha(self):
-        product = "1.0.0rc7"
-        text = b'config/version="1.0.0rc7"'
+        product = "1.0.0rc8"
+        text = b'config/version="1.0.0rc8"'
         contents = json.dumps({"content": base64.b64encode(text).decode()})
         with patch.object(release, "command", side_effect=[contents, "c" * 40]) as api:
             with self.assertRaisesRegex(ValueError, "not merged"):
@@ -106,17 +106,17 @@ class ReleaseTests(unittest.TestCase):
         native = incoming / "distribution"
         native.mkdir(parents=True)
         files = []
-        for name in ("pyao_server-1.0.0rc7-py3-none-any.whl", "pyao_server-1.0.0rc7.tar.gz"):
+        for name in ("pyao_server-1.0.0rc8-py3-none-any.whl", "pyao_server-1.0.0rc8.tar.gz"):
             (native / name).write_bytes(name.encode())
             files.append({"name": name, "sha256": release.sha(native / name)})
-        manifest = {"version": "1.0.0rc7", "verified_install": True, "files": files}
+        manifest = {"version": "1.0.0rc8", "verified_install": True, "files": files}
         (native / "manifest.json").write_text(json.dumps(manifest))
         with (
-            patch.object(release, "command", side_effect=[self.commit, '[project]\nversion="1.0.0rc7"', ""]),
+            patch.object(release, "command", side_effect=[self.commit, '[project]\nversion="1.0.0rc8"', ""]),
             patch.object(release, "check_peer") as check,
         ):
             release.bind_distribution(native, self.peer)
-        check.assert_called_once_with("ArgentumOnlineGodot", self.peer, "1.0.0rc7", "client")
+        check.assert_called_once_with("ArgentumOnlineGodot", self.peer, "1.0.0rc8", "client")
         return native / "manifest.json"
 
     def test_distribution_requires_both_commits_even_for_the_same_version(self):
@@ -130,7 +130,7 @@ class ReleaseTests(unittest.TestCase):
                     with self.subTest(key=key, stale=stale):
                         path.write_text(json.dumps({**original, key: stale}))
                         with self.assertRaisesRegex(ValueError, "both tagged commits"):
-                            release.prepare(incoming, output, "1.0.0rc7", self.commit, "server", self.peer)
+                            release.prepare(incoming, output, "1.0.0rc8", self.commit, "server", self.peer)
                         self.assertFalse(output.exists())
 
     def test_release_preserves_both_commits_and_hashes(self):
@@ -142,12 +142,12 @@ class ReleaseTests(unittest.TestCase):
                 folder = incoming / arch
                 (folder / "snap").mkdir(parents=True)
                 (folder / "artifacts").mkdir()
-                source = {"version": "1.0.0rc7", "commit": self.commit, "dirty": False, "architecture": arch}
+                source = {"version": "1.0.0rc8", "commit": self.commit, "dirty": False, "architecture": arch}
                 (folder / "snap/pyao-source.json").write_text(json.dumps(source))
-                snap = folder / f"pyao_1.0.0rc7_{arch}.snap"
+                snap = folder / f"pyao_1.0.0rc8_{arch}.snap"
                 snap.write_bytes(arch.encode())
                 (folder / "artifacts/SHA256SUMS").write_text(f"{release.sha(snap)}  {snap.name}\n")
-            release.prepare(incoming, output, "1.0.0rc7", self.commit, "server", self.peer)
+            release.prepare(incoming, output, "1.0.0rc8", self.commit, "server", self.peer)
             manifest = json.loads((output / "release-manifest.json").read_text())
             self.assertEqual(manifest["server_commit"], self.commit)
             self.assertEqual(manifest["client_commit"], self.peer)
