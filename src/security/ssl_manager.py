@@ -170,6 +170,8 @@ class SSLManager:
             str(cert_path),
             "-subj",
             "/CN=localhost",
+            "-addext",
+            "subjectAltName=DNS:localhost,IP:127.0.0.1",
         ]
 
         try:
