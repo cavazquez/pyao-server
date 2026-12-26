@@ -14,7 +14,6 @@ def mock_player_repo() -> MagicMock:
     """Mock de PlayerRepository."""
     repo = MagicMock()
     repo.get_stats = AsyncMock(return_value={"min_hp": 100})
-    repo.redis.hset = AsyncMock()
     repo.is_meditating = AsyncMock(return_value=False)
     repo.set_meditating = AsyncMock()
     return repo
@@ -25,8 +24,7 @@ def mock_message_sender() -> MagicMock:
     """Mock de MessageSender."""
     sender = MagicMock()
     sender.send_console_msg = AsyncMock()
-    sender.send_meditate_toggle = AsyncMock()
-    sender.send_create_fx = AsyncMock()
+    sender.sync_meditation = AsyncMock()
     return sender
 
 
@@ -48,7 +46,7 @@ async def test_handle_start_meditation(
     assert result.data is not None
     assert result.data["is_meditating"] is True
     mock_player_repo.set_meditating.assert_called_once_with(1, True)
-    mock_message_sender.send_create_fx.assert_called_once()
+    mock_message_sender.sync_meditation.assert_awaited_once_with(1, mock_player_repo)
 
 
 @pytest.mark.asyncio
@@ -71,6 +69,7 @@ async def test_handle_stop_meditation(
     assert result.data is not None
     assert result.data["is_meditating"] is False
     mock_player_repo.set_meditating.assert_called_once_with(1, False)
+    mock_message_sender.sync_meditation.assert_awaited_once_with(1, mock_player_repo)
 
 
 @pytest.mark.asyncio
@@ -109,3 +108,17 @@ async def test_handle_error_handling(
     assert result.success is False
     assert result.error_message is not None
     assert "error" in result.error_message.lower()
+
+
+@pytest.mark.asyncio
+async def test_no_meditation_packets_when_redis_write_fails(
+    mock_player_repo: MagicMock,
+    mock_message_sender: MagicMock,
+) -> None:
+    """No se anuncia una transición que Redis no confirmó."""
+    mock_player_repo.set_meditating.side_effect = ConnectionError("sin conexión")
+    handler = MeditateCommandHandler(mock_player_repo, mock_message_sender)
+    result = await handler.handle(MeditateCommand(user_id=1))
+    assert not result.success
+    mock_message_sender.sync_meditation.assert_not_awaited()
+    mock_message_sender.send_console_msg.assert_not_awaited()

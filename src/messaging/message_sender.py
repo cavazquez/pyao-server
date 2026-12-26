@@ -45,7 +45,7 @@ class MessageSender:
         self.npc = NPCMessageSender(connection)
         self.player_stats = PlayerStatsMessageSender(connection)
         self.session = SessionMessageSender(connection)
-        self.status_effects = StatusEffectsMessageSender(connection)
+        self.status_effects = StatusEffectsMessageSender(connection, self.inventory)
         self.visual_effects = VisualEffectsMessageSender(connection)
         self.work = WorkMessageSender(connection)
 
@@ -639,8 +639,11 @@ class MessageSender:
 
     async def send_meditate_toggle(self) -> None:
         """Envía paquete MEDITATE_TOGGLE para confirmar meditación."""
-        await self.inventory.send_meditate_toggle()
-        self.status_effects.record_meditation_toggle()
+        await self.status_effects.send_meditate_toggle()
+
+    async def sync_meditation(self, user_id: int, repository: PlayerRepository) -> None:
+        """Publica la meditación confirmada en Redis sin duplicar el toggle ni el aura."""
+        await self.status_effects.sync_meditation(user_id, repository)
 
     async def send_navigate_toggle(self) -> None:
         """Envía paquete NAVIGATE_TOGGLE para alternar modo navegación."""

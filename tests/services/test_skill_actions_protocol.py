@@ -32,6 +32,7 @@ from src.services.combat.physical_plan import (
     commit_physical,
     defend_npc,
 )
+from src.services.meditation import meditate_tick
 from src.services.multiplayer_broadcast_service import MultiplayerBroadcastService
 from src.services.npc.npc_ai_service import NPCAIService
 from src.services.player.spell_service import SpellService
@@ -498,6 +499,142 @@ async def test_campfire_concurrent_sync_and_map_reentry_are_idempotent(action_wo
         assert [call.args[0] for call in world.senders[1].connection.send.await_args_list].count(
             create
         ) == 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("tick_first", [True, False], ids=["tick-first", "action-first"])
+@pytest.mark.parametrize("stop", ["manual", "movement", "full_mana"])
+async def test_meditation_action_and_tick_publish_one_transition(action_world, tick_first, stop):
+    """Redis ya cambió al entrar el tick, antes o después de que la acción publique."""
+    world = action_world
+    sender = world.senders[1]
+    handler = MeditateCommandHandler(world.player, sender)
+    toggle = bytes([ServerPacketID.MEDITATE_TOGGLE])
+    original_set = world.player.set_meditating
+
+    async def sync():
+        await sender.sync_status(1, world.player)
+        await sender.status_effects.sync_visibility(1, world.player, world.maps)
+
+    async def write_and_sync(user_id, is_meditating):
+        await original_set(user_id, is_meditating)
+        if tick_first:
+            await sync()
+
+    async def tick_and_sync(player, user_id, interval):
+        result = await meditate_tick(player, user_id, interval)
+        if tick_first:
+            await sync()
+        return result
+
+    async def check_transition(fx, loops):
+        packets = [call.args[0] for call in sender.connection.send.await_args_list]
+        assert packets.count(toggle) == 1
+        assert packets.count(build_create_fx_response(1, fx, loops)) == 1
+        sender.connection.send.reset_mock()
+        await sync()
+        sender.connection.send.assert_not_awaited()
+        world.senders[2].connection.send.assert_not_awaited()
+
+    await sync()
+    sender.connection.send.reset_mock()
+    with (
+        patch.object(world.player, "set_meditating", new=write_and_sync),
+        patch("src.effects.meditation_effect.meditate_tick", new=tick_and_sync),
+    ):
+        assert (await handler.handle(MeditateCommand(user_id=1))).success
+        await check_transition(16, -1)
+        if stop == "manual":
+            assert (await handler.handle(MeditateCommand(user_id=1))).success
+        elif stop == "movement":
+            await WalkValidationHandler(world.player, None, sender)._cancel_meditation_if_active(1)
+        else:
+            await world.redis.hset(RedisKeys.player_user_stats(1), "min_mana", "100")
+            await MeditationEffect().apply(1, world.player, sender)
+        await check_transition(0, 0)
+        assert not await world.player.is_meditating(1)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("first", ["status", "action"])
+async def test_meditation_publication_during_a_suspended_write(action_world, first):
+    """La segunda tarea espera la confirmación del toggle que sigue en vuelo."""
+    world = action_world
+    sender = world.senders[1]
+    await world.player.set_meditating(1, is_meditating=True)
+    sending, release = asyncio.Event(), asyncio.Event()
+    toggle = bytes([ServerPacketID.MEDITATE_TOGGLE])
+
+    async def delay_toggle(packet):
+        if packet == toggle:
+            sending.set()
+            await release.wait()
+
+    sender.connection.send.side_effect = delay_toggle
+    action = sender.sync_meditation
+    status = sender.sync_status
+    leader, follower = (status, action) if first == "status" else (action, status)
+    first_task = asyncio.create_task(leader(1, world.player))
+    try:
+        await asyncio.wait_for(sending.wait(), 1)
+        second_task = asyncio.create_task(follower(1, world.player))
+        await asyncio.sleep(0)
+        assert sender.connection.send.await_count == 1
+    finally:
+        release.set()
+    await asyncio.gather(first_task, second_task)
+    packets = [call.args[0] for call in sender.connection.send.await_args_list]
+    assert packets == [toggle, build_create_fx_response(1, 16, -1)]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("failure", ["toggle", "aura"])
+async def test_meditation_retry_only_failed_packet(action_world, failure):
+    """Un error de envío puede repetirse sin invertir lo que el cliente ya recibió."""
+    world = action_world
+    sender = world.senders[1]
+    await world.player.set_meditating(1, is_meditating=True)
+    toggle = bytes([ServerPacketID.MEDITATE_TOGGLE])
+    aura = build_create_fx_response(1, 16, -1)
+    error = ConnectionError("sin conexión")
+    sender.connection.send.side_effect = [error] if failure == "toggle" else [None, error]
+    with pytest.raises(ConnectionError):
+        await sender.sync_meditation(1, world.player)
+    sender.connection.send.side_effect = None
+    sender.connection.send.reset_mock()
+    await sender.sync_meditation(1, world.player)
+    await sender.sync_status(1, world.player)
+    packets = [call.args[0] for call in sender.connection.send.await_args_list]
+    assert packets == ([toggle, aura] if failure == "toggle" else [aura])
+
+
+@pytest.mark.asyncio
+async def test_meditation_without_map_targets_only_owner(action_world):
+    """La pérdida de posición no impide publicar y otros clientes no reciben el toggle."""
+    world = action_world
+    owner, observer = world.senders[1], world.senders[2]
+    await world.redis.redis.delete(RedisKeys.player_position(1))
+    world.maps.remove_player(2, 1)
+    await world.player.set_meditating(1, is_meditating=True)
+    await observer.sync_meditation(1, world.player)
+    await observer.sync_status(1, world.player)
+    observer.connection.send.assert_not_awaited()
+    await owner.sync_meditation(1, world.player)
+    assert [call.args[0] for call in owner.connection.send.await_args_list] == [
+        bytes([ServerPacketID.MEDITATE_TOGGLE]),
+        build_create_fx_response(1, 16, -1),
+    ]
+
+
+@pytest.mark.asyncio
+async def test_meditation_uses_latest_state_if_publication_is_late(action_world):
+    """Una acción ya cancelada en Redis no revive el estado ni el efecto al llegar tarde."""
+    world = action_world
+    sender = world.senders[1]
+    await world.player.set_meditating(1, is_meditating=True)
+    await world.player.set_meditating(1, is_meditating=False)
+    await sender.sync_meditation(1, world.player)
+    sender.connection.send.assert_not_awaited()
 
 
 @pytest.mark.asyncio

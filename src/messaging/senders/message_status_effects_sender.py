@@ -6,6 +6,7 @@ import time
 from typing import TYPE_CHECKING
 
 from src.constants.effects import MEDITATION_FX_ID
+from src.messaging.senders.message_inventory_sender import InventoryMessageSender
 from src.network.msg_status_effects import (
     build_blind_no_more_response,
     build_blind_response,
@@ -33,13 +34,17 @@ logger = logging.getLogger(__name__)
 class StatusEffectsMessageSender:
     """Maneja el envío de mensajes de efectos de estado al cliente."""
 
-    def __init__(self, connection: ClientConnection) -> None:
+    def __init__(
+        self, connection: ClientConnection, inventory: InventoryMessageSender | None = None
+    ) -> None:
         """Inicializa el sender de efectos de estado.
 
         Args:
             connection: Conexión con el cliente.
+            inventory: Emisor del paquete MEDITATE_TOGGLE de esta misma conexión.
         """
         self.connection = connection
+        self._inventory = inventory or InventoryMessageSender(connection)
         self._status_lock = asyncio.Lock()
         self._paralyzed = False
         self._blind = False
@@ -53,9 +58,37 @@ class StatusEffectsMessageSender:
         self._campfires: set[tuple[int, int]] = set()
         self._campfire_lock = asyncio.Lock()
 
-    def record_meditation_toggle(self) -> None:
-        """Registra un toggle enviado por una acción explícita del jugador."""
-        self._meditating = not self._meditating
+    async def send_meditate_toggle(self) -> None:
+        """Emite un paquete explícito. Las acciones del juego usan sync_meditation."""
+        async with self._status_lock:
+            await self._set_meditation(not self._meditating)
+
+    async def _set_meditation(self, active: bool) -> None:
+        # 0x44 invierte el estado del cliente. La comparación y el envío ocurren
+        # con _status_lock tomado, y sólo recordamos un envío que terminó bien.
+        if active != self._meditating:
+            await self._inventory.send_meditate_toggle()
+            self._meditating = active
+
+    async def _set_meditation_fx(self, user_id: int, active: bool) -> None:
+        if active != (user_id in self._meditation_fx):
+            fx, loops = (MEDITATION_FX_ID, -1) if active else (0, 0)
+            await self.connection.send(build_create_fx_response(user_id, fx, loops))
+            self.record_visual_effect(user_id, fx, loops)
+
+    async def sync_meditation(self, user_id: int, repository: PlayerRepository) -> None:
+        """Confirma al dueño el estado y el aura sin depender de un mapa cargado."""
+        # El tick puede adelantarse a la acción tras la escritura en Redis.
+        # Leer bajo ambos locks impide repetir su toggle o reiniciar el aura.
+        async with self._visibility_lock, self._status_lock:
+            if self.connection.session_user_id not in {None, user_id}:
+                return
+            hp, fallback, state = await repository.redis.hmget(
+                RedisKeys.player_user_stats(user_id), ["min_hp", "hp", "meditating"]
+            )
+            active = int(hp if hp is not None else fallback or 0) > 0 and state == "1"
+            await self._set_meditation(active)
+            await self._set_meditation_fx(user_id, active)
 
     async def sync_campfires(self, user_id: int, repository: PlayerRepository) -> None:
         """Restaura fogatas visibles y retira las que vencieron aunque cambie la conexión."""
@@ -128,11 +161,8 @@ class StatusEffectsMessageSender:
             if self._visibility.get(uid) != hidden:
                 await self.send_set_invisible(uid, hidden)
                 self._visibility[uid] = hidden
-            meditating = int(stats.get("min_hp", 0)) > 0 and stats.get("meditating") == "1"
-            if meditating != (uid in self._meditation_fx):
-                fx, loops = (MEDITATION_FX_ID, -1) if meditating else (0, 0)
-                await self.connection.send(build_create_fx_response(uid, fx, loops))
-                self.record_visual_effect(uid, fx, loops)
+            alive = int(stats.get("min_hp", stats.get("hp", 0))) > 0
+            await self._set_meditation_fx(uid, alive and stats.get("meditating") == "1")
 
     async def send_blind(self) -> None:
         """Envía paquete BLIND para activar efecto de ceguera."""
@@ -183,9 +213,8 @@ class StatusEffectsMessageSender:
             if resting != self._resting:
                 await self.connection.send(build_rest_ok_response())
                 self._resting = resting
-            if meditating != self._meditating:
-                await self.connection.send(bytes([ServerPacketID.MEDITATE_TOGGLE]))
-                self._meditating = meditating
+            if self.connection.session_user_id in {None, user_id}:
+                await self._set_meditation(meditating)
             if paralyzed != self._paralyzed:
                 await self.connection.send(build_paralize_ok_response())
                 self._paralyzed = paralyzed
