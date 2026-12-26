@@ -263,7 +263,11 @@ class PlayerStatsMixin(PlayerRepositoryBase):
     async def set_meditating(self, user_id: int, is_meditating: bool) -> None:
         """Establece el estado de meditación del jugador."""
         key = RedisKeys.player_user_stats(user_id)
-        await self._hset_field(key, "meditating", "1" if is_meditating else "0")
+        # Un solo HSET evita que el tick use el plazo anterior al reanudar.
+        if is_meditating:
+            await self.redis.hset(key, mapping={"meditating": "1", "meditation_due": "0"})
+        else:
+            await self._hset_field(key, "meditating", "0")
         logger.info("Meditación para user_id %d: %s", user_id, is_meditating)
 
     async def is_meditating(self, user_id: int) -> bool:
