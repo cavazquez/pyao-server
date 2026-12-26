@@ -4,6 +4,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  UV_PYTHON: "3.14"
+  UV_MANAGED_PYTHON: "1"
 jobs:
   native-indicator:
     strategy:
@@ -20,12 +23,25 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
         with:
           version: "0.13.1"
-      - name: Install locked desktop extra
-        run: uv sync --locked --no-editable --extra desktop --python 3.14
-      - name: Verify native indicator without Redis
-        run: uv run --locked --no-editable --extra desktop python tools/smoke_indicator.py --output artifacts/desktop --capture
+      - run: uv python install 3.14
+      - name: Audit locked runtime including the native desktop extra
+        run: |
+          mkdir -p build/desktop
+          uv export --locked --no-dev --extra desktop --no-emit-project --no-hashes --no-header --no-annotate --output-file build/desktop/requirements.txt
+          uv tool run --python 3.14 --from pip-audit==2.10.1 pip-audit --requirement build/desktop/requirements.txt --no-deps --disable-pip
+      - name: Build and check the portable with the locked runtime
+        run: |
+          uv sync --locked --no-editable --extra desktop --group build
+          uv build --wheel
+          uv run --locked --no-editable --extra desktop --group build python tools/package_channels.py server --wheel dist/pyao_server-*.whl --output build/portable
+          uv run --locked --no-editable --extra desktop --group build python tools/package_channels.py validate-server --candidate build/portable --output build/desktop/portable.json
+      - name: Verify the native icon and capture the desktop without Redis
+        run: |
+          runtime=build/portable/python/bin/python3
+          if [[ "$RUNNER_OS" == "Windows" ]]; then runtime=build/portable/python/python.exe; fi
+          "$runtime" -I -B -X utf8 tools/smoke_indicator.py --output build/desktop --capture
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: desktop-${{ matrix.runner }}
-          path: artifacts/desktop/
+          path: build/desktop/

@@ -4,12 +4,14 @@ import signal
 import subprocess  # ruff: ignore[suspicious-subprocess-import] - disposable test children
 import sys
 import time
+import tomllib
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
-from src.desktop.indicator import ServerProcess, linux_indicator
+from src.desktop.indicator import ServerProcess, linux_indicator, native_indicator, supervise_tray
+from src.desktop.tray import MENU, Action, Tray
 
 
 def wait_ready(process, log):
@@ -138,3 +140,51 @@ def test_closing_indicator_detaches_instead_of_stopping_own_server(
         if supervisor.process is not None:
             supervisor.process.send_signal(signal.SIGINT)
             supervisor.process.wait(timeout=5)
+
+
+def test_native_menu_dispatches_only_selected_actions(tmp_path, monkeypatch):
+    """El cierre separa la bandeja y sólo la acción explícita detiene el proceso."""
+    monkeypatch.setenv("PYAO_STATE_DIR", str(tmp_path))
+    assert set(MENU) == set(Action)
+    for operations in ([Action.LOGS, None, Action.DETACH], [Action.STOP, Action.DETACH]):
+        supervisor = ServerProcess([])
+        labels: list[str] = []
+        tray = Tray(object(), labels.append, iter(operations).__next__)
+        with (
+            patch.object(supervisor, "start") as start,
+            patch.object(supervisor, "open_logs") as logs,
+            patch.object(supervisor, "stop") as stop,
+        ):
+            supervise_tray(supervisor, tray)
+        start.assert_called_once_with()
+        assert logs.call_count == operations.count(Action.LOGS)
+        assert stop.call_count == operations.count(Action.STOP)
+        assert labels == [supervisor.title()]
+
+
+def test_native_missing_backend_prevents_child(tmp_path, monkeypatch, capsys):
+    """La dependencia puede faltar en instalaciones CLI que no requieren escritorio."""
+    monkeypatch.setenv("PYAO_STATE_DIR", str(tmp_path))
+    monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.setitem(sys.modules, "src.desktop.windows_tray", None)
+    supervisor = ServerProcess([])
+    with patch.object(supervisor, "start") as start:
+        assert native_indicator(supervisor, tmp_path / "icon.png") == 2
+    start.assert_not_called()
+    assert "pyao-server[desktop]" in capsys.readouterr().err
+
+
+def test_desktop_lock_is_native_and_isolated():
+    """Cada extra nativo admite los iconos del paquete sin lectores de imágenes externos."""
+    root = Path(__file__).resolve().parents[2]
+    locked = tomllib.loads((root / "uv.lock").read_text(encoding="utf-8"))
+    packages = {package["name"]: package for package in locked["package"]}
+    assert not {"pillow", "pystray"} & packages.keys()
+    desktop = packages["pyao-server"]["optional-dependencies"]["desktop"]
+    assert {(entry["name"], entry["marker"]) for entry in desktop} == {
+        ("pywin32", "sys_platform == 'win32'"),
+        ("pyobjc-framework-cocoa", "sys_platform == 'darwin'"),
+    }
+    icons = root / "data/desktop/icons"
+    assert (icons / "pyao-server.ico").is_file()
+    assert (icons / "pyao-server-128.png").is_file()

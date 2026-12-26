@@ -1,6 +1,6 @@
 [project]
 name = "pyao-server"
-version = "1.0.0rc7"
+version = "1.0.0rc8"
 description = "Servidor de Argentum Online en Python"
 readme = "README.md"
 requires-python = ">=3.14"
@@ -14,7 +14,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-desktop = ["pystray==0.19.5; sys_platform != 'linux'"]
+desktop = [
+    "pywin32==312; sys_platform == 'win32'",
+    "pyobjc-framework-Cocoa==12.2.2; sys_platform == 'darwin'",
+]
 
 [dependency-groups]
 dev = [
@@ -155,9 +158,14 @@ error-on-warning = true
 
 # El indicador nativo carga estos paquetes sólo con el extra desktop en Windows y macOS.
 [[tool.ty.overrides]]
-include = ["src/desktop/indicator.py"]
+include = ["src/desktop/windows_tray.py"]
 [tool.ty.overrides.analysis]
-allowed-unresolved-imports = ["pystray", "PIL"]
+allowed-unresolved-imports = ["win32api", "win32con", "win32gui", "win32event"]
+
+[[tool.ty.overrides]]
+include = ["src/desktop/macos_tray.py"]
+[tool.ty.overrides.analysis]
+allowed-unresolved-imports = ["AppKit", "Foundation", "objc"]
 
 [tool.pytest.ini_options]
 asyncio_default_fixture_loop_scope = "fixture-scope"

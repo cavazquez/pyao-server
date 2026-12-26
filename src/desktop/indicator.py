@@ -9,15 +9,11 @@ import shutil
 import signal
 import subprocess  # ruff: ignore[suspicious-subprocess-import] - fixed argv; no shell
 import sys
-import threading
 from contextlib import ExitStack, suppress
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
 
+from src.desktop.tray import Action, Tray
 from src.runtime_paths import data_dir, resource_root, state_dir
-
-if TYPE_CHECKING:
-    from collections.abc import Callable
 
 
 class ServerProcess:
@@ -156,46 +152,45 @@ def linux_indicator(supervisor: ServerProcess, icon: Path) -> int:
         return 0 if supervisor.process is not None else 2
 
 
+def supervise_tray(supervisor: ServerProcess, tray: Tray) -> None:
+    """Inicia al hijo con el icono registrado y despacha el menú en el hilo principal."""
+    supervisor.start()
+    previous = ""
+    while True:
+        title = supervisor.title()
+        if title != previous:
+            tray.set_title(title)
+            previous = title
+        match tray.next_action():
+            case Action.LOGS:
+                supervisor.open_logs()
+            case Action.STOP:
+                supervisor.stop()
+            case Action.DETACH:
+                return
+
+
 def native_indicator(supervisor: ServerProcess, image: Path) -> int:
-    """Usa las bibliotecas opcionales de escritorio en Windows y macOS.
+    """Usa el sistema nativo de Windows o macOS.
 
     Returns:
-        Código de salida, sin detener el servidor al cerrar el indicador.
+        Estado del indicador sin detener al hijo al cerrar la bandeja.
     """
     try:
-        import pystray  # noqa: PLC0415 - optional desktop dependencies
-        from PIL import Image  # noqa: PLC0415
-    except ImportError:
-        print(
-            "Instalar pyao-server[desktop] para el indicador en esta plataforma.", file=sys.stderr
-        )
+        if sys.platform == "win32":
+            from src.desktop.windows_tray import status_item  # noqa: PLC0415 - extra Windows
+
+            image = image.with_name("pyao-server.ico")
+        elif sys.platform == "darwin":
+            from src.desktop.macos_tray import status_item  # noqa: PLC0415 - extra macOS
+        else:
+            print("Plataforma sin indicador nativo.", file=sys.stderr)
+            return 2
+    except ImportError as error:
+        print(f"Instalar pyao-server[desktop] para el indicador. {error}", file=sys.stderr)
         return 2
-
-    def action(callback: Callable[[], None]) -> Callable[..., None]:
-        def run(*_args: object) -> None:
-            callback()
-
-        return run
-
-    with Image.open(image) as bitmap:
-        indicator: Any = pystray.Icon("pyao-server", bitmap.copy(), "PyAO Server")
-    indicator.menu = pystray.Menu(
-        pystray.MenuItem("Ver registros", action(supervisor.open_logs)),
-        pystray.MenuItem("Detener servidor", action(supervisor.stop)),
-        pystray.MenuItem("Cerrar indicador (servidor continúa)", action(indicator.stop)),
-    )
-    finished = threading.Event()
-
-    def setup(icon: Any) -> None:  # ruff: ignore[any-type] - optional pystray has no type stubs
-        supervisor.start()
-        icon.visible = True
-        while not finished.wait(0.5):
-            icon.title = supervisor.title()
-
-    try:
-        indicator.run(setup=setup)
-    finally:
-        finished.set()
+    with status_item(image) as tray:
+        supervise_tray(supervisor, tray)
     return 0
 
 
