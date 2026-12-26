@@ -659,7 +659,7 @@ async def test_meditation_full_before_start_confirmation(action_world):
         result = await handler.handle(MeditateCommand(user_id=1))
     assert not await world.player.is_meditating(1)
     assert result.success
-    assert result.data["is_meditating"] is False
+    assert result.data == {"user_id": 1, "is_meditating": False}
     console.assert_awaited_once_with("Tu maná está completo. Dejas de meditar.")
     packets = [call.args[0] for call in sender.connection.send.await_args_list]
     assert bytes([ServerPacketID.MEDITATE_TOGGLE]) not in packets
