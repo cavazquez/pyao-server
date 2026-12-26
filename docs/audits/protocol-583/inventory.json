@@ -2,8 +2,8 @@
   "schema_version": 1,
   "issue": "https://github.com/cavazquez/pyao-server/issues/583",
   "baseline_commits": {
-    "server": "50109282f4cc5469529976b0571bb486c9231838",
-    "client": "fb843582b8eb7c2bea86ecc43f896675dce58dc0"
+    "server": "5bf56f78c0813051584f65676fb66ee148090282",
+    "client": "0b2571392757dc7862ef642acf75c07b8cb11f91"
   },
   "original_reference": {
     "repository": "Comunidad-Winter/Argentum-Online",
@@ -115,6 +115,10 @@
         },
         {
           "repository": "client",
+          "path": "ui/hub/chat_input_helper.gd"
+        },
+        {
+          "repository": "client",
           "path": "ui/hub/expansion_window.gd"
         },
         {
@@ -159,11 +163,23 @@
         },
         {
           "repository": "server",
+          "path": "src/command_handlers/meditate_handler.py"
+        },
+        {
+          "repository": "server",
           "path": "src/command_handlers/talk_handler.py"
         },
         {
           "repository": "server",
+          "path": "src/command_handlers/walk_validation_handler.py"
+        },
+        {
+          "repository": "server",
           "path": "src/economy/tax_migration.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/effects/meditation_effect.py"
         },
         {
           "repository": "server",
@@ -588,6 +604,10 @@
       },
       {
         "repository": "client",
+        "path": "ui/hub/chat_input_helper.gd"
+      },
+      {
+        "repository": "client",
         "path": "ui/hub/expansion_window.gd"
       },
       {
@@ -632,11 +652,23 @@
       },
       {
         "repository": "server",
+        "path": "src/command_handlers/meditate_handler.py"
+      },
+      {
+        "repository": "server",
         "path": "src/command_handlers/talk_handler.py"
       },
       {
         "repository": "server",
+        "path": "src/command_handlers/walk_validation_handler.py"
+      },
+      {
+        "repository": "server",
         "path": "src/economy/tax_migration.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/effects/meditation_effect.py"
       },
       {
         "repository": "server",
@@ -1358,22 +1390,22 @@
     {
       "repository": "client",
       "path": "screens/game_screen.gd",
-      "sha256": "b9a5ecbc713fb420f3b5ab468f0c4e30889b8f28485d10c2d37ec7f747774e15"
+      "sha256": "d38e5c5dac40862607ef5bfe512d208ebb92fb8b42fbc3c138bba34b72e34428"
     },
     {
       "repository": "client",
       "path": "screens/login_screen.gd",
-      "sha256": "08580cc3f647057a7943b126be51e622caa94ba0fb50e00751543577a5348ce1"
+      "sha256": "740ad69e42c5633b99eb9d1af3540c4341c9a79ced269bcdf9d3d82bca593929"
     },
     {
       "repository": "client",
       "path": "ui/hub/bank_panel.gd",
-      "sha256": "6d0f0f6481624447fced5fdba89895740fa59bb284e3bd3ba027cc7ad9b7e283"
+      "sha256": "a8855472dc619e6e68160968a63adf621f721daae089e86deb9c8fd78196eede"
     },
     {
       "repository": "client",
       "path": "ui/hub/chat_input_helper.gd",
-      "sha256": "39340e8f324532fb5e2fdd895a3419e2022a5d6bc5fc72b63ff0b07ee9065c01"
+      "sha256": "446485883653eb2f8d2c73d4866d6b116eda0b847eb31e38e9150aa576ef3a37"
     },
     {
       "repository": "client",
@@ -1403,7 +1435,7 @@
     {
       "repository": "client",
       "path": "ui/hub/hub_controller.gd",
-      "sha256": "33687b8e4e2e34d951c6b4b91cbfb6ddbe51e0507e38e2787411d642f5ec84ea"
+      "sha256": "cb4c54baae1592223abf7cec1f521b8156683fcb34a9af87e9526ea785bbc354"
     },
     {
       "repository": "client",
@@ -1477,11 +1509,6 @@
     },
     {
       "repository": "server",
-      "path": "src/command_handlers/meditate_handler.py",
-      "sha256": "279afbcddee5a4b0a457bf4532f75383be30f94a688f5e984f10658cfcda8b5d"
-    },
-    {
-      "repository": "server",
       "path": "src/command_handlers/request_skills_handler.py",
       "sha256": "495011398d604d1d7d6750b3169419bb7c62eabb5d5779d62bb5e2483f014c74"
     },
@@ -1499,11 +1526,6 @@
       "repository": "server",
       "path": "src/command_handlers/use_item_special_handler.py",
       "sha256": "a8302531f76e0d5bb385be28127dc5e535a9b8433c6eb86aff6fa0304d9b4e2a"
-    },
-    {
-      "repository": "server",
-      "path": "src/command_handlers/walk_validation_handler.py",
-      "sha256": "fee536bf6fe52f6332abaac27c3b063942f9a69042190b1eee187958a3cf9067"
     },
     {
       "repository": "server",
@@ -1527,16 +1549,6 @@
     },
     {
       "repository": "server",
-      "path": "src/effects/effect_lifecycle.py",
-      "sha256": "a00c46ca2047d1d7fadd4ff102b9e8493e266985a26922bde40ea76ef7a450f3"
-    },
-    {
-      "repository": "server",
-      "path": "src/effects/meditation_effect.py",
-      "sha256": "85cf61f7134d30558c161db5212461d7974faca8124f72d413088da8f78732b7"
-    },
-    {
-      "repository": "server",
       "path": "src/items/migration.py",
       "sha256": "f0a16426f136a5058ac86ef3c784cc923df47b6a105f0b7abd27c918e1c8d24d"
     },
@@ -1548,7 +1560,7 @@
     {
       "repository": "server",
       "path": "src/messaging/message_sender.py",
-      "sha256": "2074f1229001208d8de8fffd9f1b4bdebf6383952c013f7a4a869d6431744a06"
+      "sha256": "a2259ad3b7ce3b7a71fed210263284b7143250e97e73f3a3e9f8c206b2bcff6c"
     },
     {
       "repository": "server",
@@ -1598,7 +1610,7 @@
     {
       "repository": "server",
       "path": "src/messaging/senders/message_status_effects_sender.py",
-      "sha256": "2e802899d28bf13aa2a0b2412613746ae13616ced9f5bdbe8ae709aea27df837"
+      "sha256": "0f1aab164212b0a8c715781bad9e429f6b1cca306daadbf407c9b59c73c26afc"
     },
     {
       "repository": "server",
@@ -1792,11 +1804,6 @@
     },
     {
       "repository": "server",
-      "path": "src/services/classic_chat/player.py",
-      "sha256": "063d6a3a064dc86dbc79faae011c6431bd6ba2e15ad8d664c30f683c4c4197dd"
-    },
-    {
-      "repository": "server",
       "path": "src/services/classic_chat/world_rules.py",
       "sha256": "68cbaf5e1c352e9da2e8e7bf12f39f1452ce226cc0484a59be322c01a146a85f"
     },
@@ -1844,11 +1851,6 @@
       "repository": "server",
       "path": "src/services/player/lifetime_stats.py",
       "sha256": "247705083ab7ba3e3c15b8af5e1db6d7fce52434e18618124298250dda13a705"
-    },
-    {
-      "repository": "server",
-      "path": "src/services/player/player_death_service.py",
-      "sha256": "a432109e4a51318e2faecf38ca55615cca81e2b7ad4b34b5f331dc35028a90cf"
     },
     {
       "repository": "server",
@@ -2324,8 +2326,8 @@
         {
           "repository": "client",
           "path": "screens/login_screen.gd",
-          "line": 35,
-          "end_line": 43,
+          "line": 38,
+          "end_line": 47,
           "symbol": "_OnConnected"
         }
       ],
@@ -2989,15 +2991,15 @@
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 416,
-          "end_line": 453,
+          "line": 458,
+          "end_line": 495,
           "symbol": "_OnConsoleInputTextSubmitted"
         },
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 737,
-          "end_line": 755,
+          "line": 779,
+          "end_line": 797,
           "symbol": "_on_guild_foundation_submitted"
         }
       ],
@@ -3080,7 +3082,7 @@
         {
           "repository": "client",
           "path": "tests/protocol_smoke.gd",
-          "line": 212,
+          "line": 213,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -3163,8 +3165,8 @@
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 416,
-          "end_line": 453,
+          "line": 458,
+          "end_line": 495,
           "symbol": "_OnConsoleInputTextSubmitted"
         }
       ],
@@ -3324,8 +3326,8 @@
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 416,
-          "end_line": 453,
+          "line": 458,
+          "end_line": 495,
           "symbol": "_OnConsoleInputTextSubmitted"
         }
       ],
@@ -3475,8 +3477,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 142,
-          "end_line": 167,
+          "line": 174,
+          "end_line": 199,
           "symbol": "_MovePlayer"
         }
       ],
@@ -3664,8 +3666,8 @@
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 507,
-          "end_line": 511,
+          "line": 549,
+          "end_line": 553,
           "symbol": "_request_position_update"
         }
       ],
@@ -3796,8 +3798,8 @@
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 499,
-          "end_line": 506,
+          "line": 541,
+          "end_line": 548,
           "symbol": "_attack"
         }
       ],
@@ -3883,7 +3885,7 @@
         {
           "repository": "client",
           "path": "tests/r10_client.gd",
-          "line": 493,
+          "line": 502,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -3952,8 +3954,8 @@
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 479,
-          "end_line": 485,
+          "line": 521,
+          "end_line": 527,
           "symbol": "_pickup_object"
         }
       ],
@@ -4078,9 +4080,9 @@
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 376,
-          "end_line": 409,
-          "symbol": "_handle_key_event"
+          "line": 379,
+          "end_line": 412,
+          "symbol": "_handle_game_event"
         }
       ],
       "reception": [
@@ -4197,9 +4199,9 @@
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 376,
-          "end_line": 409,
-          "symbol": "_handle_key_event"
+          "line": 379,
+          "end_line": 412,
+          "symbol": "_handle_game_event"
         }
       ],
       "reception": [],
@@ -4356,8 +4358,8 @@
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 663,
-          "end_line": 675,
+          "line": 705,
+          "end_line": 717,
           "symbol": "_on_btn_stadistics_pressed"
         }
       ],
@@ -4488,8 +4490,8 @@
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 663,
-          "end_line": 675,
+          "line": 705,
+          "end_line": 717,
           "symbol": "_on_btn_stadistics_pressed"
         }
       ],
@@ -4585,22 +4587,22 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 517,
-          "end_line": 519,
+          "line": 565,
+          "end_line": 567,
           "symbol": "_HandleLevelUp"
         },
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 647,
-          "end_line": 658,
+          "line": 689,
+          "end_line": 700,
           "symbol": "_on_btn_skills_pressed"
         },
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 663,
-          "end_line": 675,
+          "line": 705,
+          "end_line": 717,
           "symbol": "_on_btn_stadistics_pressed"
         },
         {
@@ -4725,8 +4727,8 @@
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 663,
-          "end_line": 675,
+          "line": 705,
+          "end_line": 717,
           "symbol": "_on_btn_stadistics_pressed"
         }
       ],
@@ -5652,8 +5654,8 @@
         {
           "repository": "client",
           "path": "ui/hub/bank_panel.gd",
-          "line": 120,
-          "end_line": 128,
+          "line": 129,
+          "end_line": 137,
           "symbol": "RequestClose"
         }
       ],
@@ -6258,8 +6260,8 @@
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 325,
-          "end_line": 375,
+          "line": 328,
+          "end_line": 378,
           "symbol": "_HandleMouseInput"
         }
       ],
@@ -6427,8 +6429,8 @@
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 325,
-          "end_line": 375,
+          "line": 328,
+          "end_line": 378,
           "symbol": "_HandleMouseInput"
         }
       ],
@@ -6590,22 +6592,22 @@
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 515,
-          "end_line": 521,
+          "line": 557,
+          "end_line": 563,
           "symbol": "_tam_animal"
         },
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 522,
-          "end_line": 527,
+          "line": 564,
+          "end_line": 569,
           "symbol": "_steal"
         },
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 579,
-          "end_line": 585,
+          "line": 621,
+          "end_line": 627,
           "symbol": "_hide"
         }
       ],
@@ -6670,7 +6672,7 @@
         {
           "repository": "client",
           "path": "tests/r10_client.gd",
-          "line": 524,
+          "line": 533,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -6812,8 +6814,8 @@
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 464,
-          "end_line": 478,
+          "line": 506,
+          "end_line": 520,
           "symbol": "_use_object"
         }
       ],
@@ -6884,7 +6886,7 @@
         {
           "repository": "client",
           "path": "tests/protocol_smoke.gd",
-          "line": 168,
+          "line": 169,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -7126,8 +7128,8 @@
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 325,
-          "end_line": 375,
+          "line": 328,
+          "end_line": 378,
           "symbol": "_HandleMouseInput"
         }
       ],
@@ -7495,15 +7497,15 @@
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 186,
-          "end_line": 192,
+          "line": 189,
+          "end_line": 195,
           "symbol": "_RequestEquipment"
         },
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 454,
-          "end_line": 463,
+          "line": 496,
+          "end_line": 505,
           "symbol": "_equip_object"
         }
       ],
@@ -7580,7 +7582,7 @@
         {
           "repository": "client",
           "path": "tests/protocol_smoke.gd",
-          "line": 170,
+          "line": 171,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -7662,8 +7664,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 142,
-          "end_line": 167,
+          "line": 174,
+          "end_line": 199,
           "symbol": "_MovePlayer"
         }
       ],
@@ -7734,7 +7736,7 @@
         {
           "repository": "client",
           "path": "tests/mechanics_client.gd",
-          "line": 328,
+          "line": 338,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -8141,7 +8143,7 @@
         {
           "repository": "client",
           "path": "tests/protocol_smoke.gd",
-          "line": 258,
+          "line": 259,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -8484,8 +8486,8 @@
         {
           "repository": "client",
           "path": "ui/hub/bank_panel.gd",
-          "line": 141,
-          "end_line": 145,
+          "line": 150,
+          "end_line": 154,
           "symbol": "_on_btn_extract_pressed"
         }
       ],
@@ -8810,8 +8812,8 @@
         {
           "repository": "client",
           "path": "ui/hub/bank_panel.gd",
-          "line": 146,
-          "end_line": 149,
+          "line": 155,
+          "end_line": 158,
           "symbol": "_on_btn_deposit_pressed"
         }
       ],
@@ -9126,7 +9128,7 @@
         {
           "repository": "client",
           "path": "tests/protocol_smoke.gd",
-          "line": 635,
+          "line": 636,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -11197,8 +11199,8 @@
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 512,
-          "end_line": 514,
+          "line": 554,
+          "end_line": 556,
           "symbol": "_exit_game"
         }
       ],
@@ -11892,7 +11894,7 @@
         {
           "repository": "client",
           "path": "tests/protocol_smoke.gd",
-          "line": 256,
+          "line": 257,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -12076,15 +12078,15 @@
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 586,
-          "end_line": 597,
+          "line": 628,
+          "end_line": 639,
           "symbol": "_meditate"
         },
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 889,
-          "end_line": 915,
+          "line": 931,
+          "end_line": 957,
           "symbol": "UseSkill"
         }
       ],
@@ -13849,7 +13851,7 @@
         {
           "repository": "client",
           "path": "tests/protocol_smoke.gd",
-          "line": 220,
+          "line": 221,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -15805,8 +15807,8 @@
         {
           "repository": "client",
           "path": "ui/hub/bank_panel.gd",
-          "line": 133,
-          "end_line": 136,
+          "line": 142,
+          "end_line": 145,
           "symbol": "_on_btn_extract_gold_pressed"
         },
         {
@@ -15954,8 +15956,8 @@
         {
           "repository": "client",
           "path": "ui/hub/bank_panel.gd",
-          "line": 137,
-          "end_line": 140,
+          "line": 146,
+          "end_line": 149,
           "symbol": "_on_btn_deposit_gold_pressed"
         },
         {
@@ -16838,8 +16840,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 887,
-          "end_line": 893,
+          "line": 939,
+          "end_line": 945,
           "symbol": "_OnPingTimerTimeout"
         },
         {
@@ -21864,8 +21866,8 @@
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 598,
-          "end_line": 608,
+          "line": 640,
+          "end_line": 650,
           "symbol": "_on_main_viewport_container_gui_input"
         }
       ],
@@ -21957,7 +21959,7 @@
         {
           "repository": "client",
           "path": "tests/protocol_smoke.gd",
-          "line": 255,
+          "line": 256,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -22765,7 +22767,7 @@
         {
           "repository": "client",
           "path": "tests/protocol_smoke.gd",
-          "line": 344,
+          "line": 345,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -22823,15 +22825,15 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 717,
-          "end_line": 732,
+          "line": 767,
+          "end_line": 784,
           "symbol": "_HandleChangeMap"
         },
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 742,
-          "end_line": 746,
+          "line": 794,
+          "end_line": 798,
           "symbol": "_RefreshItemConditions"
         },
         {
@@ -22844,29 +22846,29 @@
         {
           "repository": "client",
           "path": "ui/hub/bank_panel.gd",
-          "line": 120,
-          "end_line": 128,
+          "line": 129,
+          "end_line": 137,
           "symbol": "RequestClose"
         },
         {
           "repository": "client",
           "path": "ui/hub/bank_panel.gd",
-          "line": 156,
-          "end_line": 168,
+          "line": 165,
+          "end_line": 177,
           "symbol": "_Resend"
         },
         {
           "repository": "client",
           "path": "ui/hub/chat_input_helper.gd",
-          "line": 61,
-          "end_line": 64,
+          "line": 64,
+          "end_line": 67,
           "symbol": "_focus_entered"
         },
         {
           "repository": "client",
           "path": "ui/hub/chat_input_helper.gd",
-          "line": 65,
-          "end_line": 68,
+          "line": 68,
+          "end_line": 71,
           "symbol": "_focus_exited"
         },
         {
@@ -22969,7 +22971,7 @@
         {
           "repository": "client",
           "path": "tests/r10_client.gd",
-          "line": 224,
+          "line": 233,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -23032,8 +23034,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 717,
-          "end_line": 732,
+          "line": 767,
+          "end_line": 784,
           "symbol": "_HandleChangeMap"
         }
       ],
@@ -23159,8 +23161,8 @@
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 889,
-          "end_line": 915,
+          "line": 931,
+          "end_line": 957,
           "symbol": "UseSkill"
         }
       ],
@@ -23222,7 +23224,7 @@
         {
           "repository": "client",
           "path": "tests/mechanics_smoke.gd",
-          "line": 72,
+          "line": 73,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -23303,8 +23305,8 @@
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 836,
-          "end_line": 862,
+          "line": 878,
+          "end_line": 904,
           "symbol": "ApplyTradeSnapshot"
         },
         {
@@ -23462,8 +23464,8 @@
         {
           "repository": "client",
           "path": "ui/hub/hub_controller.gd",
-          "line": 325,
-          "end_line": 375,
+          "line": 328,
+          "end_line": 378,
           "symbol": "_HandleMouseInput"
         }
       ],
@@ -23531,7 +23533,7 @@
         {
           "repository": "client",
           "path": "tests/protocol_smoke.gd",
-          "line": 895,
+          "line": 896,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -23626,7 +23628,7 @@
         {
           "repository": "client",
           "path": "screens/login_screen.gd",
-          "line": 78,
+          "line": 82,
           "symbol": "dispatch"
         },
         {
@@ -23649,15 +23651,15 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 464,
-          "end_line": 467,
+          "line": 512,
+          "end_line": 515,
           "symbol": "_HandleLogged"
         },
         {
           "repository": "client",
           "path": "screens/login_screen.gd",
-          "line": 69,
-          "end_line": 81,
+          "line": 73,
+          "end_line": 85,
           "symbol": "_OnDataReceived"
         },
         {
@@ -23722,7 +23724,7 @@
         {
           "repository": "client",
           "path": "tests/phase_smoke.gd",
-          "line": 36,
+          "line": 142,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -23793,8 +23795,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 514,
-          "end_line": 516,
+          "line": 562,
+          "end_line": 564,
           "symbol": "_HandleRemoveDialogs"
         }
       ],
@@ -23882,8 +23884,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 500,
-          "end_line": 505,
+          "line": 548,
+          "end_line": 553,
           "symbol": "_HandleRemoveCharDialog"
         }
       ],
@@ -23969,8 +23971,8 @@
         {
           "repository": "server",
           "path": "src/messaging/message_sender.py",
-          "line": 645,
-          "end_line": 647,
+          "line": 652,
+          "end_line": 654,
           "symbol": "send_navigate_toggle"
         },
         {
@@ -24015,8 +24017,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 315,
-          "end_line": 318,
+          "line": 363,
+          "end_line": 366,
           "symbol": "_handle_navigate_toggle"
         }
       ],
@@ -24051,7 +24053,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 179,
+          "line": 180,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -24358,8 +24360,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 405,
-          "end_line": 407,
+          "line": 453,
+          "end_line": 455,
           "symbol": "_HandleCommerceEnd"
         }
       ],
@@ -24665,8 +24667,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 411,
-          "end_line": 413,
+          "line": 459,
+          "end_line": 461,
           "symbol": "_HandleBankEnd"
         }
       ],
@@ -24800,8 +24802,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 402,
-          "end_line": 404,
+          "line": 450,
+          "end_line": 452,
           "symbol": "_HandleCommerceInit"
         }
       ],
@@ -24836,7 +24838,7 @@
         {
           "repository": "client",
           "path": "tests/r10_client.gd",
-          "line": 462,
+          "line": 471,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -24946,8 +24948,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 408,
-          "end_line": 410,
+          "line": 456,
+          "end_line": 458,
           "symbol": "_HandleBankInit"
         }
       ],
@@ -24988,7 +24990,7 @@
         {
           "repository": "client",
           "path": "tests/protocol_smoke.gd",
-          "line": 521,
+          "line": 522,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -25613,8 +25615,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 269,
-          "end_line": 272,
+          "line": 317,
+          "end_line": 320,
           "symbol": "_handle_show_blacksmith_form"
         }
       ],
@@ -25690,8 +25692,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 281,
-          "end_line": 284,
+          "line": 329,
+          "end_line": 332,
           "symbol": "_handle_show_carpenter_form"
         }
       ],
@@ -25802,8 +25804,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 510,
-          "end_line": 513,
+          "line": 558,
+          "end_line": 561,
           "symbol": "_HandleUpdateSta"
         }
       ],
@@ -25943,8 +25945,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 289,
-          "end_line": 293,
+          "line": 337,
+          "end_line": 341,
           "symbol": "_handle_update_mana"
         }
       ],
@@ -26090,8 +26092,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 488,
-          "end_line": 494,
+          "line": 536,
+          "end_line": 542,
           "symbol": "_HandleUpdateHP"
         }
       ],
@@ -26131,7 +26133,7 @@
         {
           "repository": "client",
           "path": "tests/protocol_smoke.gd",
-          "line": 900,
+          "line": 901,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -26244,8 +26246,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 338,
-          "end_line": 343,
+          "line": 386,
+          "end_line": 391,
           "symbol": "_HandleUpdateGold"
         }
       ],
@@ -26279,7 +26281,7 @@
         {
           "repository": "client",
           "path": "tests/protocol_smoke.gd",
-          "line": 404,
+          "line": 405,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -26392,8 +26394,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 344,
-          "end_line": 348,
+          "line": 392,
+          "end_line": 396,
           "symbol": "_HandleUpdateBankGold"
         }
       ],
@@ -26526,8 +26528,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 294,
-          "end_line": 297,
+          "line": 342,
+          "end_line": 345,
           "symbol": "_HandelUpdateExp"
         }
       ],
@@ -26677,8 +26679,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 717,
-          "end_line": 732,
+          "line": 767,
+          "end_line": 784,
           "symbol": "_HandleChangeMap"
         }
       ],
@@ -26855,8 +26857,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 445,
-          "end_line": 455,
+          "line": 493,
+          "end_line": 503,
           "symbol": "_HandlePosUpdate"
         }
       ],
@@ -27014,8 +27016,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 432,
-          "end_line": 437,
+          "line": 480,
+          "end_line": 485,
           "symbol": "_HandleChatOverHead"
         }
       ],
@@ -27135,8 +27137,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 506,
-          "end_line": 509,
+          "line": 554,
+          "end_line": 557,
           "symbol": "_HandleConsoleMessage"
         }
       ],
@@ -27258,8 +27260,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 559,
-          "end_line": 562,
+          "line": 607,
+          "end_line": 610,
           "symbol": "_HandleGuildChat"
         }
       ],
@@ -27374,8 +27376,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 298,
-          "end_line": 301,
+          "line": 346,
+          "end_line": 349,
           "symbol": "_HandleShowMessageBox"
         }
       ],
@@ -27565,8 +27567,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 613,
-          "end_line": 624,
+          "line": 661,
+          "end_line": 673,
           "symbol": "_HandleUserCharIndexInServer"
         }
       ],
@@ -27870,8 +27872,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 634,
-          "end_line": 655,
+          "line": 683,
+          "end_line": 705,
           "symbol": "_HandleCharacterCreate"
         }
       ],
@@ -27991,6 +27993,12 @@
         },
         {
           "repository": "server",
+          "path": "tests/services/test_skill_actions_protocol.py",
+          "line": 703,
+          "kind": "reference_only_not_execution_proof"
+        },
+        {
+          "repository": "server",
           "path": "tests/test_npc_message_sender.py",
           "line": 91,
           "kind": "reference_only_not_execution_proof"
@@ -28105,8 +28113,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 495,
-          "end_line": 499,
+          "line": 543,
+          "end_line": 547,
           "symbol": "_HandleCharacterRemove"
         }
       ],
@@ -28249,8 +28257,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 242,
-          "end_line": 247,
+          "line": 290,
+          "end_line": 295,
           "symbol": "_handle_character_change_nick"
         }
       ],
@@ -28386,8 +28394,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 656,
-          "end_line": 685,
+          "line": 706,
+          "end_line": 735,
           "symbol": "_HandleCharacterMove"
         }
       ],
@@ -28439,7 +28447,7 @@
         {
           "repository": "client",
           "path": "tests/mechanics_smoke.gd",
-          "line": 169,
+          "line": 170,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -28524,8 +28532,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 456,
-          "end_line": 463,
+          "line": 504,
+          "end_line": 511,
           "symbol": "_HandleForceCharMove"
         }
       ],
@@ -28729,8 +28737,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 468,
-          "end_line": 487,
+          "line": 516,
+          "end_line": 535,
           "symbol": "_HandleCharacterChange"
         }
       ],
@@ -28894,8 +28902,8 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 65,
-          "end_line": 90,
+          "line": 115,
+          "end_line": 140,
           "symbol": "_sync_campfires"
         },
         {
@@ -28910,8 +28918,8 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 60,
-          "end_line": 63,
+          "line": 110,
+          "end_line": 113,
           "symbol": "sync_campfires"
         },
         {
@@ -28943,8 +28951,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 693,
-          "end_line": 696,
+          "line": 743,
+          "end_line": 746,
           "symbol": "_HandleObjectCreate"
         }
       ],
@@ -29021,7 +29029,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 469,
+          "line": 470,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -29137,8 +29145,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 697,
-          "end_line": 700,
+          "line": 747,
+          "end_line": 750,
           "symbol": "_HandleObjectDelete"
         }
       ],
@@ -29187,7 +29195,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 475,
+          "line": 476,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -29340,8 +29348,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 686,
-          "end_line": 692,
+          "line": 736,
+          "end_line": 742,
           "symbol": "_HandleBlockPosition"
         }
       ],
@@ -29505,8 +29513,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 705,
-          "end_line": 708,
+          "line": 755,
+          "end_line": 758,
           "symbol": "_HandlePlayMidi"
         }
       ],
@@ -29686,8 +29694,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 713,
-          "end_line": 716,
+          "line": 763,
+          "end_line": 766,
           "symbol": "_HandlePlayWave"
         }
       ],
@@ -29733,7 +29741,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 419,
+          "line": 420,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -29745,7 +29753,7 @@
         {
           "repository": "client",
           "path": "tests/mechanics_smoke.gd",
-          "line": 210,
+          "line": 211,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -29902,8 +29910,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 701,
-          "end_line": 704,
+          "line": 751,
+          "end_line": 754,
           "symbol": "_HandleAreaChanged"
         }
       ],
@@ -29977,8 +29985,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 319,
-          "end_line": 322,
+          "line": 367,
+          "end_line": 370,
           "symbol": "_handle_pause_toggle"
         }
       ],
@@ -30150,9 +30158,9 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 111,
-          "end_line": 135,
-          "symbol": "_sync_visible_states"
+          "line": 84,
+          "end_line": 89,
+          "symbol": "_set_meditation_fx"
         },
         {
           "repository": "server",
@@ -30183,8 +30191,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 625,
-          "end_line": 628,
+          "line": 674,
+          "end_line": 677,
           "symbol": "_HandleCreateFx"
         }
       ],
@@ -30444,8 +30452,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 576,
-          "end_line": 612,
+          "line": 624,
+          "end_line": 660,
           "symbol": "_HandleUpdateUserStats"
         }
       ],
@@ -30524,7 +30532,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 221,
+          "line": 222,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -30806,8 +30814,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 747,
-          "end_line": 767,
+          "line": 799,
+          "end_line": 819,
           "symbol": "_HandleChangeInventorySlot"
         }
       ],
@@ -31089,8 +31097,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 383,
-          "end_line": 401,
+          "line": 431,
+          "end_line": 449,
           "symbol": "_HandleChangeBankSlot"
         }
       ],
@@ -31290,8 +31298,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 733,
-          "end_line": 736,
+          "line": 785,
+          "end_line": 788,
           "symbol": "_HandleChangeSpellSlot"
         }
       ],
@@ -31483,8 +31491,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 530,
-          "end_line": 533,
+          "line": 578,
+          "end_line": 581,
           "symbol": "_HandleAtributes"
         }
       ],
@@ -31663,8 +31671,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 273,
-          "end_line": 276,
+          "line": 321,
+          "end_line": 324,
           "symbol": "_handle_blacksmith_weapons"
         }
       ],
@@ -31796,8 +31804,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 277,
-          "end_line": 280,
+          "line": 325,
+          "end_line": 328,
           "symbol": "_handle_blacksmith_armors"
         }
       ],
@@ -31923,8 +31931,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 285,
-          "end_line": 288,
+          "line": 333,
+          "end_line": 336,
           "symbol": "_handle_carpenter_objects"
         }
       ],
@@ -31998,15 +32006,15 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 172,
-          "end_line": 201,
+          "line": 225,
+          "end_line": 253,
           "symbol": "sync_status"
         },
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 203,
-          "end_line": 207,
+          "line": 255,
+          "end_line": 259,
           "symbol": "send_rest_ok"
         }
       ],
@@ -32023,8 +32031,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 353,
-          "end_line": 355,
+          "line": 401,
+          "end_line": 403,
           "symbol": "_handle_rest_ok"
         }
       ],
@@ -32143,7 +32151,7 @@
         {
           "repository": "client",
           "path": "screens/login_screen.gd",
-          "line": 76,
+          "line": 80,
           "symbol": "dispatch"
         },
         {
@@ -32166,15 +32174,15 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 378,
-          "end_line": 382,
+          "line": 426,
+          "end_line": 430,
           "symbol": "_handle_error_message"
         },
         {
           "repository": "client",
           "path": "screens/login_screen.gd",
-          "line": 69,
-          "end_line": 81,
+          "line": 73,
+          "end_line": 85,
           "symbol": "_OnDataReceived"
         },
         {
@@ -32290,15 +32298,15 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 137,
-          "end_line": 142,
+          "line": 190,
+          "end_line": 195,
           "symbol": "send_blind"
         },
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 172,
-          "end_line": 201,
+          "line": 225,
+          "end_line": 253,
           "symbol": "sync_status"
         }
       ],
@@ -32315,8 +32323,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 356,
-          "end_line": 359,
+          "line": 404,
+          "end_line": 407,
           "symbol": "_handle_blind"
         }
       ],
@@ -32408,15 +32416,15 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 151,
-          "end_line": 156,
+          "line": 204,
+          "end_line": 209,
           "symbol": "send_dumb"
         },
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 172,
-          "end_line": 201,
+          "line": 225,
+          "end_line": 253,
           "symbol": "sync_status"
         }
       ],
@@ -32433,8 +32441,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 364,
-          "end_line": 367,
+          "line": 412,
+          "end_line": 415,
           "symbol": "_handle_dumb"
         }
       ],
@@ -32737,8 +32745,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 414,
-          "end_line": 431,
+          "line": 462,
+          "end_line": 479,
           "symbol": "_HandleChangeNPCInventorySlot"
         }
       ],
@@ -32944,8 +32952,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 568,
-          "end_line": 575,
+          "line": 616,
+          "end_line": 623,
           "symbol": "_HandleUpdateHungerAndThirst"
         }
       ],
@@ -33109,8 +33117,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 534,
-          "end_line": 545,
+          "line": 582,
+          "end_line": 593,
           "symbol": "_HandleFame"
         }
       ],
@@ -33273,8 +33281,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 546,
-          "end_line": 558,
+          "line": 594,
+          "end_line": 606,
           "symbol": "_HandleMiniStats"
         }
       ],
@@ -33388,8 +33396,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 517,
-          "end_line": 519,
+          "line": 565,
+          "end_line": 567,
           "symbol": "_HandleLevelUp"
         }
       ],
@@ -33634,8 +33642,8 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 209,
-          "end_line": 224,
+          "line": 261,
+          "end_line": 277,
           "symbol": "send_set_invisible"
         }
       ],
@@ -33660,8 +33668,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 629,
-          "end_line": 633,
+          "line": 678,
+          "end_line": 682,
           "symbol": "_HandleSetInvisible"
         }
       ],
@@ -33704,13 +33712,13 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 443,
+          "line": 444,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "client",
           "path": "tests/mechanics_smoke.gd",
-          "line": 98,
+          "line": 99,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -33964,106 +33972,22 @@
           "line": 215,
           "end_line": 219,
           "symbol": "send_meditate_toggle"
-        },
-        {
-          "repository": "server",
-          "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 172,
-          "end_line": 201,
-          "symbol": "sync_status"
         }
       ],
       "production_callers": [
         {
           "repository": "server",
-          "path": "src/command_handlers/meditate_handler.py",
-          "line": 34,
-          "end_line": 101,
-          "symbol": "handle"
-        },
-        {
-          "repository": "server",
-          "path": "src/command_handlers/walk_validation_handler.py",
-          "line": 73,
-          "end_line": 88,
-          "symbol": "_cancel_meditation_if_active"
-        },
-        {
-          "repository": "server",
-          "path": "src/effects/meditation_effect.py",
-          "line": 46,
-          "end_line": 73,
-          "symbol": "apply"
-        },
-        {
-          "repository": "server",
           "path": "src/messaging/message_sender.py",
           "line": 640,
-          "end_line": 643,
+          "end_line": 642,
           "symbol": "send_meditate_toggle"
         },
         {
           "repository": "server",
-          "path": "src/effects/effect_lifecycle.py",
-          "line": 38,
-          "end_line": 63,
-          "symbol": "apply"
-        },
-        {
-          "repository": "server",
-          "path": "src/messaging/message_sender.py",
-          "line": 803,
-          "end_line": 805,
-          "symbol": "sync_status"
-        },
-        {
-          "repository": "server",
-          "path": "src/services/classic_chat/admin_character.py",
-          "line": 230,
-          "end_line": 253,
-          "symbol": "status"
-        },
-        {
-          "repository": "server",
-          "path": "src/services/classic_chat/jobs.py",
-          "line": 110,
-          "end_line": 186,
-          "symbol": "apply"
-        },
-        {
-          "repository": "server",
-          "path": "src/services/classic_chat/player.py",
-          "line": 126,
-          "end_line": 174,
-          "symbol": "rest"
-        },
-        {
-          "repository": "server",
-          "path": "src/services/map/player_map_service.py",
-          "line": 669,
-          "end_line": 677,
-          "symbol": "_sync_map_states"
-        },
-        {
-          "repository": "server",
-          "path": "src/services/player/player_death_service.py",
-          "line": 168,
-          "end_line": 208,
-          "symbol": "publish_state"
-        },
-        {
-          "repository": "server",
-          "path": "src/services/player/spell_service.py",
-          "line": 327,
-          "end_line": 512,
-          "symbol": "_publish_committed"
-        },
-        {
-          "repository": "server",
-          "path": "src/services/skill_action_service.py",
-          "line": 227,
-          "end_line": 336,
-          "symbol": "_physical"
+          "path": "src/messaging/senders/message_status_effects_sender.py",
+          "line": 77,
+          "end_line": 82,
+          "symbol": "_set_meditation"
         }
       ],
       "reception": [
@@ -34079,8 +34003,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 349,
-          "end_line": 352,
+          "line": 397,
+          "end_line": 400,
           "symbol": "_handle_meditate_toggle"
         }
       ],
@@ -34091,38 +34015,15 @@
           "subtype": null,
           "enabled_by_contract": true,
           "primitive_operations": []
-        },
-        {
-          "symbol": "sync_status",
-          "contract_gate": null,
-          "subtype": null,
-          "enabled_by_contract": true,
-          "primitive_operations": []
         }
       ],
       "layout_review": [
         {
           "symbol": "send_meditate_toggle",
           "status": "requires_test"
-        },
-        {
-          "symbol": "sync_status",
-          "status": "dynamic_requires_test"
         }
       ],
       "tests": [
-        {
-          "repository": "server",
-          "path": "tests/command_handlers/test_meditate_handler.py",
-          "line": 28,
-          "kind": "reference_only_not_execution_proof"
-        },
-        {
-          "repository": "server",
-          "path": "tests/command_handlers/test_walk_handler.py",
-          "line": 95,
-          "kind": "reference_only_not_execution_proof"
-        },
         {
           "repository": "server",
           "path": "tests/messaging/test_message_inventory_sender.py",
@@ -34137,14 +34038,8 @@
         },
         {
           "repository": "server",
-          "path": "tests/services/player/test_spell_lifecycle.py",
-          "line": 695,
-          "kind": "reference_only_not_execution_proof"
-        },
-        {
-          "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 515,
+          "line": 512,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -34225,15 +34120,15 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 144,
-          "end_line": 149,
+          "line": 197,
+          "end_line": 202,
           "symbol": "send_blind_no_more"
         },
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 172,
-          "end_line": 201,
+          "line": 225,
+          "end_line": 253,
           "symbol": "sync_status"
         }
       ],
@@ -34250,8 +34145,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 360,
-          "end_line": 363,
+          "line": 408,
+          "end_line": 411,
           "symbol": "_handle_blind_no_more"
         }
       ],
@@ -34343,15 +34238,15 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 158,
-          "end_line": 163,
+          "line": 211,
+          "end_line": 216,
           "symbol": "send_dumb_no_more"
         },
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 172,
-          "end_line": 201,
+          "line": 225,
+          "end_line": 253,
           "symbol": "sync_status"
         }
       ],
@@ -34368,8 +34263,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 368,
-          "end_line": 371,
+          "line": 416,
+          "end_line": 419,
           "symbol": "_handle_dumb_no_more"
         }
       ],
@@ -34542,8 +34437,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 520,
-          "end_line": 529,
+          "line": 568,
+          "end_line": 577,
           "symbol": "_HandleSendSkills"
         }
       ],
@@ -35615,8 +35510,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 230,
-          "end_line": 231,
+          "line": 278,
+          "end_line": 279,
           "symbol": "_OnDecodedMessage/_ApplyClanDetails"
         }
       ],
@@ -35763,8 +35658,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 235,
-          "end_line": 236,
+          "line": 283,
+          "end_line": 284,
           "symbol": "_OnDecodedMessage/_ShowGuildFoundation"
         }
       ],
@@ -35838,15 +35733,15 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 165,
-          "end_line": 170,
+          "line": 218,
+          "end_line": 223,
           "symbol": "send_paralize_ok"
         },
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 172,
-          "end_line": 201,
+          "line": 225,
+          "end_line": 253,
           "symbol": "sync_status"
         }
       ],
@@ -35863,8 +35758,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 372,
-          "end_line": 374,
+          "line": 420,
+          "end_line": 422,
           "symbol": "_handle_paralize_ok"
         }
       ],
@@ -36338,8 +36233,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 375,
-          "end_line": 377,
+          "line": 423,
+          "end_line": 425,
           "symbol": "_handle_send_night"
         }
       ],
@@ -36431,8 +36326,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 302,
-          "end_line": 309,
+          "line": 350,
+          "end_line": 357,
           "symbol": "_HandlePong"
         }
       ],
@@ -36487,19 +36382,19 @@
         {
           "repository": "client",
           "path": "tests/phase_smoke.gd",
-          "line": 41,
+          "line": 147,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "client",
           "path": "tests/protocol_smoke.gd",
-          "line": 105,
+          "line": 106,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "client",
           "path": "tests/r10_client.gd",
-          "line": 299,
+          "line": 308,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -36600,8 +36495,8 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 226,
-          "end_line": 244,
+          "line": 279,
+          "end_line": 297,
           "symbol": "send_update_tag_and_status"
         }
       ],
@@ -36626,8 +36521,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 438,
-          "end_line": 444,
+          "line": 486,
+          "end_line": 492,
           "symbol": "_HandleUpdateTagAndStatus"
         }
       ],
@@ -37306,8 +37201,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 234,
-          "end_line": 235,
+          "line": 282,
+          "end_line": 283,
           "symbol": "_OnDecodedMessage/_ShowGuildAlignment"
         }
       ],
@@ -37508,8 +37403,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 563,
-          "end_line": 567,
+          "line": 611,
+          "end_line": 615,
           "symbol": "_HandleUpdateStrengthAndDexterity"
         }
       ],
@@ -37658,8 +37553,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 334,
-          "end_line": 337,
+          "line": 382,
+          "end_line": 385,
           "symbol": "_HandleUpdateStrenght"
         }
       ],
@@ -37799,8 +37694,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 330,
-          "end_line": 333,
+          "line": 378,
+          "end_line": 381,
           "symbol": "_HandleUpdateDexterity"
         }
       ],
@@ -38119,8 +38014,8 @@
         {
           "repository": "server",
           "path": "src/messaging/message_sender.py",
-          "line": 770,
-          "end_line": 777,
+          "line": 777,
+          "end_line": 784,
           "symbol": "send_npc_hit_user"
         },
         {
@@ -38175,8 +38070,8 @@
         {
           "repository": "server",
           "path": "src/messaging/message_sender.py",
-          "line": 779,
-          "end_line": 785,
+          "line": 786,
+          "end_line": 792,
           "symbol": "send_user_hit_npc"
         },
         {
@@ -38210,8 +38105,8 @@
         {
           "repository": "server",
           "path": "src/messaging/message_sender.py",
-          "line": 664,
-          "end_line": 670,
+          "line": 671,
+          "end_line": 677,
           "symbol": "send_work_request_target"
         }
       ],
@@ -38236,8 +38131,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 768,
-          "end_line": 871,
+          "line": 820,
+          "end_line": 923,
           "symbol": "_HandleMultiMessage"
         }
       ],
@@ -38377,8 +38272,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 323,
-          "end_line": 329,
+          "line": 371,
+          "end_line": 377,
           "symbol": "_handle_stop_working"
         }
       ],
@@ -38566,8 +38461,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 897,
-          "end_line": 900,
+          "line": 949,
+          "end_line": 952,
           "symbol": "_HandleVisualEvent"
         }
       ],
@@ -38677,7 +38572,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 268,
+          "line": 269,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -38695,7 +38590,7 @@
         {
           "repository": "client",
           "path": "tests/phase_smoke.gd",
-          "line": 252,
+          "line": 366,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -38819,8 +38714,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 897,
-          "end_line": 900,
+          "line": 949,
+          "end_line": 952,
           "symbol": "_HandleVisualEvent"
         }
       ],
@@ -38865,13 +38760,13 @@
         {
           "repository": "client",
           "path": "tests/mechanics_client.gd",
-          "line": 54,
+          "line": 64,
           "kind": "reference_only_not_execution_proof"
         },
         {
           "repository": "client",
           "path": "tests/phase_smoke.gd",
-          "line": 268,
+          "line": 382,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -39004,8 +38899,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 901,
-          "end_line": 933,
+          "line": 953,
+          "end_line": 985,
           "symbol": "_ApplyWorldState"
         }
       ],
@@ -39028,7 +38923,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 580,
+          "line": 792,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -39995,8 +39890,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 231,
-          "end_line": 234,
+          "line": 279,
+          "end_line": 282,
           "symbol": "_OnDecodedMessage/_ApplySkillCatalog"
         }
       ],
@@ -40032,7 +39927,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 382,
+          "line": 383,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -40151,8 +40046,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 227,
-          "end_line": 230,
+          "line": 275,
+          "end_line": 278,
           "symbol": "_OnDecodedMessage/_ApplyTradeSnapshot"
         }
       ],
@@ -40285,8 +40180,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 225,
-          "end_line": 226,
+          "line": 273,
+          "end_line": 274,
           "symbol": "_OnDecodedMessage/_ApplyPasswordReply"
         }
       ],
@@ -40830,8 +40725,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 226,
-          "end_line": 227,
+          "line": 274,
+          "end_line": 275,
           "symbol": "_OnDecodedMessage/_ApplySkillAllocation"
         }
       ],
@@ -40937,8 +40832,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 224,
-          "end_line": 225,
+          "line": 272,
+          "end_line": 273,
           "symbol": "_OnDecodedMessage/_ApplySkillAction"
         }
       ],
@@ -40965,7 +40860,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 312,
+          "line": 313,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -44072,8 +43967,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 768,
-          "end_line": 871,
+          "line": 820,
+          "end_line": 923,
           "symbol": "_HandleMultiMessage"
         }
       ],
@@ -44096,8 +43991,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 768,
-          "end_line": 871,
+          "line": 820,
+          "end_line": 923,
           "symbol": "_HandleMultiMessage"
         }
       ],
@@ -44120,8 +44015,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 768,
-          "end_line": 871,
+          "line": 820,
+          "end_line": 923,
           "symbol": "_HandleMultiMessage"
         }
       ],
@@ -44144,8 +44039,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 768,
-          "end_line": 871,
+          "line": 820,
+          "end_line": 923,
           "symbol": "_HandleMultiMessage"
         }
       ],
@@ -44168,8 +44063,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 768,
-          "end_line": 871,
+          "line": 820,
+          "end_line": 923,
           "symbol": "_HandleMultiMessage"
         }
       ],
@@ -44192,8 +44087,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 768,
-          "end_line": 871,
+          "line": 820,
+          "end_line": 923,
           "symbol": "_HandleMultiMessage"
         }
       ],
@@ -44216,8 +44111,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 768,
-          "end_line": 871,
+          "line": 820,
+          "end_line": 923,
           "symbol": "_HandleMultiMessage"
         }
       ],
@@ -44240,8 +44135,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 768,
-          "end_line": 871,
+          "line": 820,
+          "end_line": 923,
           "symbol": "_HandleMultiMessage"
         }
       ],
@@ -44264,8 +44159,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 768,
-          "end_line": 871,
+          "line": 820,
+          "end_line": 923,
           "symbol": "_HandleMultiMessage"
         }
       ],
@@ -44288,8 +44183,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 768,
-          "end_line": 871,
+          "line": 820,
+          "end_line": 923,
           "symbol": "_HandleMultiMessage"
         }
       ],
@@ -44312,8 +44207,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 768,
-          "end_line": 871,
+          "line": 820,
+          "end_line": 923,
           "symbol": "_HandleMultiMessage"
         }
       ],
@@ -44352,8 +44247,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 768,
-          "end_line": 871,
+          "line": 820,
+          "end_line": 923,
           "symbol": "_HandleMultiMessage"
         }
       ],
@@ -44388,8 +44283,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 768,
-          "end_line": 871,
+          "line": 820,
+          "end_line": 923,
           "symbol": "_HandleMultiMessage"
         }
       ],
@@ -44419,8 +44314,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 768,
-          "end_line": 871,
+          "line": 820,
+          "end_line": 923,
           "symbol": "_HandleMultiMessage"
         }
       ],
@@ -44450,8 +44345,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 768,
-          "end_line": 871,
+          "line": 820,
+          "end_line": 923,
           "symbol": "_HandleMultiMessage"
         }
       ],
@@ -44481,8 +44376,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 768,
-          "end_line": 871,
+          "line": 820,
+          "end_line": 923,
           "symbol": "_HandleMultiMessage"
         }
       ],
@@ -44517,8 +44412,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 768,
-          "end_line": 871,
+          "line": 820,
+          "end_line": 923,
           "symbol": "_HandleMultiMessage"
         }
       ],
@@ -44548,8 +44443,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 768,
-          "end_line": 871,
+          "line": 820,
+          "end_line": 923,
           "symbol": "_HandleMultiMessage"
         }
       ],
@@ -44579,8 +44474,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 768,
-          "end_line": 871,
+          "line": 820,
+          "end_line": 923,
           "symbol": "_HandleMultiMessage"
         }
       ],
@@ -44626,8 +44521,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 768,
-          "end_line": 871,
+          "line": 820,
+          "end_line": 923,
           "symbol": "_HandleMultiMessage"
         }
       ],
@@ -44650,8 +44545,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 768,
-          "end_line": 871,
+          "line": 820,
+          "end_line": 923,
           "symbol": "_HandleMultiMessage"
         }
       ],
@@ -44674,8 +44569,8 @@
         {
           "repository": "client",
           "path": "screens/game_screen.gd",
-          "line": 768,
-          "end_line": 871,
+          "line": 820,
+          "end_line": 923,
           "symbol": "_HandleMultiMessage"
         }
       ],

@@ -12,11 +12,12 @@ no se interpretan como un mensaje válido sin payload.
 
 ## Fuentes y reproducción
 
-El inventario usa el servidor
-`36cbafb454d88b1c46f9f9ad69081e277fcaec7b` y el cliente
-`a959fe1bd31b83ed113d4a09076037f6c30f89df`. Los enlaces de las tablas apuntan
-a estas revisiones. El control comprueba las 251 entradas y los 232 subtipos
-después de ajustar la cadencia de WORLD_ACTION en el cliente.
+La revisión de #646 y #648 usa el servidor
+`5bf56f78c0813051584f65676fb66ee148090282` y el cliente
+`0b2571392757dc7862ef642acf75c07b8cb11f91`. Los enlaces de las tablas apuntan
+a estas revisiones. Se revisaron los cambios en la entrada de comandos,
+los controles de mando, el inicio de sesión, la sincronización de meditación y la observación de sonidos de NPC. Los 251 paquetes conservan
+su clasificación. La auditoría también compara las definiciones de subtipos.
 
 La muestra nativa conservada se ejecutó sobre el servidor
 `9dd5467707118905e60720a897a4a4089fd3d2d4`: ahora es evidencia histórica y no

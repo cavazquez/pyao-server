@@ -60,8 +60,7 @@ class MeditationEffect(TickEffect):
         if not result.get("applied") or message_sender is None:
             return
         if result.get("stopped"):
-            await message_sender.send_meditate_toggle()
-            await message_sender.send_create_fx(char_index=user_id, fx=0, loops=0)
+            await message_sender.sync_meditation(user_id, player_repo)
         if result.get("recovered"):
             await message_sender.send_update_mana(int(result["mana"]))
             await message_sender.send_console_msg(

@@ -92,7 +92,7 @@ def mock_message_sender() -> MagicMock:
     sender = MagicMock()
     sender.send_console_msg = AsyncMock()
     sender.send_pos_update = AsyncMock()
-    sender.send_meditate_toggle = AsyncMock()
+    sender.sync_meditation = AsyncMock()
     sender.send_create_fx = AsyncMock()
     sender.console = MagicMock()
     sender.console.send_console_msg = AsyncMock()
@@ -405,7 +405,7 @@ async def test_handle_cancel_meditation(
     await walk_handler.handle(command)
 
     mock_player_repo.set_meditating.assert_called_once_with(1, is_meditating=False)
-    mock_message_sender.send_meditate_toggle.assert_called_once()
+    mock_message_sender.sync_meditation.assert_awaited_once_with(1, mock_player_repo)
     mock_message_sender.send_console_msg.assert_any_call("Dejas de meditar al moverte.")
 
 

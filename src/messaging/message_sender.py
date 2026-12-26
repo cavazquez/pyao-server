@@ -45,7 +45,7 @@ class MessageSender:
         self.npc = NPCMessageSender(connection)
         self.player_stats = PlayerStatsMessageSender(connection)
         self.session = SessionMessageSender(connection)
-        self.status_effects = StatusEffectsMessageSender(connection)
+        self.status_effects = StatusEffectsMessageSender(connection, self.inventory)
         self.visual_effects = VisualEffectsMessageSender(connection)
         self.work = WorkMessageSender(connection)
 
@@ -529,8 +529,8 @@ class MessageSender:
             fx: ID del efecto visual.
             loops: Número de loops. -1 = infinito, 0 = una vez, >0 = número específico.
         """
-        await self.visual_effects.send_create_fx(char_index, fx, loops)
-        self.status_effects.record_visual_effect(char_index, fx, loops)
+        with self.status_effects.record_visual_effect(char_index, fx, loops):
+            await self.visual_effects.send_create_fx(char_index, fx, loops)
 
     # Métodos de conveniencia para sonidos comunes
     async def play_sound_login(self) -> None:
@@ -639,8 +639,15 @@ class MessageSender:
 
     async def send_meditate_toggle(self) -> None:
         """Envía paquete MEDITATE_TOGGLE para confirmar meditación."""
-        await self.inventory.send_meditate_toggle()
-        self.status_effects.record_meditation_toggle()
+        await self.status_effects.send_meditate_toggle()
+
+    async def sync_meditation(self, user_id: int, repository: PlayerRepository) -> bool | None:
+        """Publica la meditación sin duplicar el toggle ni el aura.
+
+        Returns:
+            Estado confirmado en Redis, o None si la sesión no corresponde al jugador.
+        """
+        return await self.status_effects.sync_meditation(user_id, repository)
 
     async def send_navigate_toggle(self) -> None:
         """Envía paquete NAVIGATE_TOGGLE para alternar modo navegación."""

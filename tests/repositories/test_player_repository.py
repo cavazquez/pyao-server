@@ -295,7 +295,10 @@ class TestPlayerRepository:
         repo = PlayerRepository(redis_client)
         await repo.set_meditating(1, is_meditating=True)
 
-        redis_client.hset_field.assert_called_once()
+        redis_client.hset.assert_awaited_once_with(
+            "player:1:user_stats", mapping={"meditating": "1", "meditation_due": "0"}
+        )
+        redis_client.hset_field.assert_not_awaited()
 
     async def test_is_meditating_true(self) -> None:
         """Test de verificación de meditación (True)."""
