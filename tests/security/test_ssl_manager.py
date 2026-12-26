@@ -120,6 +120,7 @@ def test_build_context_loads_cert_chain(monkeypatch: pytest.MonkeyPatch, tmp_pat
     class DummyContext:
         def __init__(self, protocol: int) -> None:
             self.protocol = protocol
+            self.num_tickets = 2
             self.loaded: tuple[str, str] | None = None
 
         def load_cert_chain(self, certfile: str, keyfile: str) -> None:
@@ -155,6 +156,7 @@ def test_build_context_loads_cert_chain(monkeypatch: pytest.MonkeyPatch, tmp_pat
 
     assert isinstance(context, DummyContext)
     assert context.protocol == ssl.PROTOCOL_TLS_SERVER
+    assert context.num_tickets == 0
     assert context.loaded == (str(cert_path.resolve()), str(key_path.resolve()))
     assert created_contexts == [context]
 
