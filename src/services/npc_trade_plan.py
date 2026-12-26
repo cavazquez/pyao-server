@@ -26,13 +26,18 @@ def commerce_price(value: int, level: int, action: str) -> int:
 
 @dataclass(frozen=True, slots=True)
 class NpcTradeRequest:
-    """Petición de recursos sin precio suministrado por el cliente."""
+    """La oferta del comprador sólo se compara con el cálculo autoritativo del servidor."""
 
     user_id: int
     npc_id: int
     slot: int
     quantity: int
     action: Literal["buy", "sell"]
+    item_id: int | None = None
+    unit_price: int | None = None
+
+
+OFFER_CHANGED = "La oferta cambió. Revisá el artículo y el precio antes de volver a comprar."
 
 
 class NpcTradePlan:
@@ -80,7 +85,7 @@ class NpcTradePlan:
         stack = source.slots.get(self.request.slot)
         return stack.item_id if stack else 0
 
-    def decide(self, catalog: dict[int, Item], expected_item_id: int) -> Decision:
+    def decide(self, catalog: dict[int, Item], expected_item_id: int | None) -> Decision:
         """Calcula los tres recursos o un rechazo sin writes de negocio.
 
         Returns:
@@ -88,9 +93,12 @@ class NpcTradePlan:
         """
         item = catalog.get(self.source_item_id())
         if item is None or self.source_item_id() != expected_item_id:
-            return Decision(
-                {"applied": False, "message": "El objeto del slot ya no está disponible"}, {}
+            message = (
+                OFFER_CHANGED
+                if self.request.action == "buy"
+                else "El objeto del slot ya no está disponible"
             )
+            return Decision({"applied": False, "message": message}, {})
         if type(item.value) is not int or item.value <= 0:
             return Decision({"applied": False, "message": "Este objeto no se puede comerciar"}, {})
         if (
@@ -104,10 +112,10 @@ class NpcTradePlan:
         if not 0 <= self.gold <= MAX_PLAYER_GOLD:
             return Decision({"applied": False, "message": "Saldo persistido fuera de rango"}, {})
         try:
-            total = (
-                commerce_price(item.value, self.commerce_level, self.request.action)
-                * self.request.quantity
-            )
+            price = commerce_price(item.value, self.commerce_level, self.request.action)
+            if self.request.action == "buy" and self.request.unit_price != price:
+                return Decision({"applied": False, "message": OFFER_CHANGED}, {})
+            total = price * self.request.quantity
             if self.request.action == "buy":
                 self._buy(item.item_id, total)
             else:

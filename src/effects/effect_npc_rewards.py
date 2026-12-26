@@ -1,7 +1,7 @@
 """Reintenta muertes pendientes por caída o capacidad sin volver a sortear el botín."""
 
 import time
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 from src.effects.tick_effect import TickEffect
 
@@ -12,7 +12,9 @@ if TYPE_CHECKING:
 
 
 class NPCRewardsEffect(TickEffect):
-    """Escanea por lotes una sola vez cada cinco segundos, independientemente del usuario."""
+    """Reintenta un lote de bajas cada cinco segundos, independientemente del usuario."""
+
+    runs_once_per_tick: ClassVar[bool] = True
 
     def __init__(self, service: NPCDeathService) -> None:
         """No crea tareas ni timers que sobrevivan al tick del servidor."""

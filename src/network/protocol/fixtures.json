@@ -1715,10 +1715,12 @@
   {
     "name": "contract_client_40",
     "direction": "client",
-    "hex": "28020300",
+    "hex": "28020300250019000000",
     "values": {
       "slot": 2,
-      "quantity": 3
+      "quantity": 3,
+      "item_id": 37,
+      "unit_price": 25
     }
   },
   {
@@ -2628,16 +2630,20 @@
   {
     "name": "godot_writer_WriteCommerceBuy",
     "direction": "client",
-    "hex": "28020300",
+    "hex": "28020300250019000000",
     "values": {
       "slot": 2,
-      "quantity": 3
+      "quantity": 3,
+      "item_id": 37,
+      "unit_price": 25
     },
     "godot": {
       "method": "WriteCommerceBuy",
       "args": [
         2,
-        3
+        3,
+        37,
+        25
       ],
       "capabilities": false
     }

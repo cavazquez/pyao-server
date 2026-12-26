@@ -103,23 +103,23 @@ static func WriteLeftClick(x:int, y:int) -> void:
 
 ---
 
-#### 2. COMMERCE_BUY (ID: 40)
-**Descripción:** Comprar item del mercader
+#### 2. COMMERCE_BUY (ID 40)
 
-**Formato:**
+Desde el contrato coordinado `pyao-1.0-draft.3` la compra ocupa 10 bytes en orden little-endian.
+La actualización requiere publicar cliente y servidor juntos.
+
 ```python
-packet_id: u8 = 40  # COMMERCE_BUY
-slot: u8  # Slot del inventario del mercader (1-based)
-quantity: u16  # Cantidad a comprar
+packet_id: u8 = 40
+slot: u8  # 1 a 20
+quantity: i16  # 1 a 10000
+item_id: i16  # ID positivo del artículo seleccionado
+unit_price: i32  # Precio positivo por unidad, con el regateo ya aplicado
 ```
 
-**Ejemplo (GDScript):**
-```gdscript
-static func WriteCommerceBuy(slot:int, quantity:int) -> void:
-    _writer.put_u8(Enums.ClientPacketID.CommerceBuy)
-    _writer.put_u8(slot)
-    _writer.put_16(quantity)
-```
+El jugador confirma el objeto y el precio que ve. El servidor recalcula la oferta en la misma
+transacción de Redis que descuenta oro, entrega artículos y concede experiencia. Si la casilla
+ya no contiene ese artículo o el precio cambió, rechaza la compra, actualiza la ventana y
+pide otra confirmación. El precio enviado nunca se usa como importe de cobro.
 
 ---
 
@@ -161,29 +161,12 @@ static func WriteCommerceEnd() -> void:
 
 ### Packets del Servidor → Cliente
 
-#### 1. COMMERCE_INIT (ID: 7)
-**Descripción:** Abrir ventana de comercio con inventario del mercader
+#### 1. COMMERCE_INIT (ID 7) y CHANGE_NPC_INVENTORY_SLOT (ID 59)
 
-**Formato:**
-```python
-packet_id: u8 = 7  # COMMERCE_INIT
-npc_id: u16  # ID del NPC mercader
-num_items: u8  # Número de items en inventario del mercader
-
-# Por cada item:
-for i in range(num_items):
-    slot: u8  # Número de slot (1-20)
-    item_id: u16  # ID del item
-    name: unicode_string  # Nombre del item
-    quantity: u16  # Cantidad disponible
-    price: u32  # Precio de venta (oro)
-    grh_index: u16  # Índice gráfico
-    obj_type: u8  # Tipo de objeto
-    max_hit: u16  # Daño máximo (armas)
-    min_hit: u16  # Daño mínimo (armas)
-    max_def: u16  # Defensa máxima (armaduras)
-    min_def: u16  # Defensa mínima (armaduras)
-```
+El paquete 7 contiene sólo su ID. Abre la ventana y limpia el stock de la visita anterior.
+A continuación el servidor envía un paquete 59 por casilla ocupada. Tras una compra o venta
+envía las 20 casillas, incluidas las vacías. El [contrato compartido](../../src/network/protocol/contract.json)
+detalla el orden y el tipo de cada campo.
 
 ---
 
@@ -250,7 +233,7 @@ font_index: u8  # Índice de fuente (color)
 1. Jugador hace click en un NPC
 2. Cliente envía `LEFT_CLICK(x, y)`
 3. Servidor verifica si el NPC es un mercader
-4. Si es mercader, servidor envía `COMMERCE_INIT` con inventario
+4. Si es mercader, el servidor envía `COMMERCE_INIT` y luego las casillas ocupadas
 5. Cliente abre `MerchantPanel` y muestra items disponibles
 
 ---
@@ -259,8 +242,8 @@ font_index: u8  # Índice de fuente (color)
 
 **Secuencia:**
 1. Jugador selecciona item del mercader y cantidad
-2. Cliente envía `COMMERCE_BUY(slot, quantity)`
-3. Servidor valida oro suficiente y espacio en inventario
+2. Cliente envía `COMMERCE_BUY(slot, quantity, item_id, unit_price)`
+3. El servidor valida el objeto, su precio, las unidades disponibles, el oro y el espacio en inventario
 4. Si es válido:
    - Resta oro del jugador
    - Agrega item al inventario del jugador
@@ -315,7 +298,9 @@ func _OnBuyButtonPressed() -> void:
         return
     GameProtocol.WriteCommerceBuy(
         _merchantInventoryContainer.GetSelectedSlot() + 1,
-        _GetQuantity()
+        _GetQuantity(),
+        _selected_item,
+        _selected_price
     )
 
 func _OnSellButtonPressed() -> void:

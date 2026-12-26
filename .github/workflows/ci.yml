@@ -12,6 +12,10 @@ on:
         description: Construir y validar la distribución Python explícitamente
         type: boolean
         default: false
+      client_ref:
+        description: SHA completo del cliente para la distribución (por defecto, el mismo tag o main)
+        type: string
+        required: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -277,6 +281,11 @@ jobs:
       - run: uv build
       - name: Install wheel without checkout imports
         run: uv run --locked --group build python -m src.operations.distribution validate --directory dist --platform ubuntu-24.04
+      - name: Vincular el wheel y el sdist al par de commits
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLIENT_REF: ${{ inputs.client_ref }}
+        run: python3 tools/github_release.py distribution --directory dist --peer-commit "$CLIENT_REF"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -335,6 +344,7 @@ jobs:
         run: |
           npm ci --ignore-scripts --prefix .github/link-check
           npm audit --audit-level=moderate --prefix .github/link-check
+          node .github/link-check/test.cjs
           for f in README.md Claude.md docs/README.md; do
             .github/link-check/node_modules/.bin/markdown-link-check -q -c .markdown-link-check.json "$f"
           done

@@ -1,5 +1,6 @@
 """Tests para TaskCommerceBuy."""
 
+import struct
 from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, MagicMock
 
@@ -48,8 +49,8 @@ class TestTaskCommerceBuy:
             data={"npc_id": 2, "slot": 1, "quantity": 5, "success": True}
         )
 
-        # Packet: COMMERCE_BUY + slot=1 + quantity=5
-        data = bytes([0x28, 0x01, 0x05, 0x00])  # 5 en little-endian
+        # Cinco pociones azules con precio unitario 25.
+        data = struct.pack("<BBhhi", 40, 1, 5, 37, 25)
         session_data: SessionState = {"user_id": 1}
 
         task = TaskCommerceBuy(
@@ -57,6 +58,8 @@ class TestTaskCommerceBuy:
             message_sender,
             slot=1,
             quantity=5,
+            item_id=37,
+            unit_price=25,
             commerce_buy_handler=commerce_buy_handler,
             session_data=session_data,
         )
@@ -71,6 +74,8 @@ class TestTaskCommerceBuy:
         assert call_args.user_id == 1
         assert call_args.slot == 1
         assert call_args.quantity == 5
+        assert call_args.item_id == 37
+        assert call_args.unit_price == 25
 
     async def test_buy_item_failure(self) -> None:
         """Test de compra fallida."""
@@ -83,7 +88,7 @@ class TestTaskCommerceBuy:
         commerce_buy_handler = create_mock_commerce_buy_handler(message_sender=message_sender)
         commerce_buy_handler.handle.return_value = CommandResult.error("No tienes suficiente oro")
 
-        data = bytes([0x28, 0x01, 0x05, 0x00])
+        data = struct.pack("<BBhhi", 40, 1, 5, 37, 25)
         session_data: SessionState = {"user_id": 1}
 
         task = TaskCommerceBuy(
@@ -91,6 +96,8 @@ class TestTaskCommerceBuy:
             message_sender,
             slot=1,
             quantity=5,
+            item_id=37,
+            unit_price=25,
             commerce_buy_handler=commerce_buy_handler,
             session_data=session_data,
         )
@@ -109,7 +116,7 @@ class TestTaskCommerceBuy:
 
         commerce_buy_handler = create_mock_commerce_buy_handler(message_sender=message_sender)
 
-        data = bytes([0x28, 0x01, 0x05, 0x00])
+        data = struct.pack("<BBhhi", 40, 1, 5, 37, 25)
         session_data: SessionState = {}  # Sin user_id
 
         task = TaskCommerceBuy(
@@ -117,6 +124,8 @@ class TestTaskCommerceBuy:
             message_sender,
             slot=1,
             quantity=5,
+            item_id=37,
+            unit_price=25,
             commerce_buy_handler=commerce_buy_handler,
             session_data=session_data,
         )
@@ -134,7 +143,7 @@ class TestTaskCommerceBuy:
         message_sender = MagicMock()
         message_sender.connection.address = "127.0.0.1:1234"
 
-        data = bytes([0x28, 0x01, 0x05, 0x00])
+        data = struct.pack("<BBhhi", 40, 1, 5, 37, 25)
         session_data: SessionState = {"user_id": 1}
 
         task = TaskCommerceBuy(
@@ -142,6 +151,8 @@ class TestTaskCommerceBuy:
             message_sender,
             slot=1,
             quantity=5,
+            item_id=37,
+            unit_price=25,
             commerce_buy_handler=None,
             session_data=session_data,
         )
@@ -163,7 +174,7 @@ class TestTaskCommerceBuy:
             "No tienes una ventana de comercio abierta"
         )
 
-        data = bytes([0x28, 0x01, 0x05, 0x00])
+        data = struct.pack("<BBhhi", 40, 1, 5, 37, 25)
         session_data: SessionState = {"user_id": 1}
 
         task = TaskCommerceBuy(
@@ -171,6 +182,8 @@ class TestTaskCommerceBuy:
             message_sender,
             slot=1,
             quantity=5,
+            item_id=37,
+            unit_price=25,
             commerce_buy_handler=commerce_buy_handler,
             session_data=session_data,
         )

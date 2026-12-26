@@ -2,6 +2,7 @@
 
 import json
 import tomllib
+from functools import cache
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -144,3 +145,13 @@ class ExpansionCatalog:
 
         for key in self.quests:
             visit(key, frozenset())
+
+
+@cache
+def expansion_catalog() -> ExpansionCatalog:
+    """Comparte el catálogo validado incluso al recuperar bajas antes de abrir el mundo.
+
+    Returns:
+        Definiciones de misiones y facciones de este proceso.
+    """
+    return ExpansionCatalog()

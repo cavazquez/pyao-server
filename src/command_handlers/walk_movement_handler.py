@@ -119,6 +119,7 @@ class WalkMovementHandler:
                     if heading != current_heading:
                         await self.player_repo.set_heading(user_id, heading)
                         logger.debug("User %d cambió dirección a %d sin moverse", user_id, heading)
+                    await self.message_sender.send_pos_update(current_x, current_y)
                     return (
                         True,
                         None,
@@ -454,6 +455,7 @@ class WalkMovementHandler:
             reason,
         )
 
+        await self.message_sender.send_pos_update(position["x"], position["y"])
         # Solo cambiar dirección
         if self.player_repo:
             current_heading = position.get("heading", 3)

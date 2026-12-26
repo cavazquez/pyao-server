@@ -13,6 +13,15 @@ if TYPE_CHECKING:
     from src.utils.redis_client import RedisClient
 
 
+def relation_index(clan_id: int) -> str:
+    """Identifica los clanes que tienen una relación activa o pendiente con éste.
+
+    Returns:
+        Clave del conjunto de contrapartes.
+    """
+    return f"clan:{clan_id}:relations"
+
+
 class ClanRepository:
     """Repository for clan data persistence using Redis."""
 
@@ -43,6 +52,22 @@ class ClanRepository:
         exists = await self.redis.exists(self.NEXT_CLAN_ID_KEY)
         if not exists:
             await self.redis.set(self.NEXT_CLAN_ID_KEY, "1")
+        await self._index_legacy_relations()
+
+    async def _index_legacy_relations(self) -> None:
+        """Completa el índice anterior al arranque del mundo, reanudable tras una caída."""
+        marker = "clan:index:relations:v1"
+        if await self.redis.exists(marker):
+            return
+        async for key in self.redis.redis.scan_iter(match="clan:relation:*", count=1024):
+            first, second = map(int, key.rsplit(":", 2)[-2:])
+            if await self.redis.hget(key, "state") in {None, "none"}:
+                continue
+            pipe = self.redis.pipeline()
+            pipe.sadd(relation_index(first), str(second))
+            pipe.sadd(relation_index(second), str(first))
+            await pipe.execute()
+        await self.redis.set(marker, "1")
 
     async def get_next_clan_id(self) -> int:
         """Get next available clan ID.
@@ -196,6 +221,12 @@ class ClanRepository:
         # Remove user clan references
         for user_id in clan.members:
             pipe.delete(self.USER_CLAN_KEY.format(user_id=user_id))
+
+        for other in await self.redis.smembers(relation_index(clan_id)):
+            pipe.srem(relation_index(int(other)), str(clan_id))
+            first, second = sorted((clan_id, int(other)))
+            pipe.delete(f"clan:relation:{first}:{second}")
+        pipe.delete(relation_index(clan_id))
 
         # Remove from index
         pipe.srem(self.CLAN_INDEX_KEY, clan_id)

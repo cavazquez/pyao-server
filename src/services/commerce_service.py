@@ -47,6 +47,8 @@ class CommerceService:
         slot: int,
         quantity: int,
         *,
+        item_id: int,
+        unit_price: int,
         operation_id: str | None = None,
     ) -> tuple[bool, str]:
         """Compra stock y entrega stacks con un débito indivisible.
@@ -55,7 +57,8 @@ class CommerceService:
             Éxito y mensaje del resultado confirmado.
         """
         return await self._trade(
-            NpcTradeRequest(user_id, npc_id, slot, quantity, "buy"), operation_id
+            NpcTradeRequest(user_id, npc_id, slot, quantity, "buy", item_id, unit_price),
+            operation_id,
         )
 
     async def sell_item(
@@ -88,7 +91,8 @@ class CommerceService:
             return False, "Cantidad inválida"
         if not 1 <= request.slot <= source_capacity or request.user_id < 1 or request.npc_id < 1:
             return False, "Slot o comerciante inválidos"
-        expected_item: int | None = None
+        # La oferta queda fijada antes del primer WATCH y de cualquier reintento.
+        expected_item = request.item_id
 
         def decide(snapshot: Snapshot) -> Decision:
             nonlocal expected_item
@@ -107,7 +111,7 @@ class CommerceService:
                 )
             except ValueError as error:
                 return Decision({"applied": False, "message": str(error)}, {})
-            if expected_item is None:
+            if expected_item is None and request.action == "sell":
                 expected_item = plan.source_item_id()
             decision = plan.decide(self.items_catalog, expected_item)
             return (

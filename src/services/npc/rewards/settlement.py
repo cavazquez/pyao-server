@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 from src.economy.taxes import TAX_POLICY_KEY, assess_tax, utc_day
 from src.models.item_constants import GOLD_ITEM_ID
+from src.services.npc.rewards.credit import credit_kill, credit_resources
 from src.services.npc.rewards.plan import (
     RewardContext,
     RewardContextChangedError,
@@ -36,7 +37,14 @@ REWARD_RECEIPT_SECONDS = 86400
 MAX_REWARD_CONTEXT_ATTEMPTS = 4
 
 
-def death_changes(hp: int, killer: int, *, now: float | None = None) -> dict[str, str]:
+def death_changes(
+    hp: int,
+    killer: int,
+    *,
+    now: float | None = None,
+    stats: dict[str, str] | None = None,
+    position: dict[str, str] | None = None,
+) -> dict[str, str]:
     """Marca daño letal de NPC junto al HP para recuperar una caída antes del handler.
 
     Returns:
@@ -49,6 +57,12 @@ def death_changes(hp: int, killer: int, *, now: float | None = None) -> dict[str
             death_killer=str(killer),
             death_at=str(time.time() if now is None else now),
         )
+        if stats is not None and position is not None:
+            changes.update(
+                death_faction=stats.get("faction_id", "neutral"),
+                death_affiliation=stats.get("faction_change_after", "0"),
+                death_player_map=position.get("map", "0"),
+            )
     return changes
 
 
@@ -125,6 +139,7 @@ async def settle_rewards(
             Resource(ground_key, "ground", GROUND_TTL_SECONDS, fields=position_fields(positions)),
             Resource(receipt_key, "string", REWARD_RECEIPT_SECONDS),
             *context.resources,
+            *credit_resources(npc, killer, legacy=preview.get("death_state") == "complete"),
         )
 
         def decide(
@@ -136,7 +151,12 @@ async def settle_rewards(
             if not state or int(state.get("hp", 1)) > 0:
                 return Decision({"applied": False, "settled": False}, {})
             if state.get("death_state") == "complete":
-                return Decision({"applied": False, "settled": True}, {})
+                # Las versiones anteriores podían interrumpirse antes de registrar la misión.
+                migrated: dict[str, str | dict[str, str] | set[str]] = {}
+                if not state.get("death_credit"):
+                    credit_kill(snapshot, npc, killer, migrated)
+                    migrated[npc_key] = {"death_credit": "1"}
+                return Decision({"applied": False, "settled": True}, migrated)
             if state.get("reward_plan"):
                 plan = json.loads(state["reward_plan"])
             else:
@@ -181,6 +201,7 @@ async def settle_rewards(
                 ground.append(*available, item)
                 changed.add(available)
             writes, levels = award_changes(snapshot, context, plan)
+            credit_kill(snapshot, npc, killer, writes)
             result = {
                 "applied": True,
                 "settled": True,
@@ -192,7 +213,11 @@ async def settle_rewards(
             }
             writes.update(
                 {
-                    npc_key: {"death_state": "complete", "reward_plan": json.dumps(plan)},
+                    npc_key: {
+                        "death_state": "complete",
+                        "death_credit": "1",
+                        "reward_plan": json.dumps(plan),
+                    },
                     receipt_key: json.dumps(
                         {"version": 2, "npc_id": npc.npc_id, "level": npc.level, "result": result}
                     ),

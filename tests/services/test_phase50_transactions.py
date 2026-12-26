@@ -21,8 +21,10 @@ from src.services.combat.pvp_policy import PvpPolicy
 from src.services.combat.spell_plan import CastRequest, SpellPlan, commit_spell
 from src.services.expansion.pages import bounded_pages
 from src.services.map.pathfinding_service import PathfindingService
+from src.services.npc.loot_table_service import LootTableService
 from src.services.npc.npc_ai_service import NPCAIService
 from src.services.npc.npc_service import NPCService
+from src.services.npc.rewards.settlement import settle_rewards
 from src.services.personal_skills import tame
 from src.services.player.lifecycle import apply_player_damage
 from src.utils.gold_atomic import operation_id
@@ -274,7 +276,7 @@ async def test_failed_reward_does_not_mark_claimed_or_pay_gold(world):
 
 
 @pytest.mark.asyncio
-async def test_confirmed_kill_progress_and_prestige_are_deduplicated(world):
+async def test_confirmed_kill_progress_and_prestige_are_deduplicated(world, monkeypatch):
     """La instancia muerta produce un único evento, incluso con dos publicadores."""
     state, deps, _ = world
     npc = await quest_giver(deps)
@@ -287,7 +289,13 @@ async def test_confirmed_kill_progress_and_prestige_are_deduplicated(world):
     await deps.redis_client.hset(
         RedisKeys.npc_instance(npc.instance_id), mapping={"npc_id": 500, "hp": 0}
     )
-    await asyncio.gather(*(state.expansion.quests.record_kill(npc, 1) for _ in range(2)))
+    monkeypatch.setattr("src.services.npc.rewards.settlement.require_durable", AsyncMock())
+    loot = LootTableService()
+    monkeypatch.setattr(loot, "roll", lambda _npc: [])
+    results = await asyncio.gather(
+        *(settle_rewards(deps.redis_client.redis, npc, 1, 0, loot, ()) for _ in range(2))
+    )
+    assert sum(result["applied"] for result in results) == 1
     assert json.loads(await deps.redis_client.hget("quests:1", "senderos-seguros"))["progress"] == [
         1
     ]
@@ -417,6 +425,29 @@ async def test_missing_component_does_not_spend_or_damage(world):
 
 
 @pytest.mark.asyncio
+async def test_diplomacy_migrates_once_and_reads_only_indexed_clans(world):
+    """El arranque migra datos anteriores y las consultas no escanean el resto de Redis."""
+    service, deps, _ = world
+    repo = deps.clan_repo
+    redis = deps.redis_client.redis
+    await redis.delete("clan:index:relations:v1")
+    for uid in (1, 2, 3):
+        await repo.save_clan(Clan(uid, f"C{uid}", leader_id=uid, leader_username=f"U{uid}"))
+    await redis.hset("clan:relation:1:2", mapping={"state": "war", "revision": "2"})
+    await redis.hset("clan:relation:1:3", mapping={"state": "none"})
+    await repo.initialize()
+    assert await redis.smembers("clan:1:relations") == {"2"}
+    with patch.object(redis, "scan_iter", side_effect=AssertionError("barrido global")):
+        await repo.initialize()
+        for member, other in ((1, 2), (2, 1)):
+            view = await service.expansion.clans.snapshot(member, "diplomacy", {})
+            assert [(row["clan"], row["state"]) for row in view["rows"]] == [(other, "war")]
+        await repo.delete_clan(2)
+        assert not await redis.smembers("clan:1:relations")
+        assert not await redis.exists("clan:relation:1:2")
+
+
+@pytest.mark.asyncio
 async def test_clan_relations_and_concurrent_depot_withdrawal(world):
     """Dos líderes actualizan ambos clanes; un miembro no se arroga ese permiso."""
     state, deps, _ = world
@@ -437,6 +468,10 @@ async def test_clan_relations_and_concurrent_depot_withdrawal(world):
         result = await clans.relationship(user, action, {"clan": str(other)}, operation_id())
         assert result["applied"], result
         assert await deps.redis_client.hget("clan:relation:1:2", "state") == status
+        for member, peer in ((1, 2), (2, 1)):
+            snapshot = await clans.snapshot(member, "diplomacy", {})
+            actual = [(row["clan"], row["state"]) for row in snapshot["rows"]]
+            assert actual == ([] if status == "none" else [(peer, status)])
     await deps.redis_client.hset("clan:depot:1", "slot_1", "15:1")
     results = await asyncio.gather(
         *(

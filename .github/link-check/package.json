@@ -4,11 +4,12 @@
   "version": "1.0.0",
   "devDependencies": {
     "basic-ftp": "6.2.6",
-    "css-what": "8.1.0",
+    "html-link-extractor": "file:./html-link-extractor",
+    "parse5": "8.1.1",
     "markdown-link-check": "3.15.0"
   },
   "overrides": {
     "basic-ftp": "$basic-ftp",
-    "css-what": "$css-what"
+    "html-link-extractor": "$html-link-extractor"
   }
 }

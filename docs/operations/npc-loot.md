@@ -76,25 +76,34 @@ restaurar recursos, y un personaje muerto no puede resucitar comiendo.
 
 ## Confirmación y recuperación
 
-El golpe letal marca HP y `death_state=pending` juntos en Redis. Ataques físicos,
-hechizos y veneno pasan por la misma liquidación. La instancia tiene un sorteo
+El golpe letal guarda los HP, `death_state=pending`, el mapa y la afiliación del
+atacante e incorpora la instancia a `npc:deaths:pending` en la misma transacción
+de Redis. Ataques físicos, hechizos y veneno pasan por la misma liquidación. La instancia tiene un sorteo
 reproducible por UUID; si el suelo no admite todos los objetos, se persiste el
 plan completo con los destinatarios de experiencia y no se paga parcialmente.
 Una recompensa pendiente conserva el día de creación del oro, incluso al esperar
 al día siguiente: no evita la devaluación diaria del 1%.
 
 Un único EXEC confirma suelo, experiencia, subida de nivel, puntos, contabilidad
-de party y marca de liquidación. Los avisos visuales se envían después de la
-barrera AOF. Una instancia ya confirmada no vuelve a pagar, aunque el recibo
+de party, progreso de misiones, prestigio de facción y marca de liquidación.
+Sólo cuenta para el autor del golpe final, en el mapa de la baja y con misiones
+ya activas en ese momento. El prestigio no pasa a una afiliación posterior.
+Los avisos visuales se envían después de la barrera AOF. Una instancia ya confirmada no vuelve a pagar, aunque el recibo
 temporal haya caducado o los objetos ya se hayan recogido. Las instancias retiradas
 no se pueden regenerar pasando una referencia vieja.
 
-El arranque recupera las muertes pendientes antes de regenerar los NPCs. Un efecto
-periódico revisa lotes de instancias cada cinco segundos para volver a intentar
-casos retenidos por falta de espacio. El veneno valida la dosis y el intervalo
-de dos segundos de forma atómica, y acredita la baja al envenenador una sola vez.
-Las notificaciones de quests se envían después del commit de la recompensa;
-este cambio no introduce una transacción conjunta con el progreso de quests.
+El primer arranque incorpora al índice los cadáveres de versiones anteriores.
+La migración se puede repetir si se interrumpe. Para bajas antiguas ya pagadas
+se respeta el recibo de misión. Si la baja supera los siete días y ambos recibos
+caducaron, se conserva el progreso existente sin volver a contar una baja dudosa.
+
+En cada arranque se procesan los pendientes antes de regenerar los NPCs.
+Durante la partida se revisan hasta 128 pendientes cada cinco segundos, sin
+recorrer las instancias vivas. Los intentos pasan al final de la cola para
+que el suelo lleno de una zona no bloquee las demás. La baja sigue indexada
+hasta que se retira la instancia, aun si falló la notificación posterior al pago.
+El veneno valida la dosis y el intervalo de dos segundos de forma atómica, y
+acredita la baja al envenenador una sola vez.
 Un cadáver retenido durante el arranque no emite después un retiro de personaje
 con un CharIndex que el mundo regenerado pudo haber asignado a otro NPC.
 
@@ -110,5 +119,5 @@ uv run python -m src.operations.npc_loot_smoke
 El smoke crea su propio Redis autenticado y elimina únicamente ese contenedor y
 volumen. Comprueba un plan retenido por capacidad, dos SIGKILL con recuperación
 AOF, tres liquidaciones competidoras, dos recogidas por cada identidad de pila,
-conservación de saldos/objetos y experiencia cobrada una sola vez. El recorrido
+conservación de saldos y objetos, índice de bajas, experiencia, misión y prestigio acreditados una sola vez. El recorrido
 gráfico con dos Godot se ejecuta desde el cliente mediante `--scenario npc-loot`.

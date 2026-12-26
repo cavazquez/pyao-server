@@ -144,7 +144,7 @@ class Clan:
 
     def __post_init__(self) -> None:
         """Initialize clan with leader as first member."""
-        if self.leader_id > 0:
+        if self.leader_id > 0 and self.leader_id not in self.members:
             leader_member = ClanMember(
                 user_id=self.leader_id,
                 username=self.leader_username,

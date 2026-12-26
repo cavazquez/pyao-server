@@ -16,6 +16,27 @@ if TYPE_CHECKING:
 MAX_PRESTIGE = 1000000
 
 
+def prestige(catalog: ExpansionCatalog, stats: dict[str, str], event: str) -> dict[str, str]:
+    """Calcula prestigio y rango sin conceder privilegios ajenos a la facción.
+
+    Returns:
+        Cambios para incluir en el commit del evento que produjo el avance.
+    """
+    row = catalog.factions.get(stats.get("faction_id", "neutral"))
+    if row is None:
+        return {}
+    award = (
+        row.kill_prestige
+        if event == "npc_kill"
+        else row.quest_prestige
+        if event == "quest_claim"
+        else 0
+    )
+    amount = min(MAX_PRESTIGE, max(0, int(stats.get("faction_prestige", 0)) + award))
+    rank = max(index for index, threshold in enumerate(row.thresholds) if amount >= threshold)
+    return {"faction_prestige": str(amount), "faction_rank": str(rank)}
+
+
 class FactionService:
     """Requisitos y cambios se comprueban sobre el mismo snapshot que se guarda."""
 
@@ -28,26 +49,6 @@ class FactionService:
         await self.deps.redis_client.redis.hsetnx(
             RedisKeys.player_user_stats(user), "faction_id", "neutral"
         )
-
-    def prestige(self, stats: dict[str, str], event: str) -> dict[str, str]:
-        """Calcula prestigio y rango sin conceder privilegios ajenos a la facción.
-
-        Returns:
-            Cambios para incluir en el commit del evento que produjo el avance.
-        """
-        row = self.catalog.factions.get(stats.get("faction_id", "neutral"))
-        if row is None:
-            return {}
-        award = (
-            row.kill_prestige
-            if event == "npc_kill"
-            else row.quest_prestige
-            if event == "quest_claim"
-            else 0
-        )
-        amount = min(MAX_PRESTIGE, max(0, int(stats.get("faction_prestige", 0)) + award))
-        rank = max(index for index, threshold in enumerate(row.thresholds) if amount >= threshold)
-        return {"faction_prestige": str(amount), "faction_rank": str(rank)}
 
     async def snapshot(self, user: int) -> dict[str, Any]:
         """Publica afiliación y requisitos públicos, sin aceptar prestigio del cliente.

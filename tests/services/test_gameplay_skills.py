@@ -512,8 +512,13 @@ async def test_commerce_skill_changes_quote_and_trains_confirmed_purchase(mechan
     )
     identity = operation_id()
     with patch("src.services.commerce_service.require_durable", new=AsyncMock()):
-        first = await service.buy_item(1, 1, 1, 2, operation_id=identity)
-        second = await service.buy_item(1, 1, 1, 2, operation_id=identity)
+        price = commerce_price(ITEMS_CATALOG[15].value, 50, "buy")
+        first = await service.buy_item(
+            1, 1, 1, 2, item_id=15, unit_price=price, operation_id=identity
+        )
+        second = await service.buy_item(
+            1, 1, 1, 2, item_id=15, unit_price=price, operation_id=identity
+        )
     assert first == second
     assert first[0] is True
     assert int(

@@ -48,10 +48,33 @@ def check_run(record, jobs, commit, workflow, required):
         raise ValueError("Missing successful required jobs: " + str(missing))
 
 
+def tagged_commit(repository, tag):
+    """Resolve an exact tag to its commit, including annotated tags."""
+    endpoint = f"repos/cavazquez/{repository}/git"
+    target = json.loads(command("gh", "api", f"{endpoint}/ref/tags/{tag}"))["object"]
+    while target["type"] == "tag":
+        target = json.loads(command("gh", "api", f"{endpoint}/tags/{target['sha']}"))["object"]
+    if target["type"] != "commit" or not re.fullmatch(r"[0-9a-f]{40}", target["sha"]):
+        raise ValueError("Peer tag does not identify a commit")
+    return target["sha"]
+
+
+def check_peer(repository, commit, product, role):
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise ValueError("Expected the full peer commit")
+    base = f"repos/cavazquez/{repository}"
+    filename = "project.godot" if role == "client" else "pyproject.toml"
+    peer = json.loads(command("gh", "api", f"{base}/contents/{filename}?ref={commit}"))
+    if version(base64.b64decode(peer["content"]).decode(), role) != product:
+        raise ValueError("Client and server versions differ")
+    if command("gh", "api", f"{base}/compare/{commit}...main", "--jq", ".merge_base_commit.sha") != commit:
+        raise ValueError("Peer commit is not merged into main")
+
+
 def preflight(tag, role):
     if re.fullmatch(r"v\d+\.\d+\.\d+(?:(?:a|b|rc)\d+)?", tag) is None:
         raise ValueError("Expected a product tag such as v1.0.0rc3")
-    commit = command("git", "rev-parse", tag + "^{commit}")
+    commit = command("git", "rev-parse", "refs/tags/" + tag + "^{commit}")
     subprocess.run(["git", "merge-base", "--is-ancestor", commit, "origin/main"], check=True)
     filename = "pyproject.toml" if role == "server" else "project.godot"
     product = version(command("git", "show", commit + ":" + filename), role)
@@ -59,11 +82,14 @@ def preflight(tag, role):
         raise ValueError("Tag and source version differ")
     peer_role = "client" if role == "server" else "server"
     peer_repo = "ArgentumOnlineGodot" if role == "server" else "pyao-server"
-    peer_file = "project.godot" if role == "server" else "pyproject.toml"
-    peer = json.loads(command("gh", "api", f"repos/cavazquez/{peer_repo}/contents/{peer_file}?ref={tag}"))
-    if version(base64.b64decode(peer["content"]).decode(), peer_role) != product:
-        raise ValueError("Client and server versions differ")
-    result = {"commit": commit, "version": product, "prerelease": str(bool(re.search(r"[ab]|rc", product))).lower()}
+    peer_commit = tagged_commit(peer_repo, tag)
+    check_peer(peer_repo, peer_commit, product, peer_role)
+    result = {
+        "commit": commit,
+        "peer_commit": peer_commit,
+        "version": product,
+        "prerelease": str(bool(re.search(r"[ab]|rc", product))).lower(),
+    }
     with Path(os.environ["GITHUB_OUTPUT"]).open("a") as stream:
         for key, value in result.items():
             stream.write(f"{key}={value}\n")
@@ -77,6 +103,24 @@ def identity(record, product, commit):
         raise ValueError("Artifact provenance differs from the clean tagged source")
 
 
+def bind_distribution(directory, client_commit):
+    """Bind the installed wheel and sdist to one client before uploading them."""
+    path = directory / "manifest.json"
+    record = json.loads(path.read_text())
+    server_commit = command("git", "rev-parse", "HEAD")
+    product = version(command("git", "show", "HEAD:pyproject.toml"), "server")
+    if command("git", "status", "--porcelain") or record["version"] != product or not record["verified_install"]:
+        raise ValueError("Expected a verified distribution from a clean server checkout")
+    if not client_commit:
+        if os.environ.get("GITHUB_REF_TYPE") == "tag":
+            client_commit = tagged_commit("ArgentumOnlineGodot", os.environ["GITHUB_REF_NAME"])
+        else:
+            client_commit = command("gh", "api", "repos/cavazquez/ArgentumOnlineGodot/commits/main", "--jq", ".sha")
+    check_peer("ArgentumOnlineGodot", client_commit, product, "client")
+    record.update(server_commit=server_commit, client_commit=client_commit)
+    path.write_text(json.dumps(record, indent=2) + "\n")
+
+
 def snapshot(directory):
     product = version(Path("project.godot").read_text(), "client")
     record = {"version": product, "commit": command("git", "rev-parse", "HEAD"),
@@ -87,9 +131,12 @@ def snapshot(directory):
     (directory / "release-manifest.json").write_text(json.dumps(record, indent=2) + "\n")
 
 
-def prepare(incoming, output, product, commit, role):
+def prepare(incoming, output, product, commit, role, peer_commit):
     if output.exists():
         raise ValueError("Output already exists; assets are immutable")
+    if not all(re.fullmatch(r"[0-9a-f]{40}", value) for value in (commit, peer_commit)):
+        raise ValueError("Both tagged commits are required")
+    server_commit, client_commit = (commit, peer_commit) if role == "server" else (peer_commit, commit)
     if role == "client":
         native = incoming / "native"
         record = json.loads((native / "release-manifest.json").read_text())
@@ -103,6 +150,8 @@ def prepare(incoming, output, product, commit, role):
         record = json.loads((native / "manifest.json").read_text())
         if record["version"] != product or not record["verified_install"]:
             raise ValueError("Distribution was not validated for this version")
+        if record.get("server_commit") != server_commit or record.get("client_commit") != client_commit:
+            raise ValueError("Distribution does not match both tagged commits")
         arches = ["amd64", "arm64"]
     snaps = []
     for arch in arches:
@@ -136,18 +185,24 @@ def prepare(incoming, output, product, commit, role):
             raise ValueError("A wheel and sdist are required")
     for snap in snaps:
         shutil.copyfile(snap, output / snap.name)
-    proof = {"version": product, "commit": commit,
-             "files": {p.name: sha(p) for p in sorted(output.iterdir())}}
+    proof = {
+        "version": product,
+        "commit": commit,
+        "server_commit": server_commit,
+        "client_commit": client_commit,
+        "files": {p.name: sha(p) for p in sorted(output.iterdir())},
+    }
     (output / "release-manifest.json").write_text(json.dumps(proof, indent=2) + "\n")
     (output / "SHA256SUMS").write_text("".join(f"{sha(p)}  {p.name}\n" for p in sorted(output.iterdir())))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=["preflight", "check-run", "snapshot", "prepare"])
+    parser.add_argument("operation", choices=["preflight", "check-run", "snapshot", "distribution", "prepare"])
     parser.add_argument("--role", choices=["server", "client"], default="client")
     parser.add_argument("--tag")
     parser.add_argument("--commit")
+    parser.add_argument("--peer-commit")
     parser.add_argument("--version")
     parser.add_argument("--run", type=Path)
     parser.add_argument("--jobs", type=Path)
@@ -162,5 +217,9 @@ if __name__ == "__main__":
         check_run(json.loads(args.run.read_text()), json.loads(args.jobs.read_text()), args.commit, args.workflow, args.required)
     elif args.operation == "snapshot":
         snapshot(args.directory)
+    elif args.operation == "distribution":
+        bind_distribution(args.directory, args.peer_commit)
     else:
-        prepare(args.directory, args.output, args.version, args.commit, args.role)
+        if not args.commit or not args.peer_commit:
+            parser.error("prepare requires --commit and --peer-commit")
+        prepare(args.directory, args.output, args.version, args.commit, args.role, args.peer_commit)

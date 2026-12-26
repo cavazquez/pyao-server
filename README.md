@@ -18,8 +18,7 @@
   <a href="https://snapcraft.io/pyao"><img src="https://img.shields.io/snapcraft/v/pyao/latest/edge?arch=amd64&amp;label=snap%20edge&amp;logo=snapcraft" alt="Versión de pyao en Snap latest/edge para amd64"></a>
   <a href="https://github.com/cavazquez/homebrew-pyao#macos-homebrew"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcavazquez%2Fhomebrew-pyao%2Fmain%2Fchannel-manifest.json&amp;query=%24.version&amp;label=homebrew&amp;logo=homebrew&amp;color=FBB040" alt="Versión publicada mediante Homebrew para macOS Intel y Apple Silicon"></a>
   <a href="https://github.com/cavazquez/homebrew-pyao#debian-y-ubuntu-apt-firmado"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcavazquez%2Fhomebrew-pyao%2Fmain%2Fchannel-manifest.json&amp;query=%24.version&amp;label=apt&amp;logo=debian&amp;color=007ec6" alt="Versión publicada en APT firmado para amd64 y arm64"></a>
-  <a href="https://github.com/cavazquez/pyao-server/issues/366"><img src="https://img.shields.io/badge/Microsoft%20Store-pendiente-lightgrey" alt="Microsoft Store pendiente de evaluación: issue 366"></a>
-  <a href="https://github.com/microsoft/winget-pkgs/pull/458433"><img src="https://img.shields.io/badge/winget-en%20revisi%C3%B3n-lightgrey" alt="Propuesta WinGet en revisión: Cavazquez.PyAOServer"></a>
+  <a href="https://github.com/microsoft/winget-pkgs/pull/458433"><img src="https://img.shields.io/badge/winget-propuesta%20cerrada-lightgrey" alt="Propuesta WinGet cerrada para Cavazquez.PyAOServer"></a>
 </p>
 
 <p align="center">
@@ -34,7 +33,7 @@
   <a href="https://github.com/cavazquez/pyao-server/releases">Releases</a>
 </p>
 
-Homebrew y APT enlazan sus instrucciones de instalación verificadas. WinGet enlaza su propuesta en revisión; Microsoft Store sigue pendiente.
+Para jugar desde Snap, instalá servidor y cliente desde el mismo canal `latest/edge`. En GitHub Releases elegí la misma versión y comprobá los commits de la pareja. [Homebrew y APT](https://github.com/cavazquez/homebrew-pyao/blob/main/channel-manifest.json) pueden ofrecer una versión anterior. La propuesta de WinGet enlazada se cerró sin integrar.
 
 Instalación y actualización: [Homebrew, APT firmado y estado de WinGet](https://github.com/cavazquez/homebrew-pyao#readme).
 
@@ -174,8 +173,6 @@ El cliente no requiere instalar esas herramientas.
 Las publicaciones reutilizan artefactos probados del mismo commit, comprueban
 sus SHA256 y conservan recibos. El publicador espera automáticamente la
 visibilidad de borradores nuevos: [publicación](docs/release-uploader.md).
-Los canales Homebrew, APT, WinGet y Microsoft Store siguen su estado real en los
-indicadores y issues de la cabecera.
 
 ## Desarrollo y pruebas
 

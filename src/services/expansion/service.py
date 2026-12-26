@@ -2,7 +2,7 @@
 
 from typing import TYPE_CHECKING, Any
 
-from src.services.expansion.catalog import ExpansionCatalog
+from src.services.expansion.catalog import expansion_catalog
 from src.services.expansion.clans import ClanExpansion
 from src.services.expansion.factions import FactionService
 from src.services.expansion.party_finder import PartyFinder
@@ -54,13 +54,12 @@ class ExpansionService:
     def __init__(self, deps: DependencyContainer) -> None:
         """Valida catálogos y conecta eventos de muerte con misiones y facciones."""
         self.deps = deps
-        self.catalog = ExpansionCatalog()
+        self.catalog = expansion_catalog()
         self.factions = FactionService(deps, self.catalog)
-        self.quests = QuestService(deps, self.catalog, self.factions)
+        self.quests = QuestService(deps, self.catalog)
         self.clans = ClanExpansion(deps)
         self.finder = PartyFinder(deps)
         self.queries: dict[tuple[int, str], dict[str, Any]] = {}
-        deps.npc_death_service.quest_service = self.quests
 
     async def snapshot(self, user: int, topic: str) -> dict[str, Any]:
         """Resuelve sólo la página y datos autorizados para este personaje.

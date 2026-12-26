@@ -6,6 +6,7 @@ from operator import itemgetter
 from typing import TYPE_CHECKING, Any, cast
 
 from src.models.items_catalog import get_item
+from src.repositories.clan_repository import relation_index
 from src.services.expansion.pages import bounded_pages
 from src.utils.redis_config import RedisKeys
 from src.utils.resource_transaction import Decision, Resource, Snapshot, transact
@@ -75,13 +76,11 @@ class ClanExpansion:
         redis = self.deps.redis_client.redis
         if topic == "diplomacy":
             rows: list[dict[str, Any]] = []
-            async for key in redis.scan_iter(match="clan:relation:*", count=100):
-                parts = str(key).split(":")
-                pair = (int(parts[-2]), int(parts[-1]))
-                if clan.clan_id not in pair:
+            for peer in await self.deps.redis_client.smembers(relation_index(clan.clan_id)):
+                other_id = int(peer)
+                value = await redis.hgetall(relation_key(clan.clan_id, other_id))
+                if value.get("state", "none") == "none":
                     continue
-                value = await redis.hgetall(key)
-                other_id = pair[1] if pair[0] == clan.clan_id else pair[0]
                 other = await self.deps.clan_repo.get_clan(other_id)
                 if other is None:
                     continue
@@ -191,6 +190,8 @@ class ClanExpansion:
             Resource(f"clan:{second}:members", "hash"),
             Resource(f"user:{user}:clan", "string"),
             Resource(pair_key, "hash"),
+            Resource(relation_index(first), "set"),
+            Resource(relation_index(second), "set"),
             Resource("clans:all", "hash"),
         )
 
@@ -239,6 +240,15 @@ class ClanExpansion:
                     if enabled:
                         ids.add(other_id)
                     metadata[field] = sorted(ids)
+            peers = {}
+            for source, peer in ((first, second), (second, first)):
+                index = relation_index(source)
+                ids = set(cast("set[str]", snapshot[index]))
+                if next_state == "none":
+                    ids.discard(str(peer))
+                else:
+                    ids.add(str(peer))
+                peers[index] = ids
             revision = int(relation.get("revision", 0)) + 1
             return Decision(
                 {
@@ -247,6 +257,7 @@ class ClanExpansion:
                     "revision": revision,
                 },
                 {
+                    **peers,
                     own_key: json.dumps(current),
                     other_key: json.dumps(other),
                     "clans:all": {str(first): json.dumps(current), str(second): json.dumps(other)},
