@@ -12,11 +12,11 @@ no se interpretan como un mensaje válido sin payload.
 
 ## Fuentes y reproducción
 
-La revisión de #646 usa el servidor
-`f33702f7264c6a518a815afd4c8ba6dc55d6e304` y el cliente
-`8e9f03791ac8cec9b4dfe3847ad6e81aaf28ec5e`. Los enlaces de las tablas apuntan
+La revisión de #646 y #648 usa el servidor
+`ad35bcbbca57ff337a5c1918ddf66c96e50e16fa` y el cliente
+`52a7ac9a7d6b733c317b06fe0f393b05d154d69d`. Los enlaces de las tablas apuntan
 a estas revisiones. Se revisaron los cambios en la entrada de comandos,
-los controles de mando y el inicio de sesión. Los 251 paquetes conservan
+los controles de mando, el inicio de sesión y la sincronización de meditación. Los 251 paquetes conservan
 su clasificación. La auditoría también compara las definiciones de subtipos.
 
 La muestra nativa conservada se ejecutó sobre el servidor

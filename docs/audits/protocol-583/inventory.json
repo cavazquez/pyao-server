@@ -2,8 +2,8 @@
   "schema_version": 1,
   "issue": "https://github.com/cavazquez/pyao-server/issues/583",
   "baseline_commits": {
-    "server": "f33702f7264c6a518a815afd4c8ba6dc55d6e304",
-    "client": "8e9f03791ac8cec9b4dfe3847ad6e81aaf28ec5e"
+    "server": "ad35bcbbca57ff337a5c1918ddf66c96e50e16fa",
+    "client": "52a7ac9a7d6b733c317b06fe0f393b05d154d69d"
   },
   "original_reference": {
     "repository": "Comunidad-Winter/Argentum-Online",
@@ -163,11 +163,23 @@
         },
         {
           "repository": "server",
+          "path": "src/command_handlers/meditate_handler.py"
+        },
+        {
+          "repository": "server",
           "path": "src/command_handlers/talk_handler.py"
         },
         {
           "repository": "server",
+          "path": "src/command_handlers/walk_validation_handler.py"
+        },
+        {
+          "repository": "server",
           "path": "src/economy/tax_migration.py"
+        },
+        {
+          "repository": "server",
+          "path": "src/effects/meditation_effect.py"
         },
         {
           "repository": "server",
@@ -640,11 +652,23 @@
       },
       {
         "repository": "server",
+        "path": "src/command_handlers/meditate_handler.py"
+      },
+      {
+        "repository": "server",
         "path": "src/command_handlers/talk_handler.py"
       },
       {
         "repository": "server",
+        "path": "src/command_handlers/walk_validation_handler.py"
+      },
+      {
+        "repository": "server",
         "path": "src/economy/tax_migration.py"
+      },
+      {
+        "repository": "server",
+        "path": "src/effects/meditation_effect.py"
       },
       {
         "repository": "server",
@@ -1485,11 +1509,6 @@
     },
     {
       "repository": "server",
-      "path": "src/command_handlers/meditate_handler.py",
-      "sha256": "279afbcddee5a4b0a457bf4532f75383be30f94a688f5e984f10658cfcda8b5d"
-    },
-    {
-      "repository": "server",
       "path": "src/command_handlers/request_skills_handler.py",
       "sha256": "495011398d604d1d7d6750b3169419bb7c62eabb5d5779d62bb5e2483f014c74"
     },
@@ -1507,11 +1526,6 @@
       "repository": "server",
       "path": "src/command_handlers/use_item_special_handler.py",
       "sha256": "a8302531f76e0d5bb385be28127dc5e535a9b8433c6eb86aff6fa0304d9b4e2a"
-    },
-    {
-      "repository": "server",
-      "path": "src/command_handlers/walk_validation_handler.py",
-      "sha256": "fee536bf6fe52f6332abaac27c3b063942f9a69042190b1eee187958a3cf9067"
     },
     {
       "repository": "server",
@@ -1535,16 +1549,6 @@
     },
     {
       "repository": "server",
-      "path": "src/effects/effect_lifecycle.py",
-      "sha256": "a00c46ca2047d1d7fadd4ff102b9e8493e266985a26922bde40ea76ef7a450f3"
-    },
-    {
-      "repository": "server",
-      "path": "src/effects/meditation_effect.py",
-      "sha256": "85cf61f7134d30558c161db5212461d7974faca8124f72d413088da8f78732b7"
-    },
-    {
-      "repository": "server",
       "path": "src/items/migration.py",
       "sha256": "f0a16426f136a5058ac86ef3c784cc923df47b6a105f0b7abd27c918e1c8d24d"
     },
@@ -1556,7 +1560,7 @@
     {
       "repository": "server",
       "path": "src/messaging/message_sender.py",
-      "sha256": "2074f1229001208d8de8fffd9f1b4bdebf6383952c013f7a4a869d6431744a06"
+      "sha256": "d3b2977888a65f341056d230544d9276136cb175a195ab981664033392bf382f"
     },
     {
       "repository": "server",
@@ -1606,7 +1610,7 @@
     {
       "repository": "server",
       "path": "src/messaging/senders/message_status_effects_sender.py",
-      "sha256": "2e802899d28bf13aa2a0b2412613746ae13616ced9f5bdbe8ae709aea27df837"
+      "sha256": "1c75f2e26fc66325c2452c67db1dd8694a31779a0ecef6a879a3680006a11de6"
     },
     {
       "repository": "server",
@@ -1800,11 +1804,6 @@
     },
     {
       "repository": "server",
-      "path": "src/services/classic_chat/player.py",
-      "sha256": "063d6a3a064dc86dbc79faae011c6431bd6ba2e15ad8d664c30f683c4c4197dd"
-    },
-    {
-      "repository": "server",
       "path": "src/services/classic_chat/world_rules.py",
       "sha256": "68cbaf5e1c352e9da2e8e7bf12f39f1452ce226cc0484a59be322c01a146a85f"
     },
@@ -1852,11 +1851,6 @@
       "repository": "server",
       "path": "src/services/player/lifetime_stats.py",
       "sha256": "247705083ab7ba3e3c15b8af5e1db6d7fce52434e18618124298250dda13a705"
-    },
-    {
-      "repository": "server",
-      "path": "src/services/player/player_death_service.py",
-      "sha256": "a432109e4a51318e2faecf38ca55615cca81e2b7ad4b34b5f331dc35028a90cf"
     },
     {
       "repository": "server",
@@ -23977,8 +23971,8 @@
         {
           "repository": "server",
           "path": "src/messaging/message_sender.py",
-          "line": 645,
-          "end_line": 647,
+          "line": 648,
+          "end_line": 650,
           "symbol": "send_navigate_toggle"
         },
         {
@@ -24059,7 +24053,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 179,
+          "line": 180,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -28902,8 +28896,8 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 65,
-          "end_line": 90,
+          "line": 98,
+          "end_line": 123,
           "symbol": "_sync_campfires"
         },
         {
@@ -28918,8 +28912,8 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 60,
-          "end_line": 63,
+          "line": 93,
+          "end_line": 96,
           "symbol": "sync_campfires"
         },
         {
@@ -29029,7 +29023,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 469,
+          "line": 470,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -29195,7 +29189,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 475,
+          "line": 476,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -29741,7 +29735,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 419,
+          "line": 420,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -30158,9 +30152,9 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 111,
-          "end_line": 135,
-          "symbol": "_sync_visible_states"
+          "line": 73,
+          "end_line": 77,
+          "symbol": "_set_meditation_fx"
         },
         {
           "repository": "server",
@@ -30532,7 +30526,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 221,
+          "line": 222,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -32006,15 +32000,15 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 172,
-          "end_line": 201,
+          "line": 202,
+          "end_line": 230,
           "symbol": "sync_status"
         },
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 203,
-          "end_line": 207,
+          "line": 232,
+          "end_line": 236,
           "symbol": "send_rest_ok"
         }
       ],
@@ -32298,15 +32292,15 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 137,
-          "end_line": 142,
+          "line": 167,
+          "end_line": 172,
           "symbol": "send_blind"
         },
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 172,
-          "end_line": 201,
+          "line": 202,
+          "end_line": 230,
           "symbol": "sync_status"
         }
       ],
@@ -32416,15 +32410,15 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 151,
-          "end_line": 156,
+          "line": 181,
+          "end_line": 186,
           "symbol": "send_dumb"
         },
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 172,
-          "end_line": 201,
+          "line": 202,
+          "end_line": 230,
           "symbol": "sync_status"
         }
       ],
@@ -33642,8 +33636,8 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 209,
-          "end_line": 224,
+          "line": 238,
+          "end_line": 253,
           "symbol": "send_set_invisible"
         }
       ],
@@ -33712,7 +33706,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 443,
+          "line": 444,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -33972,106 +33966,22 @@
           "line": 215,
           "end_line": 219,
           "symbol": "send_meditate_toggle"
-        },
-        {
-          "repository": "server",
-          "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 172,
-          "end_line": 201,
-          "symbol": "sync_status"
         }
       ],
       "production_callers": [
         {
           "repository": "server",
-          "path": "src/command_handlers/meditate_handler.py",
-          "line": 34,
-          "end_line": 101,
-          "symbol": "handle"
-        },
-        {
-          "repository": "server",
-          "path": "src/command_handlers/walk_validation_handler.py",
-          "line": 73,
-          "end_line": 88,
-          "symbol": "_cancel_meditation_if_active"
-        },
-        {
-          "repository": "server",
-          "path": "src/effects/meditation_effect.py",
-          "line": 46,
-          "end_line": 73,
-          "symbol": "apply"
-        },
-        {
-          "repository": "server",
           "path": "src/messaging/message_sender.py",
           "line": 640,
-          "end_line": 643,
+          "end_line": 642,
           "symbol": "send_meditate_toggle"
         },
         {
           "repository": "server",
-          "path": "src/effects/effect_lifecycle.py",
-          "line": 38,
-          "end_line": 63,
-          "symbol": "apply"
-        },
-        {
-          "repository": "server",
-          "path": "src/messaging/message_sender.py",
-          "line": 803,
-          "end_line": 805,
-          "symbol": "sync_status"
-        },
-        {
-          "repository": "server",
-          "path": "src/services/classic_chat/admin_character.py",
-          "line": 230,
-          "end_line": 253,
-          "symbol": "status"
-        },
-        {
-          "repository": "server",
-          "path": "src/services/classic_chat/jobs.py",
-          "line": 110,
-          "end_line": 186,
-          "symbol": "apply"
-        },
-        {
-          "repository": "server",
-          "path": "src/services/classic_chat/player.py",
-          "line": 126,
-          "end_line": 174,
-          "symbol": "rest"
-        },
-        {
-          "repository": "server",
-          "path": "src/services/map/player_map_service.py",
-          "line": 669,
-          "end_line": 677,
-          "symbol": "_sync_map_states"
-        },
-        {
-          "repository": "server",
-          "path": "src/services/player/player_death_service.py",
-          "line": 168,
-          "end_line": 208,
-          "symbol": "publish_state"
-        },
-        {
-          "repository": "server",
-          "path": "src/services/player/spell_service.py",
-          "line": 327,
-          "end_line": 512,
-          "symbol": "_publish_committed"
-        },
-        {
-          "repository": "server",
-          "path": "src/services/skill_action_service.py",
-          "line": 227,
-          "end_line": 336,
-          "symbol": "_physical"
+          "path": "src/messaging/senders/message_status_effects_sender.py",
+          "line": 66,
+          "end_line": 71,
+          "symbol": "_set_meditation"
         }
       ],
       "reception": [
@@ -34099,38 +34009,15 @@
           "subtype": null,
           "enabled_by_contract": true,
           "primitive_operations": []
-        },
-        {
-          "symbol": "sync_status",
-          "contract_gate": null,
-          "subtype": null,
-          "enabled_by_contract": true,
-          "primitive_operations": []
         }
       ],
       "layout_review": [
         {
           "symbol": "send_meditate_toggle",
           "status": "requires_test"
-        },
-        {
-          "symbol": "sync_status",
-          "status": "dynamic_requires_test"
         }
       ],
       "tests": [
-        {
-          "repository": "server",
-          "path": "tests/command_handlers/test_meditate_handler.py",
-          "line": 28,
-          "kind": "reference_only_not_execution_proof"
-        },
-        {
-          "repository": "server",
-          "path": "tests/command_handlers/test_walk_handler.py",
-          "line": 95,
-          "kind": "reference_only_not_execution_proof"
-        },
         {
           "repository": "server",
           "path": "tests/messaging/test_message_inventory_sender.py",
@@ -34145,14 +34032,8 @@
         },
         {
           "repository": "server",
-          "path": "tests/services/player/test_spell_lifecycle.py",
-          "line": 695,
-          "kind": "reference_only_not_execution_proof"
-        },
-        {
-          "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 515,
+          "line": 512,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -34233,15 +34114,15 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 144,
-          "end_line": 149,
+          "line": 174,
+          "end_line": 179,
           "symbol": "send_blind_no_more"
         },
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 172,
-          "end_line": 201,
+          "line": 202,
+          "end_line": 230,
           "symbol": "sync_status"
         }
       ],
@@ -34351,15 +34232,15 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 158,
-          "end_line": 163,
+          "line": 188,
+          "end_line": 193,
           "symbol": "send_dumb_no_more"
         },
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 172,
-          "end_line": 201,
+          "line": 202,
+          "end_line": 230,
           "symbol": "sync_status"
         }
       ],
@@ -35846,15 +35727,15 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 165,
-          "end_line": 170,
+          "line": 195,
+          "end_line": 200,
           "symbol": "send_paralize_ok"
         },
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 172,
-          "end_line": 201,
+          "line": 202,
+          "end_line": 230,
           "symbol": "sync_status"
         }
       ],
@@ -36608,8 +36489,8 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 226,
-          "end_line": 244,
+          "line": 255,
+          "end_line": 273,
           "symbol": "send_update_tag_and_status"
         }
       ],
@@ -38127,8 +38008,8 @@
         {
           "repository": "server",
           "path": "src/messaging/message_sender.py",
-          "line": 770,
-          "end_line": 777,
+          "line": 773,
+          "end_line": 780,
           "symbol": "send_npc_hit_user"
         },
         {
@@ -38183,8 +38064,8 @@
         {
           "repository": "server",
           "path": "src/messaging/message_sender.py",
-          "line": 779,
-          "end_line": 785,
+          "line": 782,
+          "end_line": 788,
           "symbol": "send_user_hit_npc"
         },
         {
@@ -38218,8 +38099,8 @@
         {
           "repository": "server",
           "path": "src/messaging/message_sender.py",
-          "line": 664,
-          "end_line": 670,
+          "line": 667,
+          "end_line": 673,
           "symbol": "send_work_request_target"
         }
       ],
@@ -38685,7 +38566,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 268,
+          "line": 269,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -39036,7 +38917,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 580,
+          "line": 717,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -40040,7 +39921,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 382,
+          "line": 383,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -40973,7 +40854,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 312,
+          "line": 313,
           "kind": "reference_only_not_execution_proof"
         }
       ],
