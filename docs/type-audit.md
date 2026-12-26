@@ -13,7 +13,7 @@ uv run --locked ty check tests --config 'src.include=["tests"]'
 
 El primero aplica las reglas de anotaciones de Ruff, salvo la prohibición de `Any` explícito. El segundo verifica los tipos, incluidos los retornos y las asignaciones potencialmente inseguros. Los avisos hacen fallar el control. Los dos leen el alcance de `[tool.ty.src]` en [pyproject.toml](../pyproject.toml).
 
-Se incluyen `src` completo, todos los scripts, las herramientas de empaquetado y rutas enumeradas, los dos diagnósticos de la raíz y `tests/test_typed_boundaries.py`. Se conservan las 23 utilidades del control anterior. También se comprueban el cliente Redis, la lectura de paquetes y los mixins del jugador que antes tenían excepciones. En el indicador de escritorio se permiten las importaciones opcionales de `pystray` y `PIL` si falta el extra de escritorio.
+Se incluyen `src` completo, todos los scripts, las herramientas de empaquetado y rutas enumeradas, los dos diagnósticos de la raíz y `tests/test_typed_boundaries.py`. Se conservan las 23 utilidades del control anterior. También se comprueban el cliente Redis, la lectura de paquetes y los mixins del jugador que antes tenían excepciones. En el indicador de escritorio sólo se permiten las importaciones opcionales del sistema correspondiente en `windows_tray.py` (pywin32) y `macos_tray.py` (PyObjC). El flujo de escritorio instala y comprueba cada una en su plataforma.
 
 El tercer control revisa todo `tests/`, con las mismas reglas estrictas y sin excepciones por diagnósticos históricos. Las aserciones verifican las respuestas opcionales, los dobles de prueba declaran el tipo esperado en su frontera y los casos de entradas inválidas conservan su propósito.
 
