@@ -344,6 +344,7 @@ jobs:
         run: |
           npm ci --ignore-scripts --prefix .github/link-check
           npm audit --audit-level=moderate --prefix .github/link-check
+          node .github/link-check/test.cjs
           for f in README.md Claude.md docs/README.md; do
             .github/link-check/node_modules/.bin/markdown-link-check -q -c .markdown-link-check.json "$f"
           done

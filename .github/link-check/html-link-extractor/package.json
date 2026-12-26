@@ -1,0 +1,7 @@
+{
+  "name": "html-link-extractor",
+  "private": true,
+  "version": "1.0.5-pyao.1",
+  "main": "index.cjs",
+  "peerDependencies": { "parse5": ">=8.1.1" }
+}
