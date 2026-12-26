@@ -24,7 +24,7 @@ def mock_message_sender() -> MagicMock:
     """Mock de MessageSender."""
     sender = MagicMock()
     sender.send_console_msg = AsyncMock()
-    sender.sync_meditation = AsyncMock()
+    sender.sync_meditation = AsyncMock(return_value=True)
     return sender
 
 
@@ -56,6 +56,7 @@ async def test_handle_stop_meditation(
 ) -> None:
     """Test detener meditación."""
     mock_player_repo.is_meditating = AsyncMock(return_value=True)
+    mock_message_sender.sync_meditation.return_value = False
 
     handler = MeditateCommandHandler(
         player_repo=mock_player_repo,
@@ -70,6 +71,19 @@ async def test_handle_stop_meditation(
     assert result.data["is_meditating"] is False
     mock_player_repo.set_meditating.assert_called_once_with(1, False)
     mock_message_sender.sync_meditation.assert_awaited_once_with(1, mock_player_repo)
+
+
+@pytest.mark.asyncio
+async def test_handle_session_changed(
+    mock_player_repo: MagicMock,
+    mock_message_sender: MagicMock,
+) -> None:
+    """Una sesión ajena no recibe el anuncio del personaje anterior."""
+    mock_message_sender.sync_meditation.return_value = None
+    handler = MeditateCommandHandler(mock_player_repo, mock_message_sender)
+    result = await handler.handle(MeditateCommand(user_id=1))
+    assert not result.success
+    mock_message_sender.send_console_msg.assert_not_awaited()
 
 
 @pytest.mark.asyncio

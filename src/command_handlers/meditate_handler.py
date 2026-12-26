@@ -56,8 +56,13 @@ class MeditateCommandHandler(CommandHandler):
             # Toggle: cambiar estado
             new_state = not is_currently_meditating
             await self.player_repo.set_meditating(user_id, new_state)
-            await self.message_sender.sync_meditation(user_id, self.player_repo)
-            if new_state:
+            confirmed = await self.message_sender.sync_meditation(user_id, self.player_repo)
+            if confirmed is None:
+                return CommandResult.error("La sesión de este personaje ya no está activa.")
+            if confirmed != new_state:
+                # El tick ya publicó la cancelación. No anunciar una transición obsoleta.
+                logger.debug("Cambió la meditación antes de confirmarla para user_id %d", user_id)
+            elif confirmed:
                 await self.message_sender.send_console_msg(
                     "Comienzas a meditar. Recuperas maná con cada intento exitoso de meditación."
                 )
@@ -69,7 +74,7 @@ class MeditateCommandHandler(CommandHandler):
             return CommandResult.ok(
                 data={
                     "user_id": user_id,
-                    "is_meditating": new_state,
+                    "is_meditating": confirmed,
                 }
             )
 

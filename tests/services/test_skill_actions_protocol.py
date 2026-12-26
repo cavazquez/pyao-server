@@ -638,6 +638,81 @@ async def test_meditation_uses_latest_state_if_publication_is_late(action_world)
 
 
 @pytest.mark.asyncio
+async def test_meditation_full_before_start_confirmation(action_world):
+    """Si el tick ya detuvo la meditación, ni el chat ni el comando anuncian el inicio."""
+    world = action_world
+    sender = world.senders[1]
+    handler = MeditateCommandHandler(world.player, sender)
+    await world.redis.hset(
+        RedisKeys.player_user_stats(1), mapping={"min_mana": "100", "max_mana": "100"}
+    )
+    original_set = world.player.set_meditating
+
+    async def write_and_tick(user_id, is_meditating):
+        await original_set(user_id, is_meditating)
+        await MeditationEffect().apply(user_id, world.player, sender)
+
+    with (
+        patch.object(world.player, "set_meditating", new=write_and_tick),
+        patch.object(sender, "send_console_msg", wraps=sender.send_console_msg) as console,
+    ):
+        result = await handler.handle(MeditateCommand(user_id=1))
+    assert not await world.player.is_meditating(1)
+    assert result.success
+    assert result.data["is_meditating"] is False
+    console.assert_awaited_once_with("Tu maná está completo. Dejas de meditar.")
+    packets = [call.args[0] for call in sender.connection.send.await_args_list]
+    assert bytes([ServerPacketID.MEDITATE_TOGGLE]) not in packets
+    assert build_create_fx_response(1, 16, -1) not in packets
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("source", ["aura", "direct", "visibility"])
+async def test_meditation_recreated_during_aura_send(action_world, source):
+    """Al recrear un actor durante el envío, cada efecto se restituye una sola vez."""
+    world = action_world
+    observer = world.senders[2]
+    await world.player.set_meditating(1, is_meditating=True)
+    aura = build_create_fx_response(1, 16, -1)
+    visibility = struct.pack("<BhB", ServerPacketID.SET_INVISIBLE, 1, 0)
+    pending = visibility if source == "visibility" else aura
+    sending, recreating, release = asyncio.Event(), asyncio.Event(), asyncio.Event()
+
+    async def delay_send(packet):
+        if packet == pending:
+            sending.set()
+            await release.wait()
+
+    async def recreate():
+        recreating.set()
+        await observer.send_character_create(1, 1, 1, 1, 50, 50)
+
+    async def sync():
+        await observer.status_effects.sync_visibility(2, world.player, world.maps)
+
+    observer.connection.send.side_effect = delay_send
+    async with asyncio.timeout(2), asyncio.TaskGroup() as tasks:
+        tasks.create_task(observer.send_create_fx(1, 16, -1) if source == "direct" else sync())
+        await sending.wait()
+        tasks.create_task(recreate())
+        await recreating.wait()
+        release.set()
+    await sync()
+    await sync()
+    packets = [call.args[0] for call in observer.connection.send.await_args_list]
+    create = next(packet for packet in packets if packet[0] == ServerPacketID.CHARACTER_CREATE)
+    assert [packet for packet in packets if packet in {pending, create}] == [
+        pending,
+        create,
+        pending,
+    ]
+    after_create = packets[packets.index(create) + 1 :]
+    assert after_create.count(aura) == 1
+    assert after_create.count(visibility) == 1
+    assert bytes([ServerPacketID.MEDITATE_TOGGLE]) not in packets
+
+
+@pytest.mark.asyncio
 async def test_meditation_reaches_peer_and_recreated_actor_without_restarting(action_world):
     """El actor, su observador y una conexión nueva ven el mismo efecto continuo."""
     world = action_world
@@ -743,4 +818,6 @@ async def test_meditation_retries_failed_send_and_ignores_another_map(action_wor
     observer.connection.send.reset_mock()
     await observer.status_effects.sync_visibility(2, world.player, world.maps)
     observer.connection.send.assert_not_awaited()
-    assert 1 not in observer.status_effects._meditation_fx
+    world.maps.add_player(2, 1, world.senders[1], "Prueba1")
+    await observer.status_effects.sync_visibility(2, world.player, world.maps)
+    assert observer.connection.send.await_args.args[0] == build_create_fx_response(1, 16, -1)

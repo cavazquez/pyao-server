@@ -3,6 +3,8 @@
 import asyncio
 import logging
 import time
+from contextlib import contextmanager
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from src.constants.effects import MEDITATION_FX_ID
@@ -24,11 +26,21 @@ from src.repositories.campfire_repository import CampfireRepository
 from src.utils.redis_config import RedisKeys
 
 if TYPE_CHECKING:
+    from collections.abc import Generator
+
     from src.game.map_manager import MapManager
     from src.network.client_connection import ClientConnection
     from src.repositories.player_repository import PlayerRepository
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass(slots=True)
+class _VisibleActor:
+    """Estado publicado para una aparición concreta del actor en esta conexión."""
+
+    invisible: bool | None = None
+    meditation_fx: bool = False
 
 
 class StatusEffectsMessageSender:
@@ -49,9 +61,8 @@ class StatusEffectsMessageSender:
         self._paralyzed = False
         self._blind = False
         self._dumb = False
-        self._visibility: dict[int, bool] = {}
+        self._actors: dict[int, _VisibleActor] = {}
         self._visibility_lock = asyncio.Lock()
-        self._meditation_fx: set[int] = set()
         self._meditating = False
         self._resting = False
         self._campfire_map = 0
@@ -71,24 +82,30 @@ class StatusEffectsMessageSender:
             self._meditating = active
 
     async def _set_meditation_fx(self, user_id: int, active: bool) -> None:
-        if active != (user_id in self._meditation_fx):
+        actor = self._actor(user_id)
+        if active != actor.meditation_fx:
             fx, loops = (MEDITATION_FX_ID, -1) if active else (0, 0)
             await self.connection.send(build_create_fx_response(user_id, fx, loops))
-            self.record_visual_effect(user_id, fx, loops)
+            actor.meditation_fx = active
 
-    async def sync_meditation(self, user_id: int, repository: PlayerRepository) -> None:
-        """Confirma al dueño el estado y el aura sin depender de un mapa cargado."""
+    async def sync_meditation(self, user_id: int, repository: PlayerRepository) -> bool | None:
+        """Confirma al dueño el estado y el aura sin depender de un mapa cargado.
+
+        Returns:
+            Estado confirmado en Redis, o None si la conexión pertenece a otro jugador.
+        """
         # El tick puede adelantarse a la acción tras la escritura en Redis.
         # Leer bajo ambos locks impide repetir su toggle o reiniciar el aura.
         async with self._visibility_lock, self._status_lock:
             if self.connection.session_user_id not in {None, user_id}:
-                return
+                return None
             hp, fallback, state = await repository.redis.hmget(
                 RedisKeys.player_user_stats(user_id), ["min_hp", "hp", "meditating"]
             )
             active = int(hp if hp is not None else fallback or 0) > 0 and state == "1"
             await self._set_meditation(active)
             await self._set_meditation_fx(user_id, active)
+            return active
 
     async def sync_campfires(self, user_id: int, repository: PlayerRepository) -> None:
         """Restaura fogatas visibles y retira las que vencieron aunque cambie la conexión."""
@@ -122,17 +139,25 @@ class StatusEffectsMessageSender:
             )
         self._campfires = fires
 
-    def invalidate_character(self, char_index: int) -> None:
-        """Reconstruye los estados visibles cuando un actor se vuelve a crear."""
-        self._visibility.pop(char_index, None)
-        self._meditation_fx.discard(char_index)
+    def _actor(self, char_index: int) -> _VisibleActor:
+        if char_index not in self._actors:
+            self._actors[char_index] = _VisibleActor()
+        return self._actors[char_index]
 
-    def record_visual_effect(self, char_index: int, fx: int, loops: int) -> None:
-        """Recuerda el aura ya enviada al dueño para evitar reiniciarla en el tick."""
-        if fx == MEDITATION_FX_ID and loops == -1:
-            self._meditation_fx.add(char_index)
-        elif fx == 0:
-            self._meditation_fx.discard(char_index)
+    def invalidate_character(self, char_index: int) -> None:
+        """Desvincula el actor anterior sin esperar al tick ni a sus lecturas de Redis."""
+        # Los envíos en curso conservan una referencia al actor anterior. Al terminar
+        # nunca deben marcar el aura o la invisibilidad del actor recién creado.
+        self._actors.pop(char_index, None)
+
+    @contextmanager
+    def record_visual_effect(self, char_index: int, fx: int, loops: int) -> Generator[None]:
+        """Registra sólo los efectos persistentes cuyo envío terminó correctamente."""
+        active = fx == MEDITATION_FX_ID and loops == -1
+        actor = self._actor(char_index) if active or fx == 0 else None
+        yield
+        if actor is not None:
+            actor.meditation_fx = active
 
     async def sync_visibility(
         self, user_id: int, repository: PlayerRepository, maps: MapManager
@@ -148,8 +173,7 @@ class StatusEffectsMessageSender:
         if position is None:
             return
         users = set(maps.get_players_in_map(position["map"])) | {user_id}
-        self._visibility = {uid: hidden for uid, hidden in self._visibility.items() if uid in users}
-        self._meditation_fx.intersection_update(users)
+        self._actors = {uid: actor for uid, actor in self._actors.items() if uid in users}
         now = time.time()
         for uid in users:
             stats = await repository.redis.hgetall(RedisKeys.player_user_stats(uid))
@@ -158,9 +182,8 @@ class StatusEffectsMessageSender:
                 and max(float(stats.get("invisible_until", 0)), float(stats.get("hidden_until", 0)))
                 > now
             )
-            if self._visibility.get(uid) != hidden:
+            if self._actor(uid).invisible != hidden:
                 await self.send_set_invisible(uid, hidden)
-                self._visibility[uid] = hidden
             alive = int(stats.get("min_hp", stats.get("hp", 0))) > 0
             await self._set_meditation_fx(uid, alive and stats.get("meditating") == "1")
 
@@ -242,7 +265,7 @@ class StatusEffectsMessageSender:
             char_index: Índice del personaje.
             invisible: True para ocultar el personaje, False para mostrarlo.
         """
-        self._visibility[char_index] = invisible
+        actor = self._actor(char_index)
         response = build_set_invisible_response(char_index, invisible)
         logger.info(
             "[%s] Enviando SET_INVISIBLE: charIndex=%d, invisible=%s",
@@ -251,6 +274,7 @@ class StatusEffectsMessageSender:
             invisible,
         )
         await self.connection.send(response)
+        actor.invisible = invisible
 
     async def send_update_tag_and_status(
         self, char_index: int, nick_color: int, user_tag: str
