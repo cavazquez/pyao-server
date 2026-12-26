@@ -16,19 +16,24 @@ Dependabot revisa uv, Actions y el validador de enlaces npm sólo ese día. Para
 1. Fusionar los commits de ambos proyectos, comprobar CI y usar la misma versión
    en pyproject.toml y project.godot. Crear el mismo tag `v<VERSION>` en los dos
    repositorios. Crear un tag no compila ni publica archivos automáticamente.
-2. Ejecutar `CI` manualmente **sobre ese tag** con `build_packages=true`: además
-   de los chequeos normales genera wheel y sdist y valida su instalación aislada.
+2. Ejecutar `CI` manualmente **sobre ese tag** con `build_packages=true` y
+   `client_ref` igual al SHA completo del cliente. Si se omite, CI resuelve el tag
+   homónimo del cliente o, al ejecutar sobre main, su último commit en main.
+   Valida la instalación aislada y registra ambos commits en `dist/manifest.json`.
 3. Ejecutar `Server Snap` manualmente **sobre el mismo tag** para amd64 y arm64.
    Los paquetes deben pasar instalación, TLS y reinicio con Redis descartable.
 4. Ejecutar `Release GitHub` sobre main con tag, ID de CI e ID de Server Snap.
    No compila. Exige ejecuciones manuales completas del mismo commit fusionado,
    wheel instalado y validado, ambas arquitecturas, procedencia limpia, hashes
-   y versión igual al tag del cliente. Conserva nombres instalables del backend.
+   y coincidencia exacta de ambos commits con los tags. Conserva los nombres
+   instalables del backend.
 5. Por defecto prepara un borrador con wheel, sdist, dos Snaps, manifiesto y
    SHA256SUMS. Descarga y verifica todos los assets. `publish=true` permite hacer
    pública la release nueva después de esa verificación. Completar los dos
-   borradores antes de publicar la pareja; para borradores ya preparados usar
-   GitHub/CLI tras revisarlos. No hay transacción atómica entre repositorios.
+   borradores y comparar `server_commit` y `client_commit` de ambos archivos
+   `release-manifest.json` antes de publicarlos desde GitHub/CLI. Los recibos
+   conservan el manifiesto y `SHA256SUMS`. No hay transacción atómica entre
+   repositorios.
 
 Los artefactos de compilación duran siete días. Un artefacto vencido requiere una
 nueva compilación autorizada. Se rechazan commits, versiones, hashes o jobs que
