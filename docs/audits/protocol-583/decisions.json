@@ -1,7 +1,7 @@
 {
   "baseline_commits": {
-    "server": "ad35bcbbca57ff337a5c1918ddf66c96e50e16fa",
-    "client": "52a7ac9a7d6b733c317b06fe0f393b05d154d69d"
+    "server": "5bf56f78c0813051584f65676fb66ee148090282",
+    "client": "0b2571392757dc7862ef642acf75c07b8cb11f91"
   },
   "packets": {
     "client:18": {

@@ -2,8 +2,8 @@
   "schema_version": 1,
   "issue": "https://github.com/cavazquez/pyao-server/issues/583",
   "baseline_commits": {
-    "server": "ad35bcbbca57ff337a5c1918ddf66c96e50e16fa",
-    "client": "52a7ac9a7d6b733c317b06fe0f393b05d154d69d"
+    "server": "5bf56f78c0813051584f65676fb66ee148090282",
+    "client": "0b2571392757dc7862ef642acf75c07b8cb11f91"
   },
   "original_reference": {
     "repository": "Comunidad-Winter/Argentum-Online",
@@ -1560,7 +1560,7 @@
     {
       "repository": "server",
       "path": "src/messaging/message_sender.py",
-      "sha256": "d3b2977888a65f341056d230544d9276136cb175a195ab981664033392bf382f"
+      "sha256": "a2259ad3b7ce3b7a71fed210263284b7143250e97e73f3a3e9f8c206b2bcff6c"
     },
     {
       "repository": "server",
@@ -1610,7 +1610,7 @@
     {
       "repository": "server",
       "path": "src/messaging/senders/message_status_effects_sender.py",
-      "sha256": "1c75f2e26fc66325c2452c67db1dd8694a31779a0ecef6a879a3680006a11de6"
+      "sha256": "0f1aab164212b0a8c715781bad9e429f6b1cca306daadbf407c9b59c73c26afc"
     },
     {
       "repository": "server",
@@ -7736,7 +7736,7 @@
         {
           "repository": "client",
           "path": "tests/mechanics_client.gd",
-          "line": 328,
+          "line": 338,
           "kind": "reference_only_not_execution_proof"
         }
       ],
@@ -23971,8 +23971,8 @@
         {
           "repository": "server",
           "path": "src/messaging/message_sender.py",
-          "line": 648,
-          "end_line": 650,
+          "line": 652,
+          "end_line": 654,
           "symbol": "send_navigate_toggle"
         },
         {
@@ -27993,6 +27993,12 @@
         },
         {
           "repository": "server",
+          "path": "tests/services/test_skill_actions_protocol.py",
+          "line": 703,
+          "kind": "reference_only_not_execution_proof"
+        },
+        {
+          "repository": "server",
           "path": "tests/test_npc_message_sender.py",
           "line": 91,
           "kind": "reference_only_not_execution_proof"
@@ -28896,8 +28902,8 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 98,
-          "end_line": 123,
+          "line": 115,
+          "end_line": 140,
           "symbol": "_sync_campfires"
         },
         {
@@ -28912,8 +28918,8 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 93,
-          "end_line": 96,
+          "line": 110,
+          "end_line": 113,
           "symbol": "sync_campfires"
         },
         {
@@ -30152,8 +30158,8 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 73,
-          "end_line": 77,
+          "line": 84,
+          "end_line": 89,
           "symbol": "_set_meditation_fx"
         },
         {
@@ -32000,15 +32006,15 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 202,
-          "end_line": 230,
+          "line": 225,
+          "end_line": 253,
           "symbol": "sync_status"
         },
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 232,
-          "end_line": 236,
+          "line": 255,
+          "end_line": 259,
           "symbol": "send_rest_ok"
         }
       ],
@@ -32292,15 +32298,15 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 167,
-          "end_line": 172,
+          "line": 190,
+          "end_line": 195,
           "symbol": "send_blind"
         },
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 202,
-          "end_line": 230,
+          "line": 225,
+          "end_line": 253,
           "symbol": "sync_status"
         }
       ],
@@ -32410,15 +32416,15 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 181,
-          "end_line": 186,
+          "line": 204,
+          "end_line": 209,
           "symbol": "send_dumb"
         },
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 202,
-          "end_line": 230,
+          "line": 225,
+          "end_line": 253,
           "symbol": "sync_status"
         }
       ],
@@ -33636,8 +33642,8 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 238,
-          "end_line": 253,
+          "line": 261,
+          "end_line": 277,
           "symbol": "send_set_invisible"
         }
       ],
@@ -33979,8 +33985,8 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 66,
-          "end_line": 71,
+          "line": 77,
+          "end_line": 82,
           "symbol": "_set_meditation"
         }
       ],
@@ -34114,15 +34120,15 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 174,
-          "end_line": 179,
+          "line": 197,
+          "end_line": 202,
           "symbol": "send_blind_no_more"
         },
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 202,
-          "end_line": 230,
+          "line": 225,
+          "end_line": 253,
           "symbol": "sync_status"
         }
       ],
@@ -34232,15 +34238,15 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 188,
-          "end_line": 193,
+          "line": 211,
+          "end_line": 216,
           "symbol": "send_dumb_no_more"
         },
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 202,
-          "end_line": 230,
+          "line": 225,
+          "end_line": 253,
           "symbol": "sync_status"
         }
       ],
@@ -35727,15 +35733,15 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 195,
-          "end_line": 200,
+          "line": 218,
+          "end_line": 223,
           "symbol": "send_paralize_ok"
         },
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 202,
-          "end_line": 230,
+          "line": 225,
+          "end_line": 253,
           "symbol": "sync_status"
         }
       ],
@@ -36489,8 +36495,8 @@
         {
           "repository": "server",
           "path": "src/messaging/senders/message_status_effects_sender.py",
-          "line": 255,
-          "end_line": 273,
+          "line": 279,
+          "end_line": 297,
           "symbol": "send_update_tag_and_status"
         }
       ],
@@ -38008,8 +38014,8 @@
         {
           "repository": "server",
           "path": "src/messaging/message_sender.py",
-          "line": 773,
-          "end_line": 780,
+          "line": 777,
+          "end_line": 784,
           "symbol": "send_npc_hit_user"
         },
         {
@@ -38064,8 +38070,8 @@
         {
           "repository": "server",
           "path": "src/messaging/message_sender.py",
-          "line": 782,
-          "end_line": 788,
+          "line": 786,
+          "end_line": 792,
           "symbol": "send_user_hit_npc"
         },
         {
@@ -38099,8 +38105,8 @@
         {
           "repository": "server",
           "path": "src/messaging/message_sender.py",
-          "line": 667,
-          "end_line": 673,
+          "line": 671,
+          "end_line": 677,
           "symbol": "send_work_request_target"
         }
       ],
@@ -38754,7 +38760,7 @@
         {
           "repository": "client",
           "path": "tests/mechanics_client.gd",
-          "line": 54,
+          "line": 64,
           "kind": "reference_only_not_execution_proof"
         },
         {
@@ -38917,7 +38923,7 @@
         {
           "repository": "server",
           "path": "tests/services/test_skill_actions_protocol.py",
-          "line": 717,
+          "line": 792,
           "kind": "reference_only_not_execution_proof"
         },
         {

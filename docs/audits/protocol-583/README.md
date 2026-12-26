@@ -13,10 +13,10 @@ no se interpretan como un mensaje válido sin payload.
 ## Fuentes y reproducción
 
 La revisión de #646 y #648 usa el servidor
-`ad35bcbbca57ff337a5c1918ddf66c96e50e16fa` y el cliente
-`52a7ac9a7d6b733c317b06fe0f393b05d154d69d`. Los enlaces de las tablas apuntan
+`5bf56f78c0813051584f65676fb66ee148090282` y el cliente
+`0b2571392757dc7862ef642acf75c07b8cb11f91`. Los enlaces de las tablas apuntan
 a estas revisiones. Se revisaron los cambios en la entrada de comandos,
-los controles de mando, el inicio de sesión y la sincronización de meditación. Los 251 paquetes conservan
+los controles de mando, el inicio de sesión, la sincronización de meditación y la observación de sonidos de NPC. Los 251 paquetes conservan
 su clasificación. La auditoría también compara las definiciones de subtipos.
 
 La muestra nativa conservada se ejecutó sobre el servidor
