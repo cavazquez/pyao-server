@@ -74,6 +74,7 @@ Setup, protocolo, datos y herramientas.
 
 ## Análisis ([analysis/](analysis/README.md))
 
+- [Segundo factor para cuentas de juego](analysis/2fa.md) — Factibilidad, mediciones y plan de pruebas
 - [AUDITORIA.md](analysis/AUDITORIA.md) — Auditoría puntual
 - [ANALISIS_CLIENTE_VB6_2026.md](analysis/ANALISIS_CLIENTE_VB6_2026.md) — Cliente VB6
 - [DATA_ANALYSIS.md](analysis/DATA_ANALYSIS.md) — Datos
