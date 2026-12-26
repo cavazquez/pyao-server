@@ -1,5 +1,6 @@
 """Validadores para packets de comercio."""
 
+import struct
 from typing import TYPE_CHECKING, Any
 
 from src.config.config_manager import ConfigManager, config_manager
@@ -10,6 +11,10 @@ if TYPE_CHECKING:
     from src.network.validators.base import ValidationContext
 
 
+MAX_ITEM_ID = 32_767
+MAX_UNIT_PRICE = 2_147_483_647
+
+
 class CommerceBuyPacketValidator:
     """Valida packet COMMERCE_BUY completo."""
 
@@ -17,22 +22,31 @@ class CommerceBuyPacketValidator:
         """Valida compra a mercader.
 
         Returns:
-            ValidationResult con slot y cantidad o error.
+            ValidationResult con slot, cantidad, objeto y precio unitario o error.
         """
-        slot = ValidationHelpers.read_slot(context, min_slot=1, max_slot=50)
-        if context.has_errors():
+        slot = ValidationHelpers.read_slot(context, min_slot=1, max_slot=20)
+        quantity = ValidationHelpers.read_quantity(context, min_qty=1, max_qty=10000)
+        try:
+            item_id = context.reader.read_int16()
+        except (ValueError, IndexError, struct.error) as error:
+            context.add_error(f"Error leyendo objeto de la oferta: {error}")
             return ValidationResult(
                 success=False, data=None, error_message=context.get_error_message()
             )
-
-        quantity = ValidationHelpers.read_quantity(context, min_qty=1, max_qty=10000)
+        if not 1 <= item_id <= MAX_ITEM_ID:
+            context.add_error("Objeto de oferta inválido")
+        unit_price = ValidationHelpers.read_gold_amount(
+            context, min_amount=1, max_amount=MAX_UNIT_PRICE
+        )
         if context.has_errors():
             return ValidationResult(
                 success=False, data=None, error_message=context.get_error_message()
             )
 
         return ValidationResult(
-            success=True, data={"slot": slot, "quantity": quantity}, error_message=None
+            success=True,
+            data={"slot": slot, "quantity": quantity, "item_id": item_id, "unit_price": unit_price},
+            error_message=None,
         )
 
 
@@ -43,7 +57,7 @@ class CommerceSellPacketValidator:
         """Valida venta al mercader.
 
         Returns:
-            ValidationResult con slot y cantidad o error.
+            ValidationResult con slot, cantidad, objeto y precio unitario o error.
         """
         slot = ValidationHelpers.read_slot(
             context,

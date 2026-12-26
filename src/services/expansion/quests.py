@@ -6,9 +6,9 @@ from typing import TYPE_CHECKING, Any, cast
 
 from src.models.item_constants import MAX_PLAYER_GOLD
 from src.services.combat.spell_components import take_materials
+from src.services.expansion.factions import prestige
 from src.services.expansion.pages import QUEST_ROW_BUDGET, bounded_pages
 from src.services.player_progression import level_changes
-from src.utils.gold_atomic import operation_id
 from src.utils.redis_config import RedisKeys
 from src.utils.resource_transaction import Decision, Resource, Snapshot, transact
 from src.utils.slot_plan import SlotPlan
@@ -17,11 +17,9 @@ if TYPE_CHECKING:
     from src.core.dependency_container import DependencyContainer
     from src.models.npc import NPC
     from src.services.expansion.catalog import ExpansionCatalog, Quest
-    from src.services.expansion.factions import FactionService
 
 MAX_ACTIVE = 5
 PAGE_SIZE = 2
-EVENT_RETENTION = 604800
 NPC_CONVERSATION_RANGE = 2
 MAX_CHARACTER_EXPERIENCE = 2147483647
 
@@ -42,11 +40,9 @@ def decode_progress(value: str | None) -> dict[str, Any]:
 class QuestService:
     """No acepta cantidades de progreso, premios ni bajas suministradas por clientes."""
 
-    def __init__(
-        self, deps: DependencyContainer, catalog: ExpansionCatalog, factions: FactionService
-    ) -> None:
+    def __init__(self, deps: DependencyContainer, catalog: ExpansionCatalog) -> None:
         """Comparte catálogos e infraestructura ya inicializados."""
-        self.deps, self.catalog, self.factions = deps, catalog, factions
+        self.deps, self.catalog = deps, catalog
 
     def requirements(self, quest: Quest, stats: dict[str, str], journal: dict[str, str]) -> bool:
         """Comprueba los requisitos sobre el snapshot observado.
@@ -352,73 +348,6 @@ class QuestService:
         )
         return {
             keys["bag"]: bag.fields(),
-            keys["stats"]: {**enriched, **levels, **self.factions.prestige(stats, "quest_claim")},
+            keys["stats"]: {**enriched, **levels, **prestige(self.catalog, stats, "quest_claim")},
             keys["skills"]: skills,
         }
-
-    async def record_kill(self, npc: NPC, user: int) -> None:
-        """Atribuye sólo el golpe final del jugador, una vez por instancia y mismo mapa."""
-        if user < 1 or npc.is_tamed or npc.summoned_by_user_id:
-            return
-        journal_key, event_key = f"quests:{user}", f"quest-event:{npc.instance_id}"
-        stats_key, position_key, npc_key = (
-            RedisKeys.player_user_stats(user),
-            RedisKeys.player_position(user),
-            RedisKeys.npc_instance(npc.instance_id),
-        )
-
-        def decide(snapshot: Snapshot) -> Decision:
-            event = cast("dict[str, str]", snapshot[event_key])
-            instance = cast("dict[str, str]", snapshot[npc_key])
-            position = cast("dict[str, str]", snapshot[position_key])
-            if (
-                event.get("credited")
-                or not instance
-                or int(instance.get("hp", 1)) > 0
-                or int(position.get("map", 0)) != npc.map_id
-            ):
-                return Decision({"applied": False}, {})
-            journal = cast("dict[str, str]", snapshot[journal_key])
-            changes = {}
-            for key, saved in journal.items():
-                quest = self.catalog.quests.get(key)
-                current = decode_progress(saved)
-                if not quest or current["status"] != "active":
-                    continue
-                progress = list(current["progress"])
-                for index, objective in enumerate(quest.objectives):
-                    if objective.kind == "kill" and objective.target == npc.npc_id:
-                        progress[index] = min(objective.quantity, int(progress[index]) + 1)
-                state = (
-                    "completed"
-                    if all(progress[i] >= obj.quantity for i, obj in enumerate(quest.objectives))
-                    else "active"
-                )
-                changes[key] = json.dumps(
-                    {**current, "progress": progress, "status": state}, separators=(",", ":")
-                )
-            stats = cast("dict[str, str]", snapshot[stats_key])
-            return Decision(
-                {"applied": True},
-                {
-                    journal_key: changes,
-                    event_key: {"credited": str(user)},
-                    stats_key: self.factions.prestige(stats, "npc_kill")
-                    if npc.is_hostile and not npc.summoned_by_user_id
-                    else {},
-                },
-            )
-
-        await transact(
-            self.deps.redis_client.redis,
-            (
-                Resource(journal_key, "hash"),
-                Resource(event_key, "hash", ttl_seconds=EVENT_RETENTION),
-                Resource(stats_key, "hash"),
-                Resource(position_key, "hash"),
-                Resource(npc_key, "hash"),
-            ),
-            operation_id(),
-            {"npc_kill": npc.instance_id, "user": user},
-            decide,
-        )

@@ -244,7 +244,9 @@ class SpellPlan:
             )
         effects = self._effects(target_changes, bool(request.target_player))
         if not request.target_player and hp > 0 and int(target_changes.get("hp", hp)) <= 0:
-            target_changes.update(death_changes(0, request.user_id, now=self.now))
+            target_changes.update(
+                death_changes(0, request.user_id, now=self.now, stats=source, position=position)
+            )
         if hp > 0 and int(target_changes.get(hp_field, hp)) <= 0 and source_key != target_key:
             source_changes.update(kill_changes(source, target, player=bool(request.target_player)))
         if self.spell.get("poisons") and request.target_player:

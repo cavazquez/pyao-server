@@ -91,6 +91,7 @@ def mock_message_sender() -> MagicMock:
     """Mock de MessageSender."""
     sender = MagicMock()
     sender.send_console_msg = AsyncMock()
+    sender.send_pos_update = AsyncMock()
     sender.send_meditate_toggle = AsyncMock()
     sender.send_create_fx = AsyncMock()
     sender.console = MagicMock()
@@ -160,6 +161,7 @@ async def test_handle_no_player_repo(
 
 @pytest.mark.asyncio
 async def test_handle_immobilized_player(
+    mock_message_sender: MagicMock,
     walk_handler: WalkCommandHandler,
     mock_player_repo: MagicMock,
 ) -> None:
@@ -173,6 +175,7 @@ async def test_handle_immobilized_player(
     assert result.success is False
     assert result.error_message is not None
     assert "inmovilizado" in result.error_message.lower()
+    mock_message_sender.send_pos_update.assert_awaited_once_with(50, 50)
 
 
 @pytest.mark.asyncio
@@ -193,6 +196,7 @@ async def test_handle_immobilized_expired(
 
 @pytest.mark.asyncio
 async def test_handle_no_stamina(
+    mock_message_sender: MagicMock,
     walk_handler: WalkCommandHandler,
     mock_stamina_service: MagicMock,
 ) -> None:
@@ -205,6 +209,7 @@ async def test_handle_no_stamina(
     assert result.success is False
     assert result.error_message is not None
     assert "stamina" in result.error_message.lower()
+    mock_message_sender.send_pos_update.assert_awaited_once_with(50, 50)
 
 
 @pytest.mark.asyncio
@@ -567,6 +572,7 @@ async def test_walk_burst_has_one_position_change_and_one_stamina_charge(
     assert sum(result.success for result in results) == 1
     assert mock_player_repo.set_position.await_count == 1
     assert mock_stamina_service.consume_stamina.await_count == 1
+    assert walk_handler.message_sender.send_pos_update.await_count == 19
     now[0] += 0.2
     assert (await walk_handler.handle(WalkCommand(1, 2))).success
     assert mock_player_repo.set_position.await_count == 2

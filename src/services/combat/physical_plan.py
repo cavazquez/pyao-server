@@ -393,7 +393,7 @@ class PhysicalPlan:
                 ),
             }
             if request.target_player
-            else death_changes(hp, user, now=self.now)
+            else death_changes(hp, user, now=self.now, stats=source, position=position)
         )
         if request.target_npc and amount > 0:
             cast("dict[str, str]", writes[target_key]).update(claim_changes(target, user, self.now))

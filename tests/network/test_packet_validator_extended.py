@@ -379,17 +379,36 @@ class TestValidateCommerceBuyPacket:
 
     def test_commerce_buy_valid(self) -> None:
         """Test con datos válidos."""
-        data = bytes([40, 10]) + struct.pack("<H", 5)  # slot=10, quantity=5
+        data = struct.pack("<BBhhi", 40, 10, 5, 37, 100_000)
         reader = PacketReader(data)
         validator = PacketValidator(reader)
         result = validate_registered_packet(validator, ClientPacketID.COMMERCE_BUY)
 
         assert result.success is True
-        assert result.data == {"slot": 10, "quantity": 5}
+        assert result.data == {"slot": 10, "quantity": 5, "item_id": 37, "unit_price": 100_000}
+
+    def test_commerce_buy_invalid_offer(self) -> None:
+        """Ni la compra antigua ni IDs, precios o casillas inválidos crean una compra."""
+        packet = struct.pack("<BBhhi", 40, 10, 5, 37, 25)
+        invalid = [packet[:end] for end in range(4, len(packet))]
+        invalid.extend(
+            struct.pack("<BBhhi", 40, slot, 5, item, price)
+            for slot, item, price in [
+                (21, 37, 25),
+                (1, 0, 25),
+                (1, -1, 25),
+                (1, 37, 0),
+                (1, 37, -1),
+            ]
+        )
+        for data in invalid:
+            validator = PacketValidator(PacketReader(data))
+            result = validate_registered_packet(validator, ClientPacketID.COMMERCE_BUY)
+            assert not result.success
 
     def test_commerce_buy_invalid_quantity(self) -> None:
         """Test con cantidad inválida."""
-        data = bytes([40, 10]) + struct.pack("<H", 20000)  # quantity > 10000
+        data = struct.pack("<BBhhi", 40, 10, 20000, 37, 25)
         reader = PacketReader(data)
         validator = PacketValidator(reader)
         result = validate_registered_packet(validator, ClientPacketID.COMMERCE_BUY)

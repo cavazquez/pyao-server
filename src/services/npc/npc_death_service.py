@@ -8,6 +8,8 @@ from weakref import WeakValueDictionary
 from src.services.npc.loot_table_service import LootTableService
 from src.services.npc.rewards.experience import ExperienceComponent
 from src.services.npc.rewards.settlement import settle_rewards
+from src.utils.npc_death_index import migrate_deaths, recovery_batch, recovery_state
+from src.utils.redis_config import RedisKeys
 
 if TYPE_CHECKING:
     from src.game.map_manager import MapManager
@@ -16,7 +18,6 @@ if TYPE_CHECKING:
     from src.models.npc import NPC
     from src.repositories.npc_repository import NPCRepository
     from src.repositories.player_repository import PlayerRepository
-    from src.services.expansion.quests import QuestService
     from src.services.multiplayer_broadcast_service import MultiplayerBroadcastService
     from src.services.npc.npc_respawn_service import NPCRespawnService
     from src.services.npc.random_spawn_service import RandomSpawnService
@@ -49,10 +50,8 @@ class NPCDeathService:
         self.item_catalog = item_catalog or self.loot_table_service.catalog
         self.npc_respawn_service, self.party_service = npc_respawn_service, party_service
         self.random_spawn_service = random_spawn_service
-        self.quest_service: QuestService | None = None
         self._experience = ExperienceComponent(self)
         self._locks: WeakValueDictionary[str, asyncio.Lock] = WeakValueDictionary()
-        self._recovery_cursor = 0
 
     def _drop_positions(self, npc: NPC) -> tuple[tuple[int, int], ...]:
         candidates = [
@@ -74,13 +73,32 @@ class NPCDeathService:
         death_reason: str = "combate",
     ) -> None:
         """Lee la instancia actual y no paga ni retira una instancia viva/ya retirada."""
-        lock = self._locks.setdefault(npc.instance_id, asyncio.Lock())
+        await self._settle_instance(
+            npc.instance_id, killer_user_id, experience, message_sender, death_reason
+        )
+
+    async def _settle_instance(
+        self,
+        instance: str,
+        killer_user_id: int,
+        experience: int | None,
+        message_sender: MessageSender | None,
+        death_reason: str,
+        *,
+        bootstrap: bool = False,
+    ) -> None:
+        lock = self._locks.setdefault(instance, asyncio.Lock())
         async with lock:
-            current = await self.npc_repo.get_npc(npc.instance_id)
-            if current is None or current.hp > 0:
+            state = (
+                await recovery_state(self.npc_repo.redis.redis, instance, bootstrap=bootstrap)
+                if experience is None
+                else await self.npc_repo.redis.hgetall(RedisKeys.npc_instance(instance))
+            )
+            if not state or int(state.get("hp", 1)) > 0:
                 return
-            state = await self.npc_repo.redis.hgetall(f"npc:instance:{npc.instance_id}")
+            current = self.npc_repo.decode_instance(state)
             killer = int(state.get("death_killer", killer_user_id))
+            award = current.level * 10 if experience is None else experience
             positions = self._drop_positions(current)
             result = await self.map_manager.apply_ground_operation(
                 current.map_id,
@@ -91,7 +109,7 @@ class NPCDeathService:
                     self.npc_repo.redis.redis,
                     current,
                     killer,
-                    experience,
+                    award,
                     self.loot_table_service,
                     positions,
                 ),
@@ -102,8 +120,6 @@ class NPCDeathService:
                 return
             if result["applied"]:
                 await self._experience.publish(current, killer, result, message_sender)
-                if self.quest_service and killer > 0:
-                    await self.quest_service.record_kill(current, killer)
             if state.get("skip_respawn") == "1":
                 # Un cadáver retenido al iniciar ya no pertenece al mundo regenerado.
                 # Su CharIndex puede haber sido reutilizado por un NPC vivo.
@@ -132,32 +148,25 @@ class NPCDeathService:
         )
 
     async def recover_pending(self, *, all_records: bool = False, bootstrap: bool = False) -> None:
-        """Recupera caídas entre HP y liquidación, también antes de regenerar NPCs al iniciar."""
+        """Recupera caídas entre HP y liquidación antes de regenerar los NPCs y durante el juego.
+
+        Raises:
+            RuntimeError: Si no se confirma una baja al arrancar.
+            OSError: Ante una interrupción del almacenamiento durante el arranque.
+            ValueError: Si los datos de arranque no son válidos.
+            KeyError: Si al arrancar faltan campos obligatorios.
+            IndexError: Si un registro inicial está incompleto.
+        """
         redis = self.npc_repo.redis.redis
-        while True:
-            self._recovery_cursor, keys = await redis.scan(
-                self._recovery_cursor, match="npc:instance:*", count=RECOVERY_BATCH
-            )
-            async with redis.pipeline(transaction=False) as pipe:
-                for key in keys:
-                    pipe.hgetall(key)
-                states = await pipe.execute()
-            for state in states:
-                if (
-                    state.get("death_state") not in {"pending", "complete"}
-                    or int(state.get("hp", 1)) > 0
-                ):
-                    continue
-                npc = await self.npc_repo.get_npc(state["instance_id"])
-                if npc:
-                    if bootstrap:
-                        await redis.hset(f"npc:instance:{npc.instance_id}", "skip_respawn", "1")
-                    await self.handle_npc_death(
-                        npc,
-                        int(state.get("death_killer", 0)),
-                        npc.level * 10,
-                        None,
-                        death_reason="recuperación durable",
-                    )
-            if not all_records or self._recovery_cursor == 0:
-                return
+        if bootstrap:
+            await migrate_deaths(redis, RECOVERY_BATCH)
+        for instance in await recovery_batch(redis, None if all_records else RECOVERY_BATCH):
+            try:
+                await self._settle_instance(
+                    instance, 0, None, None, "recuperación durable", bootstrap=bootstrap
+                )
+            except RuntimeError, OSError, ValueError, KeyError, IndexError:
+                if bootstrap:
+                    # No regenerar el mundo si no se pudo proteger un cadáver anterior.
+                    raise
+                logger.exception("Baja de NPC %s retenida para reintento", instance)

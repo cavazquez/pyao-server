@@ -1,8 +1,8 @@
 # Canales del par PyAO
 
-Estado: preparación de Homebrew, APT y WinGet para RC5. Microsoft Store queda
-aplazada por decisión del mantenedor. Las recetas todavía no acreditan un canal
-publicado: los indicadores se cambian sólo después de verificar la publicación.
+El [manifiesto de Homebrew y APT](https://github.com/cavazquez/homebrew-pyao/blob/main/channel-manifest.json)
+indica la versión de sus recetas. Verificar la instalación desde cada canal
+antes de actualizar los indicadores de publicación.
 
 ## Candidatos y procedencia
 
@@ -73,9 +73,10 @@ requiere una huella completa y un almacén GPG explícito; genera clave pública
 artefactos. La comprobación de firma y una instalación desde el repositorio
 publicado preceden al cambio del indicador APT.
 
-Después de probar el par y publicar las releases coordinadas se publican el tap,
-el repositorio APT firmado y las propuestas WinGet. Los enlaces y estados reales
-quedan en sus issues. Microsoft Store y las botas permanecen pendientes.
+La promoción del tap y del repositorio APT firmado es independiente de la
+entrega de GitHub y Snap. Las propuestas de WinGet para el
+[servidor](https://github.com/microsoft/winget-pkgs/pull/458433) y el
+[cliente](https://github.com/microsoft/winget-pkgs/pull/458434) se cerraron sin integrar.
 
 ## Servicio Debian opcional
 

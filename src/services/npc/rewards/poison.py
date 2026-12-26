@@ -23,7 +23,10 @@ async def poison_tick(redis: Redis, npc: NPC, now: float, interval: float) -> di
     key = RedisKeys.npc_instance(npc.instance_id)
     user = npc.poisoned_by_user_id
     user_key = RedisKeys.player_user_stats(user)
-    resources = (Resource(key, "hash"), *((Resource(user_key, "hash"),) if user > 0 else ()))
+    position_key = RedisKeys.player_position(user)
+    resources = (Resource(key, "hash"),)
+    if user > 0:
+        resources += (Resource(user_key, "hash"), Resource(position_key, "hash"))
 
     def decide(snapshot: Snapshot) -> Decision:
         state = cast("dict[str, str]", snapshot[key])
@@ -41,13 +44,14 @@ async def poison_tick(redis: Redis, npc: NPC, now: float, interval: float) -> di
         if now < float(state.get("poison_next_tick", 0)):
             return Decision(result, {})
         new_hp = max(0, hp - 5)
+        stats = cast("dict[str, str]", snapshot.get(user_key) or {})
+        position = cast("dict[str, str]", snapshot.get(position_key) or {})
+        changes = death_changes(new_hp, user, now=now, stats=stats, position=position)
         writes: dict[str, str | dict[str, str] | set[str]] = {
-            key: {**death_changes(new_hp, user, now=now), "poison_next_tick": str(now + interval)}
+            key: {**changes, "poison_next_tick": str(now + interval)}
         }
-        if new_hp == 0 and user > 0 and snapshot[user_key]:
-            writes[user_key] = kill_changes(
-                cast("dict[str, str]", snapshot[user_key]), state, player=False
-            )
+        if new_hp == 0 and user > 0 and stats:
+            writes[user_key] = kill_changes(stats, state, player=False)
         return Decision({**result, "applied": True, "new_hp": new_hp, "died": new_hp == 0}, writes)
 
     return await transact(

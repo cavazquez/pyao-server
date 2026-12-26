@@ -36,10 +36,14 @@ class CommerceBuyData:
     Attributes:
         slot: Slot del inventario del mercader.
         quantity: Cantidad a comprar (>0).
+        item_id: Objeto que vio el jugador.
+        unit_price: Precio por unidad que confirmó.
     """
 
     slot: int
     quantity: int
+    item_id: int
+    unit_price: int
 
 
 @dataclass

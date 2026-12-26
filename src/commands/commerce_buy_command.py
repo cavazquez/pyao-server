@@ -15,12 +15,16 @@ class CommerceBuyCommand(Command):
         user_id: ID del jugador que compra.
         slot: Slot del mercader a comprar.
         quantity: Cantidad a comprar.
+        item_id: Objeto que vio el jugador.
+        unit_price: Precio aceptado por unidad.
         timestamp: Timestamp del comando.
     """
 
     user_id: int
     slot: int
     quantity: int
+    item_id: int
+    unit_price: int
     timestamp: float | None = None
     operation_id: str = field(default_factory=new_operation_id)
 

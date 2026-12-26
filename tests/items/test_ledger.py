@@ -247,7 +247,9 @@ async def test_merchant_sale_buyback_and_restock_keep_old_instances(redis_client
     )
 
     async def trade(action, slot):
-        request = NpcTradeRequest(1, 7, slot, 1, action)
+        request = NpcTradeRequest(
+            1, 7, slot, 1, action, item_id=2, unit_price=ITEMS_CATALOG[2].value
+        )
         result = await transact(
             redis,
             resources,

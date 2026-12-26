@@ -71,9 +71,9 @@ async def rewards(redis_client, monkeypatch):
         ),
     )
 
-    async def spawn(*, x=50, hp=0, level=10, tamed=False, summoned=0):
+    async def spawn(*, x=50, hp=0, level=10, tamed=False, summoned=0, npc_id=505):
         npc = await npcs.create_npc_instance(
-            npc_id=505,
+            npc_id=npc_id,
             char_index=10000 + x,
             map_id=2,
             x=x,

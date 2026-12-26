@@ -14,12 +14,14 @@ from src.repositories.npc_repository import NPCRepository
 from src.repositories.player_repository import PlayerRepository
 from src.services.ground_transfer import GroundRequest, transfer_ground
 from src.services.npc.loot_table_service import LootTableService
-from src.services.npc.rewards.settlement import death_changes, settle_rewards
+from src.services.npc.rewards.poison import poison_tick
+from src.services.npc.rewards.settlement import settle_rewards
 from src.services.nutrition import NutritionRule, consume_nutrition
 from src.utils.durability import require_durable
 from src.utils.gold_atomic import operation_id
 from src.utils.ground_state import GroundState, stack_identity
 from src.utils.ground_storage import encode_fields, read_ground
+from src.utils.npc_death_index import DEATHS, recovery_batch
 from src.utils.redis_client import RedisClient
 from src.utils.redis_config import RedisKeys
 
@@ -48,7 +50,7 @@ async def candidate(repository: NPCRepository, policy: LootTableService) -> NPC:
     """
     for _ in range(MAX_FIXTURE_ATTEMPTS):
         npc = await repository.create_npc_instance(
-            npc_id=505,
+            npc_id=500,
             char_index=10001,
             map_id=MAP_ID,
             x=50,
@@ -58,7 +60,7 @@ async def candidate(repository: NPCRepository, policy: LootTableService) -> NPC:
             description="No pertenece a un mundo productivo",
             body_id=14,
             head_id=0,
-            hp=0,
+            hp=5,
             max_hp=100,
             level=100,
             is_hostile=True,
@@ -76,8 +78,15 @@ async def candidate(repository: NPCRepository, policy: LootTableService) -> NPC:
             == "equipment"
             for i, _ in rolled
         ):
-            await repository.redis.hset(
-                RedisKeys.npc_instance(npc.instance_id), mapping=death_changes(0, 1)
+            now = time.time()
+            npc.poisoned_until, npc.poisoned_by_user_id = now + 60, 1
+            await repository.update_npc_poisoned_until(npc.instance_id, npc.poisoned_until, 1)
+            result = await poison_tick(repository.redis.redis, npc, now, 2)
+            require(result["died"], "Daño letal confirmado")
+            npc.hp = 0
+            require(
+                await recovery_batch(repository.redis.redis, 128) == [npc.instance_id],
+                "La baja está indexada antes de liquidar la recompensa",
             )
             return npc
         await repository.remove_npc(npc.instance_id)
@@ -107,6 +116,15 @@ async def prepare(config: RedisConfig) -> str:
                 },
             )
             await PlayerRepository(client).set_position(user, *DROP_POSITION, MAP_ID, 3)
+        await client.hset(
+            RedisKeys.player_user_stats(1),
+            mapping={"faction_id": "royal", "faction_prestige": "24"},
+        )
+        await client.hset(
+            "quests:1",
+            "senderos-seguros",
+            json.dumps({"status": "active", "progress": [0], "accepted_at": time.time()}),
+        )
         npc = await candidate(NPCRepository(client), LootTableService())
         await client.hset(
             RedisKeys.npc_instance(npc.instance_id), "fixture_food_operation", operation_id()
@@ -130,6 +148,7 @@ async def prepare(config: RedisConfig) -> str:
             client.redis, npc, 1, EXPERIENCE, LootTableService(), (DROP_POSITION,)
         )
         require(not result["settled"] and result["pending"], "Plan pendiente por capacidad")
+        await _verify_credit(client, 0)
         require(
             await client.hget(RedisKeys.player_user_stats(1), "experience") == "0", "Sin XP parcial"
         )
@@ -146,6 +165,15 @@ async def prepare(config: RedisConfig) -> str:
         await client.disconnect()
 
 
+async def _verify_credit(client: RedisClient, kills: int) -> None:
+    journal = json.loads(await client.hget("quests:1", "senderos-seguros") or "{}")
+    require(journal.get("progress") == [kills], "Progreso exacto de la misión")
+    require(
+        await client.hget(RedisKeys.player_user_stats(1), "faction_prestige") == str(24 + kills),
+        "Prestigio exacto de la facción",
+    )
+
+
 async def recover(config: RedisConfig, identity: str) -> dict[str, Any]:
     """Recupera, disputa cada pila entre dos jugadores y vuelve a reproducir la muerte.
 
@@ -156,6 +184,8 @@ async def recover(config: RedisConfig, identity: str) -> dict[str, Any]:
     await client.connect(config, seed_defaults=False)
     try:
         repository, policy = NPCRepository(client), LootTableService()
+        require(await recovery_batch(client.redis, 128) == [identity], "Índice recuperado de AOF")
+        await _verify_credit(client, 0)
         npc = await repository.get_npc(identity)
         require(npc is not None, "Cadáver y plan recuperados de AOF")
         assert npc is not None  # ruff: ignore[assert] - diagnóstico ya comprobado por require.
@@ -234,6 +264,7 @@ async def recover(config: RedisConfig, identity: str) -> dict[str, Any]:
                 )
         xp = await client.hget(RedisKeys.player_user_stats(1), "experience")
         require(xp == str(EXPERIENCE), "XP acreditada una sola vez")
+        await _verify_credit(client, 1)
         require(
             not (await read_ground(client.redis, MAP_ID)).tile(*DROP_POSITION),
             "Replay no regenera pilas recogidas",
@@ -254,6 +285,7 @@ async def verify(config: RedisConfig, identity: str, before: dict[str, Any]) -> 
     client = RedisClient()
     await client.connect(config, seed_defaults=False)
     try:
+        require(await recovery_batch(client.redis, 128) == [identity], "Retiro pendiente de AOF")
         npc = await NPCRepository(client).get_npc(identity)
         require(npc is not None, "Cadáver completo recuperado")
         assert npc is not None  # ruff: ignore[assert] - se requiere una instancia para el replay.
@@ -295,6 +327,9 @@ async def verify(config: RedisConfig, identity: str, before: dict[str, Any]) -> 
             not (await read_ground(client.redis, MAP_ID)).tile(*DROP_POSITION),
             "Suelo sin duplicados tras AOF",
         )
+        await _verify_credit(client, 1)
+        await NPCRepository(client).remove_npc(identity)
+        require(not await client.redis.zcard(DEATHS), "Índice sin cadáveres después del retiro")
     finally:
         await client.disconnect()
 
@@ -320,6 +355,8 @@ def main() -> None:
             {
                 "pending_plan_recovered": True,
                 "single_roll_and_xp": True,
+                "single_quest_and_prestige": True,
+                "death_index_recovered": True,
                 "two_competing_pickups_per_stack": True,
                 "two_aof_sigkill_recoveries": True,
                 "production_data_used": False,

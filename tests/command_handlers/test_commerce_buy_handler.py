@@ -75,14 +75,14 @@ async def test_handle_buy_success(
         message_sender=mock_message_sender,
     )
 
-    command = CommerceBuyCommand(user_id=1, slot=1, quantity=1)
+    command = CommerceBuyCommand(user_id=1, slot=1, quantity=1, item_id=37, unit_price=25)
     result = await handler.handle(command)
 
     assert result.success is True
     assert result.data is not None
     assert result.data["npc_id"] == 123
     mock_commerce_service.buy_item.assert_called_once_with(
-        1, 123, 1, 1, operation_id=command.operation_id
+        1, 123, 1, 1, item_id=37, unit_price=25, operation_id=command.operation_id
     )
 
 
@@ -105,7 +105,7 @@ async def test_handle_buy_no_merchant(
         message_sender=mock_message_sender,
     )
 
-    command = CommerceBuyCommand(user_id=1, slot=1, quantity=1)
+    command = CommerceBuyCommand(user_id=1, slot=1, quantity=1, item_id=37, unit_price=25)
     result = await handler.handle(command)
 
     assert result.success is False
@@ -133,12 +133,14 @@ async def test_handle_buy_failure(
         message_sender=mock_message_sender,
     )
 
-    command = CommerceBuyCommand(user_id=1, slot=1, quantity=1)
+    command = CommerceBuyCommand(user_id=1, slot=1, quantity=1, item_id=37, unit_price=25)
     result = await handler.handle(command)
 
     assert result.success is False
     assert result.error_message is not None
     assert "insuficiente" in result.error_message
+    mock_commerce_service.notify_merchant.assert_awaited_once_with(mock_message_sender, 123, 1)
+    mock_message_sender.send_update_gold.assert_not_awaited()
 
 
 @pytest.mark.asyncio

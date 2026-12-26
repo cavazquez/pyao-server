@@ -20,6 +20,25 @@ def _map_manager(mock_senders: dict[int, MagicMock] | None = None) -> MagicMock:
 
 
 @pytest.mark.asyncio
+async def test_leader_survives_membership_changes(redis_client):
+    """Recargar y modificar la lista de miembros conserva la ficha entera del líder."""
+    repo = ClanRepository(redis_client)
+    clan = Clan(clan_id=7, name="Prueba", leader_id=3, leader_username="Lider")
+    leader = clan.members[3]
+    leader.level, leader.contribution, leader.is_online = 50, 345, False
+    await repo.save_clan(clan)
+    current = await repo.get_clan(7)
+    assert current
+    assert current.members[3] == leader
+    current.members[4] = ClanMember(user_id=4, username="Otro", level=10)
+    await repo.save_clan(current)
+    saved = await repo.get_clan(7)
+    assert saved
+    assert saved.members == current.members
+    assert saved.members[3] == leader
+
+
+@pytest.mark.asyncio
 async def test_leave_clan_clears_redis_entries(redis_client):
     """Ensure leaving a clan removes membership data from Redis."""
     clan_repo = ClanRepository(redis_client)

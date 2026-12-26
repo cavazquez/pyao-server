@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, cast
 from redis.exceptions import WatchError
 
 from src.models.npc import NPC
+from src.utils.npc_death_index import enqueue_death_index
 from src.utils.pet_index import enqueue_pet_index, owner_key, pet_owner
 from src.utils.redis_config import RedisKeys
 
@@ -249,10 +250,10 @@ class NPCRepository:
         if not result:
             return None
 
-        return self._from_data(result)
+        return self.decode_instance(result)
 
     @staticmethod
-    def _from_data(result: dict[str, str]) -> NPC:
+    def decode_instance(result: dict[str, str]) -> NPC:
         """Decodifica una instancia, tanto individual como obtenida por lote.
 
         Returns:
@@ -323,7 +324,7 @@ class NPCRepository:
             await self._prune_owner_index(user_id, stale)
         now = time.time()
         return [
-            self._from_data(row)
+            self.decode_instance(row)
             for row in rows
             if pet_owner(row) == user_id
             and (
@@ -396,7 +397,7 @@ class NPCRepository:
         npcs: list[NPC] = []
         for offset in range(0, len(instances), 256):
             rows = await self._read_many(instances[offset : offset + 256])
-            npcs.extend(self._from_data(row) for row in rows if row)
+            npcs.extend(self.decode_instance(row) for row in rows if row)
         return npcs
 
     async def update_npc_position(self, instance_id: str, x: int, y: int, heading: int) -> None:
@@ -521,9 +522,9 @@ class NPCRepository:
                             pipe.srem(owner_key(user), instance)
                     else:
                         pipe.hset(key, mapping=cast("Mapping[EncodableT, EncodableT]", changes))
-                    enqueue_pet_index(
-                        pipe, instance, before, {} if changes is None else {**before, **changes}
-                    )
+                    after = {} if changes is None else {**before, **changes}
+                    enqueue_pet_index(pipe, instance, before, after)
+                    enqueue_death_index(pipe, instance, before, after)
                     await pipe.execute()
                 except WatchError:
                     continue

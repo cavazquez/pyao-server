@@ -1,5 +1,5 @@
 {
-  "version": "pyao-1.0-draft.2",
+  "version": "pyao-1.0-draft.3",
   "byte_order": "little",
   "string_encoding": "iso-8859-1",
   "string_length": "u16_bytes",
@@ -707,13 +707,25 @@
             "name": "slot",
             "type": "u8",
             "min": 1,
-            "max": 30
+            "max": 20
           },
           {
             "name": "quantity",
             "type": "i16",
             "min": 1,
             "max": 10000
+          },
+          {
+            "name": "item_id",
+            "type": "i16",
+            "min": 1,
+            "max": 32767
+          },
+          {
+            "name": "unit_price",
+            "type": "i32",
+            "min": 1,
+            "max": 2147483647
           }
         ]
       },

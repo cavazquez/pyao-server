@@ -93,6 +93,7 @@ class WalkCommandHandler(CommandHandler):
         # Validar movimiento
         can_move, error_msg = await self.validation_handler.validate_movement(user_id)
         if not can_move:
+            await self._correct_prediction(user_id)
             return CommandResult.error(error_msg or "No se puede mover")
 
         # Obtener posición actual
@@ -116,7 +117,15 @@ class WalkCommandHandler(CommandHandler):
 
         if success:
             return CommandResult.ok(data=data)
+        await self.message_sender.send_pos_update(current_x, current_y)
         return CommandResult.error(error_msg or "Error al ejecutar movimiento")
+
+    async def _correct_prediction(self, user_id: int) -> None:
+        """Reconcilia sólo al actor con su última posición confirmada al rechazar WALK."""
+        if self.player_repo:
+            position = await self.player_repo.get_position(user_id)
+            if position:
+                await self.message_sender.send_pos_update(position["x"], position["y"])
 
     async def handle(self, command: Command) -> CommandResult:
         """Reserva la cadencia antes de leer estado o consumir recursos.
@@ -127,6 +136,7 @@ class WalkCommandHandler(CommandHandler):
         if not isinstance(command, WalkCommand):
             return CommandResult.error("Comando inválido: se esperaba WalkCommand")
         if not self.action_cadence.claim(command.user_id, "walk"):
+            await self._correct_prediction(command.user_id)
             return CommandResult.error("Acción demasiado frecuente")
         try:
             return await self._handle_accepted(command)

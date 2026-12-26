@@ -27,6 +27,8 @@ class TaskCommerceBuy(Task):
         message_sender: MessageSender,
         slot: int,
         quantity: int,
+        item_id: int,
+        unit_price: int,
         commerce_buy_handler: CommerceBuyCommandHandler | None = None,
         session_data: SessionState | None = None,
     ) -> None:
@@ -37,12 +39,16 @@ class TaskCommerceBuy(Task):
             message_sender: Enviador de mensajes.
             slot: Slot del mercader a comprar (ya validado).
             quantity: Cantidad a comprar (ya validada).
+            item_id: Objeto de la oferta aceptada.
+            unit_price: Precio unitario de la oferta aceptada.
             commerce_buy_handler: Handler para el comando de comprar item.
             session_data: Datos de sesión.
         """
         super().__init__(data, message_sender)
         self.slot = slot
         self.quantity = quantity
+        self.item_id = item_id
+        self.unit_price = unit_price
         self.commerce_buy_handler = commerce_buy_handler
         self.session_data: SessionState = {} if session_data is None else session_data
 
@@ -50,7 +56,7 @@ class TaskCommerceBuy(Task):
         """Procesa la compra de un item del mercader (solo parsing y delegación).
 
         Usa Command Pattern: parsea el packet, crea el comando y delega al handler.
-        Los datos (slot, quantity) ya fueron validados por TaskFactory.
+        Los datos de la oferta ya fueron validados por TaskFactory.
         """
         logger.debug(
             "Cliente %s intenta comprar: slot=%d, quantity=%d",
@@ -71,7 +77,13 @@ class TaskCommerceBuy(Task):
             return
 
         # Crear comando (solo datos)
-        command = CommerceBuyCommand(user_id=user_id, slot=self.slot, quantity=self.quantity)
+        command = CommerceBuyCommand(
+            user_id=user_id,
+            slot=self.slot,
+            quantity=self.quantity,
+            item_id=self.item_id,
+            unit_price=self.unit_price,
+        )
 
         # Delegar al handler (separación de responsabilidades)
         result = await self.commerce_buy_handler.handle(command)

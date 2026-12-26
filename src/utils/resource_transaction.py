@@ -29,6 +29,7 @@ from src.utils.ground_storage import (
     read_ground,
     validate_fields,
 )
+from src.utils.npc_death_index import enqueue_death_index
 from src.utils.pet_index import enqueue_pet_index
 
 if TYPE_CHECKING:
@@ -184,8 +185,8 @@ async def transact(  # ruff: ignore[too-many-statements, too-many-locals] - un s
 
     Las funciones de decisión no hacen I/O ni escriben fuera de esta transacción.
     Todas las claves de negocio deben estar declaradas entre los recursos.
-    Los índices de mascotas se derivan de las instancias observadas y se
-    actualizan con SADD/SREM dentro del mismo EXEC, sin reemplazar conjuntos.
+    Los índices de mascotas y bajas pendientes se derivan de las instancias
+    observadas y cambian dentro del mismo EXEC, sin reemplazar conjuntos.
 
     Returns:
         El resultado confirmado, idéntico en un reintento con el mismo ID y petición.
@@ -280,7 +281,7 @@ async def transact(  # ruff: ignore[too-many-statements, too-many-locals] - un s
                 )
                 pipe.multi()
                 _enqueue_writes(pipe, commit_by_key, decision.writes)
-                _enqueue_pet_indexes(pipe, commit_by_key, snapshot, decision.writes)
+                _enqueue_npc_indexes(pipe, commit_by_key, snapshot, decision.writes)
                 pipe.set(receipt_key, receipt_json, ex=receipt_ttl_seconds)
                 await pipe.execute()
             except WatchError, RedisConnectionError, RedisTimeoutError:
@@ -303,7 +304,7 @@ async def transact(  # ruff: ignore[too-many-statements, too-many-locals] - un s
     raise RuntimeError(msg)
 
 
-def _enqueue_pet_indexes(
+def _enqueue_npc_indexes(
     pipe: Pipeline,
     resources: dict[str, Resource],
     snapshot: Snapshot,
@@ -315,7 +316,9 @@ def _enqueue_pet_indexes(
             after = (
                 {} if value is None else value if resources[key].replace else {**before, **value}
             )
-            enqueue_pet_index(pipe, key.removeprefix("npc:instance:"), before, after)
+            instance = key.removeprefix("npc:instance:")
+            enqueue_pet_index(pipe, instance, before, after)
+            enqueue_death_index(pipe, instance, before, after)
 
 
 def _validate_writes(

@@ -72,7 +72,13 @@ class CommerceBuyCommandHandler(CommandHandler):
 
         # Ejecutar compra
         success, message = await self.commerce_service.buy_item(
-            user_id, npc_id, slot, quantity, operation_id=command.operation_id
+            user_id,
+            npc_id,
+            slot,
+            quantity,
+            item_id=command.item_id,
+            unit_price=command.unit_price,
+            operation_id=command.operation_id,
         )
 
         await self.commerce_service.notify_merchant(self.message_sender, npc_id, user_id)

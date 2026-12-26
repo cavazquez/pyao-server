@@ -58,6 +58,18 @@ class TestFixedLengthPackets:
         assert framer.next_packet() == bytes([ClientPacketID.PING])
         assert framer.next_packet() is None
 
+    def test_buy_waits_for_complete_offer_before_next_packet(self) -> None:
+        """Los cuatro bytes antiguos no bastan y el siguiente paquete conserva sus límites."""
+        packet = struct.pack("<BBhhi", ClientPacketID.COMMERCE_BUY, 1, 3, 37, 25)
+        ping = bytes([ClientPacketID.PING])
+        framer = PacketFramer()
+        framer.feed(packet[:4])
+        assert framer.next_packet() is None
+        framer.feed(packet[4:] + ping)
+        assert framer.next_packet() == packet
+        assert framer.next_packet() == ping
+        assert framer.next_packet() is None
+
     def test_walk_packet_is_two_bytes(self) -> None:
         framer = PacketFramer()
         framer.feed(bytes([ClientPacketID.WALK, 0x03]))
