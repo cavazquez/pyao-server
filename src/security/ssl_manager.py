@@ -140,6 +140,9 @@ class SSLManager:
 
         try:
             context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            # Godot 4.8 trata NewSessionTicket como un error al leer la partida
+            # (#642). Cada conexión negocia TLS completo, sin reanudar la sesión.
+            context.num_tickets = 0
             context.load_cert_chain(str(self._resolved_cert_path), str(self._resolved_key_path))
         except FileNotFoundError as exc:
             message = "No se encontró el archivo de certificado o clave privada"
@@ -167,6 +170,8 @@ class SSLManager:
             str(cert_path),
             "-subj",
             "/CN=localhost",
+            "-addext",
+            "subjectAltName=DNS:localhost,IP:127.0.0.1",
         ]
 
         try:

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import re
+import shutil
 import ssl
+import subprocess  # ruff: ignore[suspicious-subprocess-import]
 from pathlib import Path
 
 import pytest
@@ -113,6 +115,49 @@ def test_prepare_missing_files_without_autogen_raises(tmp_path: Path) -> None:
         manager.prepare()
 
 
+def test_generated_certificate_matches_local_endpoints(tmp_path: Path) -> None:
+    """Check the exact loopback names trusted by a new client and preserve the pair."""
+    openssl = shutil.which("openssl")
+    if not openssl:
+        pytest.skip("La generación de certificados locales requiere OpenSSL")
+    cert, key = tmp_path / "server.crt", tmp_path / "server.key"
+    manager = SSLManager(
+        enabled=True,
+        cert_path=None,
+        key_path=None,
+        default_cert_path=cert,
+        default_key_path=key,
+    )
+    manager.prepare()
+    assert manager.build_context() is not None
+    initial = (cert.read_bytes(), key.read_bytes())
+    manager.prepare()
+    assert (cert.read_bytes(), key.read_bytes()) == initial
+    for flag, host, valid in (
+        ("-verify_hostname", "localhost", True),
+        ("-verify_ip", "127.0.0.1", True),
+        ("-verify_ip", "192.0.2.1", False),
+        ("-verify_hostname", "other.invalid", False),
+    ):
+        result = subprocess.run(  # ruff: ignore[subprocess-without-shell-equals-true]
+            [
+                openssl,
+                "verify",
+                "-CAfile",
+                str(cert),
+                "-purpose",
+                "sslserver",
+                flag,
+                host,
+                str(cert),
+            ],
+            capture_output=True,
+            timeout=10,
+            check=False,
+        )
+        assert (result.returncode == 0) is valid, (host, result.stderr)
+
+
 def test_build_context_loads_cert_chain(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Verify build_context loads certificate chain into SSL context."""
     created_contexts: list[DummyContext] = []
@@ -120,6 +165,7 @@ def test_build_context_loads_cert_chain(monkeypatch: pytest.MonkeyPatch, tmp_pat
     class DummyContext:
         def __init__(self, protocol: int) -> None:
             self.protocol = protocol
+            self.num_tickets = 2
             self.loaded: tuple[str, str] | None = None
 
         def load_cert_chain(self, certfile: str, keyfile: str) -> None:
@@ -155,6 +201,7 @@ def test_build_context_loads_cert_chain(monkeypatch: pytest.MonkeyPatch, tmp_pat
 
     assert isinstance(context, DummyContext)
     assert context.protocol == ssl.PROTOCOL_TLS_SERVER
+    assert context.num_tickets == 0
     assert context.loaded == (str(cert_path.resolve()), str(key_path.resolve()))
     assert created_contexts == [context]
 

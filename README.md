@@ -79,6 +79,13 @@ export PYAO_REDIS__PASSWORD_FILE=/ruta/privada/redis-password
 uv run --locked pyao-server --ssl --host 127.0.0.1 --port 7666
 ```
 
+Al iniciar por primera vez con `--ssl`, el certificado local generado cubre
+`localhost` y `127.0.0.1`. Para una prueba local, seleccioná el certificado
+público en el cliente. El servidor conserva los archivos existentes. Si el
+certificado anterior sólo incluye `localhost`, usá ese nombre o configurá un
+certificado nuevo que cubra la dirección elegida. La clave privada queda
+siempre en el servidor.
+
 Para otros equipos se debe configurar la dirección de escucha y la confianza del
 certificado TLS en el cliente. Las opciones `--ssl-cert` y `--ssl-key` permiten
 usar un certificado propio; ver [configuración](config/server.toml) y `--help`.
