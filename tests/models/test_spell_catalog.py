@@ -1,5 +1,6 @@
 """Tests para SpellCatalog."""
 
+from src.models.skills import MAX_SKILL_LEVEL
 from src.models.spell_catalog import SpellCatalog
 
 
@@ -16,6 +17,14 @@ class TestSpellCatalog:
         # Verificar que existe el Antídoto Mágico (ID: 1) y Dardo Mágico (ID: 2)
         assert catalog.spell_exists(1)  # Antídoto Mágico
         assert catalog.spell_exists(2)  # Dardo Mágico
+
+    def test_playable_spells_have_finite_fx(self) -> None:
+        """Los jugadores usan FX del catálogo de Godot y nunca un bucle infinito."""
+        catalog = SpellCatalog("data/spells.toml")
+        for spell in catalog.spells.values():
+            if spell["min_skill"] <= MAX_SKILL_LEVEL:
+                assert 1 <= spell["fx_grh"] <= 35, spell["name"]
+                assert spell["loops"] >= 0, spell["name"]
 
     def test_get_spell_data(self) -> None:
         """Test de obtener datos de un hechizo."""

@@ -346,6 +346,9 @@ async def test_rejection_has_no_cost_or_effect(world, case):
         user: await world.client.hgetall(RedisKeys.player_user_stats(user)) for user in (1, 2)
     }
     assert not await cast(world, spell, x, y)
+    for sender in world.senders.values():
+        sender.send_create_fx.assert_not_awaited()
+        sender.send_play_wave.assert_not_awaited()
     assert {
         user: await world.client.hgetall(RedisKeys.player_user_stats(user)) for user in (1, 2)
     } == before
@@ -560,6 +563,45 @@ async def test_unknown_spell_and_visual_effects(world):
     assert await cast(world)
     for sender in world.senders.values():
         sender.send_create_fx.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("spell_id", [3, 10, 11, 12, 13, 14, 16, 17, 19, 21, 31, 33, 41, 42, 44])
+async def test_spell_fx_for_each_actor_once_on_both_clients(world, spell_id):
+    """Un reintento no duplica animaciones ni sonidos, incluso con varias mascotas."""
+    spell = world.catalog.spells[spell_id]
+    await world.client.hset(RedisKeys.player_spellbook(1), "1", str(spell_id))
+    if spell.get("need_staff"):
+        await world.client.hset(RedisKeys.player_inventory(1), "slot_1", "660:1")
+        await world.client.hset(RedisKeys.player_equipment(1), "weapon", "1")
+    target = RedisKeys.player_user_stats(2)
+    if spell.get("revives"):
+        await world.client.hset(target, mapping={"min_hp": "0", "death_state": "complete"})
+    elif spell.get("heals_hp"):
+        await world.client.hset(target, "min_hp", "50")
+    elif spell.get("removes_paralysis"):
+        await world.client.hset(target, "immobilized_until", str(time.time() + 60))
+    elif spell.get("removes_stupidity"):
+        await world.client.hset(target, "dumb_until", str(time.time() + 60))
+
+    x = 52 if spell.get("invokes") else 51
+    identity = operation_id()
+    for _ in range(2):
+        assert await world.service.cast_spell(
+            1, spell_id, x, 50, world.senders[1], slot=1, identity=identity
+        )
+    actors = {2}
+    if spell.get("invokes"):
+        pets = await world.service.summon_service.get_player_pets(1)
+        actors = {(await world.npcs.get_npc(pet)).char_index for pet in pets}
+        assert len(actors) == spell["invoke_count"]
+    for sender in world.senders.values():
+        packets = sender.send_create_fx.await_args_list
+        assert len(packets) == len(actors)
+        assert {packet.args for packet in packets} == {
+            (actor, spell["fx_grh"], spell["loops"]) for actor in actors
+        }
+        sender.send_play_wave.assert_awaited_once_with(spell["wav"], x, 50)
 
 
 @pytest.mark.asyncio
